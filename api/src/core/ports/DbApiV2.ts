@@ -8,7 +8,8 @@ import type {
     SoftwareCatalogueStatusNames,
     Status,
     ExternalDataOriginKind,
-    SchemaOrganization
+    SchemaOrganization,
+    SchemaPerson
 } from "../adapters/dbApi/kysely/kysely.database";
 import { TransformRepoToCleanedRow } from "../adapters/dbApi/kysely/kysely.utils";
 import type { LocalizedString } from "../ports/GetSoftwareExternalData";
@@ -79,6 +80,14 @@ export type SearchOptions = {
     };
 };
 
+export type SearchOptions = {
+    name?: string;
+    identifier?: {
+        key?: string;
+        value: string;
+    };
+};
+
 export interface SoftwareRepository {
     getFullList: () => Promise<SoftwareInList[]>;
     getPublicList: () => Promise<Software[]>;
@@ -118,6 +127,7 @@ export interface SoftwareRepository {
         recommendedVersion?: string;
     }) => Promise<Status>;
     // Alternative index
+    getSoftwareIdsByAuthors: (params: { search?: SearchOptions }) => Promise<Array<SchemaPerson | UIOrganization>>;
     getSoftwareIdsByOrganisation: (params: { search?: SearchOptions }) => Promise<Array<UIOrganization>>;
 }
 
