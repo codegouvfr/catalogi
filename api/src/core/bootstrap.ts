@@ -26,6 +26,7 @@ import {
 } from "./usecases/discoverSourcesByRepository";
 import { resolveRepository } from "./adapters/resolveRepository";
 import { makeRepositoryCheckCache } from "./usecases/repositoryCheckCache";
+import { makeGetAndFetchSoftwareIdsByAuthorOrganization } from "./usecases/getAuthorOrganization";
 
 type PgDbConfig = { dbKind: "kysely"; kyselyDb: Kysely<Database> };
 
@@ -101,6 +102,7 @@ export async function bootstrapCore(
         updateSoftware: makeUpdateSoftware(dbApi),
         changingCatalogueStatusSoftware: makeChangingCatalogueStatusSoftware(dbApi),
         adminSources: makeAdminSources({ dbApi }),
+        getAndFetchSoftwareIdsByAuthorOrganization: makeGetAndFetchSoftwareIdsByAuthorOrganization({ dbApi }),
         auth: {
             initiateAuth: makeInitiateAuth({ sessionRepository: dbApi.session, oidcClient }),
             handleAuthCallback: makeHandleAuthCallback({

@@ -6,7 +6,10 @@ import type {
     Database,
     DatabaseRowOutput,
     SoftwareCatalogueStatusNames,
-    Status
+    Status,
+    ExternalDataOriginKind,
+    SchemaOrganization,
+    SchemaPerson
 } from "../adapters/dbApi/kysely/kysely.database";
 import { TransformRepoToCleanedRow } from "../adapters/dbApi/kysely/kysely.utils";
 import type { LocalizedString } from "../ports/GetSoftwareExternalData";
@@ -17,6 +20,7 @@ import type {
     Software,
     SoftwareDetail,
     SoftwareInList,
+    UIOrganization,
     UserWithId
 } from "../usecases/readWriteSillData";
 import type { OmitFromExisting } from "../utils";
@@ -68,6 +72,14 @@ export namespace DatabaseDataType {
 export type SoftwareExtrinsicCreation = Omit<SoftwareExtrinsicRow, "status"> &
     Pick<DatabaseDataType.SoftwareRow, "addedTime"> & { status: Status | undefined };
 
+export type SearchOptions = {
+    name?: string;
+    identifier?: {
+        key?: string;
+        value: string;
+    };
+};
+
 export interface SoftwareRepository {
     getFullList: () => Promise<SoftwareInList[]>;
     getPublicList: () => Promise<Software[]>;
@@ -106,6 +118,9 @@ export interface SoftwareRepository {
         changedByUserId: number;
         recommendedVersion?: string;
     }) => Promise<Status>;
+    // Alternative index
+    getSoftwareIdsByAuthors: (params: { search?: SearchOptions }) => Promise<Array<SchemaPerson | UIOrganization>>;
+    getSoftwareIdsByOrganisation: (params: { search?: SearchOptions }) => Promise<Array<UIOrganization>>;
 }
 
 export type PopulatedExternalData = DatabaseDataType.SoftwareExternalDataRow & {
@@ -227,6 +242,15 @@ export interface SourceRepository {
         params: Pick<DatabaseDataType.SourceRow, "slug" | "kind" | "url" | "isActive">
     ) => Promise<DatabaseDataType.SourceRow>;
     updateLastImport: (params: { name: string; date: Date }) => Promise<boolean>;
+    getByType: (params: { type: ExternalDataOriginKind }) => Promise<DatabaseDataType.SourceRow[]>;
+}
+
+export interface AuthorOrganizationsRepository {
+    getAll: (params?: { ids?: Array<string> }) => Promise<SchemaOrganization[]>;
+    get: (params: { id: string }) => Promise<SchemaOrganization | undefined>;
+    save: (params: { organization: SchemaOrganization }) => Promise<void>;
+    checkIfSaved: (params: { ids: Array<string> }) => Promise<Record<string, boolean>>;
+    flush: () => Promise<void>;
 }
 
 export type Session = {
@@ -298,5 +322,6 @@ export type DbApiV2 = {
     session: SessionRepository;
     attributeDefinition: AttributeDefinitionRepository;
     uiConfig: UiConfigRepository;
+    authorOrganization: AuthorOrganizationsRepository;
     getCompiledDataPrivate: () => Promise<CompiledData<"private">>;
 };
