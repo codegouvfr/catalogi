@@ -159,6 +159,9 @@ export type SillApi = {
     checkSourceConnection: (
         params: TrpcRouterInput["checkSourceConnection"]
     ) => Promise<TrpcRouterOutput["checkSourceConnection"]>;
+    getSoftwareIdsByOrganisation: (
+        params: TrpcRouterInput["getSoftwareIdsByOrganisation"]
+    ) => Promise<TrpcRouterOutput["getSoftwareIdsByOrganisation"]>;
 };
 
 //NOTE: We make sure we don't forget queries

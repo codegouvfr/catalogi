@@ -15,11 +15,11 @@ import * as userAuthentication from "./userAuthentication";
 import * as redirect from "./redirect";
 import * as declarationRemoval from "./declarationRemoval";
 import * as userProfile from "./userProfile";
-import * as externalDataOrigin from "./externalDataOrigin";
 import * as source from "./source.slice";
 import * as uiConfig from "./uiConfig.slice";
 import * as adminAttributes from "./adminAttributes.slice";
 import * as adminSources from "./adminSources.slice";
+import * as organizationList from "./organizationList";
 
 export const usecases = {
     source,
@@ -30,8 +30,8 @@ export const usecases = {
     declarationForm,
     instanceForm,
     userAccountManagement,
+    organizationList,
     sillApiVersion,
-    externalDataOrigin,
     softwareUserAndReferent,
     generalStats,
     userAuthentication,

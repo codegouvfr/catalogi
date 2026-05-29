@@ -270,7 +270,9 @@ export function createSillApi(params: { url: string }): SillApi {
             trpcClient.checkSourceConnection.mutate(params).catch(error => {
                 captureError(error);
                 throw error;
-            })
+            }),
+        getSoftwareIdsByOrganisation: params =>
+            trpcClient.getSoftwareIdsByOrganisation.query(params)
     };
 
     return sillApi;
