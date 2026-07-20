@@ -189,7 +189,7 @@ type InstancesTable = {
 
 type ExternalId = string;
 export type ExternalDataOriginKind =
-    "wikidata" | "HAL" | "ComptoirDuLibre" | "CNLL" | "Zenodo" | "GitHub" | "GitLab" | "RNSR" | "ROR" | "UserInput";
+    "wikidata" | "HAL" | "ComptoirDuLibre" | "CNLL" | "Zenodo" | "GitHub" | "GitLab" | "RNSR" | "ROR" | "ScanR" | "UserInput";
 
 /**
  * Slug AND kind of the pseudo-source that tracks form-entered content. Used as both
@@ -244,6 +244,8 @@ export type SourceConfig = {
     queryTimeout?: number;
     auth?: string;
     rateLimitRetryDuration?: number;
+    username?: string;
+    password?: string;
 };
 
 type SourceCategoriesTable = {
