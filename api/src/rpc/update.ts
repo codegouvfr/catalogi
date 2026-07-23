@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: 2021-2026 DINUM <floss@numerique.gouv.fr>
 // SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
+// SPDX-FileCopyrightText: 2021-2026 DINUM <floss@numerique.gouv.fr>
+// SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
 import { Kysely } from "kysely";
@@ -12,10 +14,8 @@ import {
 } from "../core/adapters/dbApi/kysely/kysely.database";
 import { createPgDialect } from "../core/adapters/dbApi/kysely/kysely.dialect";
 import { makeRefreshExternalData } from "../core/usecases/refreshExternalData";
-import { updateSoftwareIdsByOrganisation } from "../core/usecases/getAuthorOrganization";
 import { createKyselyPgDbApi } from "../core/adapters/dbApi/kysely/createPgDbApi";
 import { DbApiV2 } from "../core/ports/DbApiV2";
-import { uiConfigSchema } from "../core/uiConfigSchema";
 
 type PgDbConfig = { dbKind: "kysely"; kyselyDb: Kysely<Database> };
 
@@ -100,12 +100,6 @@ export async function startUpdateService(params: {
         externalIdsToRefresh,
         catalogStatus: catalogStatusValid
     });
-
-    const config = await dbApi.uiConfig.get();
-    const uiConfig = uiConfigSchema.parse(config);
-    if (uiConfig.header.menu.devOrganizations.enabled) {
-        await updateSoftwareIdsByOrganisation({ dbApi });
-    }
 
     console.timeEnd("[RPC:Update] Fetching of external data on remote sources: Done");
 }
