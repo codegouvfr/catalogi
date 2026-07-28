@@ -10,7 +10,7 @@ import { GetSoftwareFormData } from "./GetSoftwareFormData";
 import { SearchOrganization } from "./SearchOrganization";
 import type { Source } from "../usecases/readWriteSillData";
 
-export type Feature = "software" | "softwareExtra";
+export type Feature = "software" | "softwareExtra" | "organization";
 export type Features = Feature[];
 
 export type SoftwareLink = { externalId: string; softwareId: number; softwareName?: string };
