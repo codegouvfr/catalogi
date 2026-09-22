@@ -18,6 +18,7 @@ export const testUiConfig = uiConfigSchema.parse({
             catalog: { enabled: true },
             addSoftware: { enabled: true },
             about: { enabled: true },
+            devOrganizations: { enabled: false },
             documentation: { enabled: false, href: "doc.gouv.fr" },
             contribute: {
                 enabled: true,
