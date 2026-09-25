@@ -1776,6 +1776,7 @@
                     "type": "string",
                     "description": "Title text"
                 },
+                "documentation ref": {
                 "navigation welcome": {
                     "type": "string"
                 },
