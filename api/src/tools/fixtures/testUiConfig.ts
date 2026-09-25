@@ -18,6 +18,7 @@ export const testUiConfig = uiConfigSchema.parse({
             catalog: { enabled: true },
             addSoftware: { enabled: true },
             about: { enabled: true },
+            documentation: { enabled: false, href: "doc.gouv.fr" },
             contribute: {
                 enabled: true,
                 href: "mailto:floss@numerique.gouv.fr?subject=Demande d'accompagnement"
