@@ -289,7 +289,13 @@
         "you are referent": "You are referent",
         "software archived": "From {{when}}, this software is no longer recommended",
         "software archived last version": "Last acceptable version: {{lastRecommendedVersion}}",
-        "openSourceProvenance": "View data sources"
+        "openSourceProvenance": "View data sources",
+        "repository": "Repository",
+        "software logo": "Software logo",
+        "software dereferenced": "Since {{when}}, this software is dereferenced",
+        "software dereferenced last version": "Last recommended version: {{lastRecommendedVersion}}",
+        "website": "Website",
+        "documentation": "Documentation"
     },
     "sourceProvenance": {
         "modalTitle": "Data sources",

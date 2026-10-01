@@ -1200,6 +1200,24 @@
                 },
                 "openSourceProvenance": {
                     "type": "string"
+                },
+                "repository": {
+                    "type": "string"
+                },
+                "software logo": {
+                    "type": "string"
+                },
+                "software dereferenced": {
+                    "type": "string"
+                },
+                "software dereferenced last version": {
+                    "type": "string"
+                },
+                "website": {
+                    "type": "string"
+                },
+                "documentation": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
@@ -1209,7 +1227,13 @@
                 "you are referent",
                 "software archived",
                 "software archived last version",
-                "openSourceProvenance"
+                "openSourceProvenance",
+                "repository",
+                "software logo",
+                "software dereferenced",
+                "software dereferenced last version",
+                "website",
+                "documentation"
             ]
         },
         "sourceProvenance": {
