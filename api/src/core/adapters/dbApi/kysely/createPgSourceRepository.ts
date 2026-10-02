@@ -125,7 +125,7 @@ export const createPgSourceRepository = (db: Kysely<Database>): SourceRepository
             .selectFrom("sources")
             .selectAll()
             .where("kind", "=", params.type)
-            .orderBy("priority", "asc")
+            .orderBy("slug", "asc")
             .execute()
             .then(arr => arr.map(stripNullOrUndefinedValues))
 });
