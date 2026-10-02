@@ -51,6 +51,10 @@ import {
     SourceNotEditableError,
     SourceNotFoundError
 } from "../core/usecases/sourceErrors";
+import {
+    softwareCatalogueStatusNames,
+    type SoftwareCatalogueStatusNames
+} from "../core/adapters/dbApi/kysely/kysely.database";
 
 export type UseCasesUsedOnRouter = Pick<
     UseCases,
@@ -184,9 +188,24 @@ export function createRouter(params: {
             const { configuration: _configuration, ...lookupSource } = await dbApi.source.getLookupSource();
             return lookupSource;
         }),
-        "getSoftwareList": loggedProcedure.query(() => {
-            return dbApi.software.getFullList();
-        }),
+        "getSoftwareList": loggedProcedure
+            .input(
+                z
+                    .object({
+                        catalogSoftwareStatus: z.array(
+                            z.enum(
+                                softwareCatalogueStatusNames as [
+                                    SoftwareCatalogueStatusNames,
+                                    ...SoftwareCatalogueStatusNames[]
+                                ]
+                            )
+                        )
+                    })
+                    .optional()
+            )
+            .query(({ input }) => {
+                return dbApi.software.getFullList({ catalogSoftwareStatus: input?.catalogSoftwareStatus });
+            }),
         "getSoftwareDetails": loggedProcedure
             .input(z.object({ softwareId: z.number() }))
             .query(({ input }) => dbApi.software.getDetails(input.softwareId)),
