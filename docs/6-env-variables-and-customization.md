@@ -186,13 +186,16 @@ Each forge instance (GitHub, every GitLab instance) is a row of the `sources` ta
 
 Admins set it from the « Sources » tab of the admin page: « Modifier » on the forge, then type the new token, or « Effacer » to remove it. The tab only tells whether a token is set, never its value, and checks the connection after each save. The same tab edits the credential and timeouts of the other sources, the merge order of the categories, and the lookup source the software form searches by name.
 
+A source can be deactivated from the same tab (« Active » column): it is no longer fetched, and the data it already provided is kept but ranks after the data of every active source. A forge instance found while harvesting repository urls is created inactive, since it may require an authentication: an admin activates it once it answers (saving the source runs a test call). The upgrade that introduced this column deactivated every existing forge instance without a token, including `github-com` or `gitlab-com` when they had none: reactivate them from the admin page. Setting a token doesn't reactivate a source.
+
 Anonymous calls to github.com are limited to 60 per hour, authenticated ones to 5000. Use the token of a dedicated account owned by the organization (a [machine user](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts#personal-accounts)) rather than a personal one: a fine-grained token with read-only access to public repositories and no permission is enough.
 
 Without the admin page, the same can be done in SQL:
 
 ```sql
 UPDATE sources
-SET configuration = coalesce(configuration, '{}'::jsonb) || jsonb_build_object('auth', '<token>')
+SET configuration = coalesce(configuration, '{}'::jsonb) || jsonb_build_object('auth', '<token>'),
+    "isActive" = true
 WHERE slug = 'github-com';
 ```
 
