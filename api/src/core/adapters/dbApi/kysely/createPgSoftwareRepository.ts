@@ -10,6 +10,7 @@ import type { Os, RuntimePlatform, SimilarSoftware, SoftwareProtectionsData } fr
 import { Database, DEFAULT_APP_STATUS, SHOWN_STATUS, Status, USER_INPUT_SOURCE_SLUG } from "./kysely.database";
 import { stripNullOrUndefinedValues, transformNullToUndefined } from "./kysely.utils";
 import { mergeExternalData } from "./mergeExternalData";
+import { SoftwareChangingStatusProtectedError } from "../../../usecases/softwareErrors";
 
 const resolveLocalizedField = (extValue: unknown, fallback: string): LocalizedString =>
     extValue ? (extValue as LocalizedString) : ({ fr: fallback } as LocalizedString);
@@ -739,9 +740,13 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
         changeCatalogStatus: async ({ softwareId, statusName, reason, time, changedByUserId, recommendedVersion }) => {
             const row = await db
                 .selectFrom("softwares")
-                .select(["customAttributes", "status", "statusHistory"])
+                .select(["customAttributes", "status", "statusHistory", "protections"])
                 .where("id", "=", softwareId)
                 .executeTakeFirstOrThrow();
+
+            if (row.protections?.statusChanging?.isProtected === true) {
+                throw new SoftwareChangingStatusProtectedError();
+            }
 
             const history = row.statusHistory ?? [];
 
