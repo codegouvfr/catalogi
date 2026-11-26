@@ -35,30 +35,32 @@ const seed = async () => {
 
     // Forge sources use the slug `ensureForgeSource` derives from the host, so the update job
     // reuses them instead of creating duplicates.
-    const sources: Array<Omit<Source, "configuration" | "lastImport" | "description" | "isLookupSource">> = [
-        { slug: "UserInput", url: "", kind: "UserInput", category: "UserInput" },
-        { slug: "github-com", url: "https://github.com/", kind: "GitHub", category: "repository" },
-        { slug: "gitlab-com", url: "https://gitlab.com", kind: "GitLab", category: "repository" },
-        { slug: "gitlab-gnome-org", url: "https://gitlab.gnome.org", kind: "GitLab", category: "repository" },
-        { slug: "code-videolan-org", url: "https://code.videolan.org", kind: "GitLab", category: "repository" },
-        { slug: "wikidata", url: "https://www.wikidata.org/", kind: "wikidata", category: "wikidata" },
-        {
-            slug: "comptoir-du-libre",
-            url: "https://comptoir-du-libre.org/",
-            kind: "ComptoirDuLibre",
-            category: "ComptoirDuLibre"
-        }
-    ];
+    const sources: Array<Omit<Source, "configuration" | "lastImport" | "description" | "isLookupSource" | "isActive">> =
+        [
+            { slug: "UserInput", url: "", kind: "UserInput", category: "UserInput" },
+            { slug: "github-com", url: "https://github.com/", kind: "GitHub", category: "repository" },
+            { slug: "gitlab-com", url: "https://gitlab.com", kind: "GitLab", category: "repository" },
+            { slug: "gitlab-gnome-org", url: "https://gitlab.gnome.org", kind: "GitLab", category: "repository" },
+            { slug: "code-videolan-org", url: "https://code.videolan.org", kind: "GitLab", category: "repository" },
+            { slug: "wikidata", url: "https://www.wikidata.org/", kind: "wikidata", category: "wikidata" },
+            {
+                slug: "comptoir-du-libre",
+                url: "https://comptoir-du-libre.org/",
+                kind: "ComptoirDuLibre",
+                category: "ComptoirDuLibre"
+            }
+        ];
 
     // Within one transaction so a failure can't lose the configurations. The rest of the seed
     // can't join it: dbApi opens its own transactions, which Kysely doesn't allow nesting.
     await db.transaction().execute(async trx => {
-        // Source configurations hold credentials set by hand (e.g. the GitHub token): those of
-        // the sources recreated below survive a reseed
-        const previousConfigurationBySlug = new Map(
-            (await trx.selectFrom("sources").select(["slug", "configuration"]).execute()).map(
-                ({ slug, configuration }) => [slug, configuration]
-            )
+        // Source configurations hold credentials set by hand (e.g. the GitHub token), and admins
+        // toggle sources: both survive a reseed for the sources recreated below
+        const previousSourceBySlug = new Map(
+            (await trx.selectFrom("sources").select(["slug", "configuration", "isActive"]).execute()).map(source => [
+                source.slug,
+                source
+            ])
         );
 
         console.info("Clearing existing data");
@@ -74,11 +76,15 @@ const seed = async () => {
             .insertInto("sources")
             .values(
                 sources.map(source => {
-                    const configuration: SourceConfig | null | undefined = previousConfigurationBySlug.get(source.slug);
+                    const previousSource = previousSourceBySlug.get(source.slug);
+                    const configuration: SourceConfig | null | undefined = previousSource?.configuration;
+                    const isLookupSource = source.slug === "wikidata";
                     return {
                         ...source,
                         description: null,
-                        isLookupSource: source.slug === "wikidata",
+                        isLookupSource,
+                        // The lookup source must stay active (enforced in DB)
+                        isActive: isLookupSource || (previousSource?.isActive ?? true),
                         configuration: configuration ? JSON.stringify(configuration) : null
                     };
                 })
