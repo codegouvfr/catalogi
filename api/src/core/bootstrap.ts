@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: 2021-2025 DINUM <floss@numerique.gouv.fr>
-// SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
+// SPDX-FileCopyrightText: 2021-2026 DINUM <floss@numerique.gouv.fr>
+// SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
 import { Kysely } from "kysely";
@@ -16,7 +16,6 @@ import { makeGetUser } from "./usecases/getUser";
 import { makeGetSoftwareFormAutoFillDataFromExternalAndOtherSources } from "./usecases/getSoftwareFormAutoFillDataFromExternalAndOtherSources";
 import { makeCreateSofware } from "./usecases/createSoftware";
 import { makeUpdateSoftware } from "./usecases/updateSoftware";
-import { makeChangingCatalogueStatusSoftware } from "./usecases/unreferenceSoftware";
 import { makeRefreshExternalDataForSoftware } from "./usecases/refreshExternalData";
 import { makeResolveRepoUrl } from "./usecases/resolveRepoUrl";
 import { makeAdminSources } from "./usecases/adminSources";
@@ -26,6 +25,8 @@ import {
 } from "./usecases/discoverSourcesByRepository";
 import { resolveRepository } from "./adapters/resolveRepository";
 import { makeRepositoryCheckCache } from "./usecases/repositoryCheckCache";
+import { makeStatusWorkflowScripts } from "./usecases/statusWorkflowScripts";
+import { makeStatusWorkflowScriptRunner } from "./adapters/statusWorkflowScriptRunner";
 
 type PgDbConfig = { dbKind: "kysely"; kyselyDb: Kysely<Database> };
 
@@ -99,7 +100,11 @@ export async function bootstrapCore(
             repositoryCheckCache
         }),
         updateSoftware: makeUpdateSoftware(dbApi),
-        changingCatalogueStatusSoftware: makeChangingCatalogueStatusSoftware(dbApi),
+        statusWorkflow: makeStatusWorkflowScripts({
+            getSoftwareDetails: softwareId => dbApi.software.getDetails(softwareId),
+            changeCatalogStatus: params => dbApi.software.changeCatalogStatus(params),
+            scriptRunner: makeStatusWorkflowScriptRunner()
+        }),
         adminSources: makeAdminSources({ dbApi }),
         auth: {
             initiateAuth: makeInitiateAuth({ sessionRepository: dbApi.session, oidcClient }),

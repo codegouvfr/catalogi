@@ -42,6 +42,7 @@ import {
     SoftwareEditionProtectedError,
     SoftwareNotFoundError
 } from "../core/usecases/softwareErrors";
+import { StatusWorkflowBatchError, StatusWorkflowScriptNotFoundError } from "../core/usecases/statusWorkflowScripts";
 import type { UpdateSourceParams } from "../core/usecases/adminSources";
 import { maxSourceSettingMs } from "../core/usecases/sourceConfiguration";
 import {
@@ -58,7 +59,7 @@ export type UseCasesUsedOnRouter = Pick<
     | "getSoftwareFormAutoFillDataFromExternalAndOtherSources"
     | "createSoftware"
     | "updateSoftware"
-    | "changingCatalogueStatusSoftware"
+    | "statusWorkflow"
     | "fetchAndSaveExternalDataForOneSoftwarePackage"
     | "resolveRepoUrl"
     | "adminSources"
@@ -159,7 +160,12 @@ export function createRouter(params: {
 
     const adminProcedure = protectedProcedure.use(
         t.middleware(async ({ ctx, next }) => {
-            if (!ctx.currentUser || ctx.currentUser.role !== "admin") throw new TRPCError({ "code": "FORBIDDEN" });
+            if (!ctx.currentUser || ctx.currentUser.role !== "admin") {
+                throw new TRPCError({
+                    "code": "FORBIDDEN",
+                    "message": "Insufficient permissions to run this endpoint."
+                });
+            }
             return next({
                 ctx: {
                     ...ctx,
@@ -519,7 +525,7 @@ export function createRouter(params: {
 
                 await dbApi.user.update({ ...currentUser, email: newEmail });
             }),
-        "unreferenceSoftware": protectedProcedure
+        "unreferenceSoftware": adminProcedure
             .input(
                 z.object({
                     "softwareId": z.number(),
@@ -531,17 +537,18 @@ export function createRouter(params: {
 
                 try {
                     const software = await dbApi.software.getDetails(softwareId);
+                    if (!software) throw new SoftwareNotFoundError();
 
-                    const result = await useCases.changingCatalogueStatusSoftware({
+                    const result = await dbApi.software.changeCatalogStatus({
                         statusName: "archived",
                         softwareId,
                         reason,
                         recommendedVersion:
-                            software?.customAttributes?.recommendedVersion?.toString() ??
-                            software?.latestVersion?.version ??
+                            software.customAttributes?.recommendedVersion?.toString() ??
+                            software.latestVersion?.version ??
                             undefined,
-                        userId: currentUser.id,
-                        isAdmin: currentUser.role === "admin"
+                        time: new Date().toISOString(),
+                        changedByUserId: currentUser.id
                     });
                     return result;
                 } catch (e) {
@@ -653,6 +660,39 @@ export function createRouter(params: {
         }),
 
         "getAdminSources": adminProcedure.query(() => useCases.adminSources.getAll()),
+        "getStatusWorkflowScripts": adminProcedure.query(() => useCases.statusWorkflow.listAvailableScripts()),
+        "runStatusWorkflowScript": adminProcedure
+            .input(
+                z.object({
+                    "scriptName": z.string().min(1),
+                    "softwareIds": z
+                        .array(z.number().int().positive())
+                        .min(1)
+                        .refine(ids => new Set(ids).size === ids.length, "softwareIds must be unique")
+                })
+            )
+            .mutation(async ({ ctx: { currentUser }, input }) => {
+                try {
+                    await useCases.statusWorkflow.run({
+                        ...input,
+                        userId: currentUser.id,
+                        isAdmin: true
+                    });
+                    return { message: "Status workflow analysis processed." };
+                } catch (error) {
+                    if (error instanceof StatusWorkflowScriptNotFoundError) {
+                        throw new TRPCError({ "code": "NOT_FOUND", "message": error.message });
+                    }
+                    if (error instanceof StatusWorkflowBatchError) {
+                        throw new TRPCError({
+                            "code": "INTERNAL_SERVER_ERROR",
+                            "message": error.message,
+                            cause: error
+                        });
+                    }
+                    throw error;
+                }
+            }),
         "updateSource": adminProcedure
             .input(zUpdateSource)
             .mutation(({ input }) => withSourceErrors(() => useCases.adminSources.update(input))),
