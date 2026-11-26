@@ -186,8 +186,11 @@ function CategoryOrderSection(props: { categories: ApiTypes.AdminSourceCategory[
             <p className={fr.cx("fr-text--sm", "fr-mb-1v")}>
                 {t("admin.sources.orderDescription")}
             </p>
-            <p className={fr.cx("fr-text--sm")}>
+            <p className={fr.cx("fr-text--sm", "fr-mb-1v")}>
                 {t("admin.sources.orderAppliesImmediately")}
+            </p>
+            <p className={fr.cx("fr-text--sm")}>
+                {t("admin.sources.inactiveDescription")}
             </p>
 
             {isDirty && (
