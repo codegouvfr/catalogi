@@ -12,22 +12,30 @@
         {
             "login": "alice-example",
             "id": 1001,
-            "type": "User"
+            "type": "User",
+            "node_id": "U_alice-example",
+            "html_url": "https://github.com/alice-example"
         },
         {
             "login": "bob-example",
             "id": 1002,
-            "type": "User"
+            "type": "User",
+            "node_id": "U_bob-example",
+            "html_url": "https://github.com/bob-example"
         },
         {
             "login": "renovate[bot]",
             "id": 29139614,
-            "type": "Bot"
+            "type": "Bot",
+            "node_id": "BOT_renovate",
+            "html_url": "https://github.com/apps/renovate"
         },
         {
             "login": "carol-example",
             "id": 1003,
-            "type": "User"
+            "type": "User",
+            "node_id": "U_carol-example",
+            "html_url": "https://github.com/carol-example"
         }
     ],
     "/repos/codegouvfr/catalogi/tags": [
@@ -64,37 +72,40 @@
             "closed_at": "2026-11-05T11:51:08Z"
         }
     ],
-    "/user/1001": {
-        "login": "alice-example",
-        "id": 1001,
-        "name": "Alice Example",
-        "html_url": "https://github.com/alice-example",
-        "twitter_username": "alice_example",
-        "gravatar_id": "",
-        "email": null,
-        "blog": "",
-        "company": "@ExampleOrg"
-    },
-    "/user/1002": {
-        "login": "bob-example",
-        "id": 1002,
-        "name": "Bob",
-        "html_url": "https://github.com/bob-example",
-        "twitter_username": null,
-        "gravatar_id": "",
-        "email": null,
-        "blog": "https://bob.example.org",
-        "company": "@OtherOrg"
-    },
-    "/user/1003": {
-        "login": "carol-example",
-        "id": 1003,
-        "name": null,
-        "html_url": "https://github.com/carol-example",
-        "twitter_username": null,
-        "gravatar_id": "",
-        "email": null,
-        "blog": "",
-        "company": null
+    "/graphql": {
+        "data": {
+            "nodes": [
+                {
+                    "databaseId": 1001,
+                    "login": "alice-example",
+                    "name": "Alice Example",
+                    "url": "https://github.com/alice-example",
+                    "email": "",
+                    "websiteUrl": null,
+                    "company": "@ExampleOrg",
+                    "twitterUsername": "alice_example"
+                },
+                {
+                    "databaseId": 1002,
+                    "login": "bob-example",
+                    "name": "Bob",
+                    "url": "https://github.com/bob-example",
+                    "email": "",
+                    "websiteUrl": "https://bob.example.org",
+                    "company": "@OtherOrg",
+                    "twitterUsername": null
+                },
+                {
+                    "databaseId": 1003,
+                    "login": "carol-example",
+                    "name": null,
+                    "url": "https://github.com/carol-example",
+                    "email": "",
+                    "websiteUrl": null,
+                    "company": null,
+                    "twitterUsername": null
+                }
+            ]
+        }
     }
 }
