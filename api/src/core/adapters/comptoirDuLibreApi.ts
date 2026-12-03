@@ -37,28 +37,6 @@ export const comptoirDuLibreApi: ComptoirDuLibreApi = {
             maxAge: 3 * 3600 * 1000
         }
     ),
-    "getIconUrl": async ({ comptoirDuLibreId }) => {
-        let imgSrc: string | undefined;
-
-        try {
-            console.info(`Fetching comptoir du libre icon, for comptoirDuLibreId : ${comptoirDuLibreId}`);
-            const body = await fetch(`https://comptoir-du-libre.org/fr/softwares/${comptoirDuLibreId}`).then(r =>
-                r.text()
-            );
-
-            const $ = cheerio.load(body);
-
-            imgSrc = $(".size-logo-overview img").attr("src");
-        } catch {
-            return undefined;
-        }
-
-        if (imgSrc === undefined) {
-            return undefined;
-        }
-
-        return `https://comptoir-du-libre.org/${imgSrc}`;
-    },
     "getKeywords": async ({ comptoirDuLibreId }) => {
         let $: CheerioAPI;
 
