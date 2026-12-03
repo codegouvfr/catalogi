@@ -3,10 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 import { Kysely } from "kysely";
-import { comptoirDuLibreApi } from "./adapters/comptoirDuLibreApi";
 import { createKyselyPgDbApi } from "./adapters/dbApi/kysely/createPgDbApi";
 import { Database } from "./adapters/dbApi/kysely/kysely.database";
-import type { ComptoirDuLibreApi } from "./ports/ComptoirDuLibreApi";
 import { DbApiV2 } from "./ports/DbApiV2";
 import { UseCasesUsedOnRouter } from "../rpc/router";
 import { makeHandleAuthCallback } from "./usecases/auth/handleAuthCallback";
@@ -43,7 +41,6 @@ type ParamsOfBootstrapCore = {
 export type Context = {
     paramsOfBootstrapCore: ParamsOfBootstrapCore;
     dbApi: DbApiV2;
-    comptoirDuLibreApi: ComptoirDuLibreApi;
 };
 
 const getDbApiAndInitializeCache = (dbConfig: DbConfig): { dbApi: DbApiV2 } => {
@@ -72,8 +69,7 @@ export async function bootstrapCore(
 
     const context: Context = {
         "paramsOfBootstrapCore": params,
-        dbApi,
-        comptoirDuLibreApi
+        dbApi
     };
 
     const oidcClient =

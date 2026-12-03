@@ -10,7 +10,6 @@ export type ComptoirDuLibreApi = {
         (): Promise<ComptoirDuLibre>;
         clear: () => void;
     };
-    getIconUrl: (params: { comptoirDuLibreId: number }) => Promise<string | undefined>;
     getKeywords: (params: { comptoirDuLibreId: number }) => Promise<string[]>;
 };
 
