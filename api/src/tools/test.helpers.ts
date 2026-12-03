@@ -13,17 +13,26 @@ export const testPgUrl = process.env.TEST_DATABASE_URL ?? "postgresql://catalogi
 
 // Octokit sends its requests through the global fetch: GitHub API paths are answered with the
 // given recorded responses (404 when missing), other hosts still reach the network.
+// Returns the GitHub requests received, with their JSON body.
 export const stubGitHubApi = (responseByPath: Record<string, unknown>) => {
     const networkFetch = globalThis.fetch;
+    const receivedRequests: Array<{ path: string; body: unknown }> = [];
 
     vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = new URL(input instanceof Request ? input.url : input);
         if (url.origin !== "https://api.github.com") return networkFetch(input, init);
 
+        receivedRequests.push({
+            path: url.pathname,
+            body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined
+        });
+
         return url.pathname in responseByPath
             ? Response.json(responseByPath[url.pathname])
             : Response.json({ message: "Not Found" }, { status: 404 });
     });
+
+    return receivedRequests;
 };
 
 export const expectPromiseToFailWith = (promise: Promise<any>, errorMessage: string) => {

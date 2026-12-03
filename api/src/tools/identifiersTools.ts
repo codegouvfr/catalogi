@@ -89,13 +89,6 @@ const twitterSource: WebSite = {
     additionalType: "Twitter"
 };
 
-const gravatarSource: WebSite = {
-    "@type": "WebSite" as const,
-    name: "Gravatar",
-    url: new URL("https://gravatar.com/"),
-    additionalType: "Gravatar"
-};
-
 const rorSource: WebSite = {
     "@type": "WebSite" as const,
     name: "Research Organization Registry",
@@ -322,16 +315,6 @@ export const identifersUtils = {
                 additionalType: "GitLab"
             },
             additionalType: "User"
-        };
-    },
-    makeGravatarPersonIdentifer: (params: { gravatarId: string }): SchemaIdentifier => {
-        const { gravatarId } = params;
-        return {
-            "@type": "PropertyValue" as const,
-            value: gravatarId,
-            url: `https://www.gravatar.com/${gravatarId}`, // username or hash md5 of email address
-            subjectOf: gravatarSource,
-            additionalType: "Person"
         };
     },
     makeTwitterPersonIdentifer: (params: { username: string }): SchemaIdentifier => {

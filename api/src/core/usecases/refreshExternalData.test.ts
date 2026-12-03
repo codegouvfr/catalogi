@@ -192,13 +192,13 @@ describe("fetches software extra data (from different providers)", () => {
     let db: Kysely<Database>;
     let craSoftwareId: number;
 
-    beforeAll(() =>
+    beforeAll(() => {
         stubGitHubApi({
             "/repos/facebook/create-react-app": { id: 63537249 },
             "/repos/vitejs/vite": { id: 257485422 },
             "/repos/apache/httpd": { id: 205423 }
-        })
-    );
+        });
+    });
 
     beforeEach(async () => {
         db = new Kysely<Database>({ dialect: createPgDialect(testPgUrl) });
