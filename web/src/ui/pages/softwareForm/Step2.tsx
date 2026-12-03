@@ -10,7 +10,8 @@ import { Input } from "@codegouvfr/react-dsfr/Input";
 import { SearchInput } from "ui/shared/SearchInput";
 import type { NonPostableEvt } from "evt";
 import { useEvt } from "evt/hooks";
-import { useCore } from "core";
+import { useCore, useCoreState } from "core";
+import { assert } from "tsafe/assert";
 import type { FormData } from "core/usecases/softwareForm";
 import type { ReturnType } from "tsafe";
 import { useResolveLocalizedString } from "ui/i18n";
@@ -139,17 +140,21 @@ export function SoftwareFormStep2(props: Step2Props) {
     // Without a stand-in, every field would land in state 1 and any user
     // interaction would silently force an override. virtualSource feeds the
     // same code path as a real persisted source so create and update behave
-    // identically. Only set when the form is opened on a preselected Wikidata
-    // entry.
+    // identically. Only set when the form is opened on a preselected entry of
+    // the lookup source, which filled `initialFormData`.
+    const lookupSource = useCoreState("source", "main");
     const [virtualSource] = useState<ApiTypes.SoftwareSourceData | undefined>(() => {
         if (isUpdateForm || initialFormData?.externalId === undefined) return undefined;
+        // Loaded at boot, before any page renders.
+        assert(lookupSource !== undefined);
 
         return {
-            sourceSlug: "wikidata",
+            sourceSlug: lookupSource.slug,
             priority: 1,
             isSourceActive: true,
-            kind: "wikidata",
-            sourceUrl: `https://www.wikidata.org/wiki/${initialFormData.externalId}`,
+            kind: lookupSource.kind,
+            // Like a persisted source: the url of the source, not of the entry.
+            sourceUrl: lookupSource.url,
             externalId: initialFormData.externalId,
             lastDataFetchAt: undefined,
             name: initialFormData.name ? { fr: initialFormData.name } : undefined,
@@ -161,7 +166,7 @@ export function SoftwareFormStep2(props: Step2Props) {
         };
     });
 
-    // Stand-in for the repository, like `virtualSource` for Wikidata. The
+    // Stand-in for the repository, like `virtualSource` for the lookup source. The
     // repository category comes first in source precedence.
     const [repoResolution, setRepoResolution] = useState<RepoResolutionState>({
         status: "idle"
