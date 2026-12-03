@@ -5,7 +5,30 @@
 import { Kysely } from "kysely";
 import type { SoftwareCategoryFields, SoftwareCategoryRepository } from "../../../ports/DbApiV2";
 import type { SoftwareCategory } from "../../../usecases/readWriteSillData";
+import {
+    InvalidSoftwareCategoryError,
+    SoftwareCategoryNotFoundError,
+    SoftwareCategorySlugTakenError
+} from "../../../usecases/softwareCategories";
 import { Database } from "./kysely.database";
+
+const uniqueViolation = "23505";
+const foreignKeyViolation = "23503";
+
+const getPgErrorCode = (error: unknown): string | undefined =>
+    typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+        ? error.code
+        : undefined;
+
+/** The use cases check the rules first: these only happen when another request changed the categories meanwhile. */
+const translateFieldsErrors = (fields: SoftwareCategoryFields) => (error: unknown) => {
+    const code = getPgErrorCode(error);
+    if (code === uniqueViolation) throw new SoftwareCategorySlugTakenError(fields.slug);
+    if (code === foreignKeyViolation && fields.parentId !== undefined) {
+        throw new SoftwareCategoryNotFoundError(fields.parentId);
+    }
+    throw error;
+};
 
 const toRowValues = (fields: SoftwareCategoryFields) => ({
     slug: fields.slug,
@@ -45,7 +68,8 @@ export const createPgSoftwareCategoryRepository = (db: Kysely<Database>): Softwa
             .insertInto("software_categories")
             .values({ ...toRowValues(fields), displayOrder })
             .returning("id")
-            .executeTakeFirstOrThrow();
+            .executeTakeFirstOrThrow()
+            .catch(translateFieldsErrors(fields));
         return id;
     },
     update: async ({ id, displayOrder, ...fields }) => {
@@ -53,26 +77,33 @@ export const createPgSoftwareCategoryRepository = (db: Kysely<Database>): Softwa
             .updateTable("software_categories")
             .set({ ...toRowValues(fields), displayOrder, updatedAt: new Date() })
             .where("id", "=", id)
-            .execute();
+            .execute()
+            .catch(translateFieldsErrors(fields));
     },
     remove: async ({ id }) => {
         await db.deleteFrom("software_categories").where("id", "=", id).execute();
     },
     mergeInto: async ({ sourceId, targetId }) =>
-        db.transaction().execute(async trx => {
-            await trx
-                .insertInto("softwares__software_categories")
-                .columns(["softwareId", "categoryId"])
-                .expression(eb =>
-                    eb
-                        .selectFrom("softwares__software_categories")
-                        .select(["softwareId", eb.val(targetId).as("categoryId")])
-                        .where("categoryId", "=", sourceId)
-                )
-                .onConflict(oc => oc.doNothing())
-                .execute();
-            await trx.deleteFrom("software_categories").where("id", "=", sourceId).execute();
-        }),
+        db
+            .transaction()
+            .execute(async trx => {
+                await trx
+                    .insertInto("softwares__software_categories")
+                    .columns(["softwareId", "categoryId"])
+                    .expression(eb =>
+                        eb
+                            .selectFrom("softwares__software_categories")
+                            .select(["softwareId", eb.val(targetId).as("categoryId")])
+                            .where("categoryId", "=", sourceId)
+                    )
+                    .onConflict(oc => oc.doNothing())
+                    .execute();
+                await trx.deleteFrom("software_categories").where("id", "=", sourceId).execute();
+            })
+            .catch(error => {
+                if (getPgErrorCode(error) === foreignKeyViolation) throw new SoftwareCategoryNotFoundError(targetId);
+                throw error;
+            }),
     reorder: async ({ ids }) =>
         db.transaction().execute(async trx => {
             for (const [displayOrder, id] of ids.entries()) {
@@ -80,12 +111,20 @@ export const createPgSoftwareCategoryRepository = (db: Kysely<Database>): Softwa
             }
         }),
     setForSoftware: async ({ softwareId, categoryIds }) =>
-        db.transaction().execute(async trx => {
-            await trx.deleteFrom("softwares__software_categories").where("softwareId", "=", softwareId).execute();
-            if (categoryIds.length === 0) return;
-            await trx
-                .insertInto("softwares__software_categories")
-                .values([...new Set(categoryIds)].map(categoryId => ({ softwareId, categoryId })))
-                .execute();
-        })
+        db
+            .transaction()
+            .execute(async trx => {
+                await trx.deleteFrom("softwares__software_categories").where("softwareId", "=", softwareId).execute();
+                if (categoryIds.length === 0) return;
+                await trx
+                    .insertInto("softwares__software_categories")
+                    .values([...new Set(categoryIds)].map(categoryId => ({ softwareId, categoryId })))
+                    .execute();
+            })
+            .catch(error => {
+                if (getPgErrorCode(error) === foreignKeyViolation) {
+                    throw new InvalidSoftwareCategoryError("A chosen category was deleted meanwhile: reload and retry");
+                }
+                throw error;
+            })
 });

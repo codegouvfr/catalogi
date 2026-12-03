@@ -288,7 +288,7 @@ export type SoftwareCategoryFields = {
 };
 
 export interface SoftwareCategoryRepository {
-    /** Ordered by displayOrder, siblings together */
+    /** Ordered by displayOrder (an order among siblings), then id */
     getAll: () => Promise<SoftwareCategory[]>;
     countSoftwaresByCategoryId: () => Promise<Partial<Record<number, number>>>;
     add: (params: SoftwareCategoryFields & { displayOrder: number }) => Promise<number>;

@@ -29,8 +29,12 @@ const getCategoryLinks = (db: Kysely<Database>, softwareId?: number) =>
 const groupCategoryLinksBySoftwareId = (
     rows: (SoftwareCategoryLink & { softwareId: number })[]
 ): Record<number, SoftwareCategoryLink[]> =>
+    // Grows the accumulator in place: spreading it on every row is quadratic on large catalogs.
     rows.reduce(
-        (acc, { softwareId, id, label }) => ({ ...acc, [softwareId]: [...(acc[softwareId] ?? []), { id, label }] }),
+        (acc, { softwareId, id, label }) => {
+            (acc[softwareId] ??= []).push({ id, label });
+            return acc;
+        },
         {} as Record<number, SoftwareCategoryLink[]>
     );
 

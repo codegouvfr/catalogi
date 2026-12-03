@@ -53,10 +53,10 @@ export const createGetCompiledData = (db: Kysely<Database>) => async (): Promise
         .execute()
         .then(rows =>
             rows.reduce(
-                (acc, { softwareId, label }) => ({
-                    ...acc,
-                    [softwareId]: [...(acc[softwareId] ?? []), toCategoryName(label)]
-                }),
+                (acc, { softwareId, label }) => {
+                    (acc[softwareId] ??= []).push(toCategoryName(label));
+                    return acc;
+                },
                 {} as Record<number, string[]>
             )
         );

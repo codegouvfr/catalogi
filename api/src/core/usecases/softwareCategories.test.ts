@@ -15,6 +15,7 @@ import {
     InvalidSoftwareCategoryError,
     makeSoftwareCategories,
     SoftwareCategoriesUseCases,
+    SoftwareCategoryNotFoundError,
     SoftwareCategorySlugTakenError
 } from "./softwareCategories";
 
@@ -87,6 +88,24 @@ describe("Software categories", () => {
         await expect(createCategory("traitement-de-texte", officeId)).rejects.toThrow(InvalidSoftwareCategoryError);
     });
 
+    it("rejects a slug taken meanwhile by another request", async () => {
+        await createCategory("bureautique");
+
+        await expect(
+            dbApi.softwareCategory.add({ slug: "bureautique", label: { fr: "Bureautique" }, displayOrder: 1 })
+        ).rejects.toThrow(SoftwareCategorySlugTakenError);
+    });
+
+    it("rejects moving a category under a category that has softwares", async () => {
+        const officeId = await createCategory("bureautique");
+        const browserId = await createCategory("navigateur");
+        await createSoftware("LibreOffice", [officeId]);
+
+        await expect(
+            softwareCategories.update({ id: browserId, slug: "navigateur", parentId: officeId, label: { fr: "x" } })
+        ).rejects.toThrow(InvalidSoftwareCategoryError);
+    });
+
     it("rejects moving a category under one of its subcategories", async () => {
         const workstationId = await createCategory("poste-de-travail");
         const officeId = await createCategory("bureautique", workstationId);
@@ -119,6 +138,22 @@ describe("Software categories", () => {
         expect((await getCategory("bureautique"))?.softwareCount).toBe(2);
         expect((await dbApi.software.getDetails(libreOfficeId))?.categoryIds).toEqual([suiteId]);
         expect((await dbApi.software.getDetails(onlyOfficeId))?.categoryIds).toEqual([suiteId]);
+    });
+
+    it("only merges a category without subcategories into another one", async () => {
+        const workstationId = await createCategory("poste-de-travail");
+        const officeId = await createCategory("bureautique", workstationId);
+
+        await expect(softwareCategories.merge({ sourceId: workstationId, targetId: officeId })).rejects.toThrow(
+            InvalidSoftwareCategoryError
+        );
+        await expect(softwareCategories.merge({ sourceId: officeId, targetId: officeId })).rejects.toThrow(
+            InvalidSoftwareCategoryError
+        );
+    });
+
+    it("reports an unknown category", async () => {
+        await expect(softwareCategories.remove({ id: 404 })).rejects.toThrow(SoftwareCategoryNotFoundError);
     });
 
     it("reorders the subcategories of a parent only when given all of them", async () => {

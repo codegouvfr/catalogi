@@ -41,6 +41,13 @@ const toSlug = (label: string) =>
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
 
+// Postgres accepts at most 65535 parameters per query: insert rows by batches.
+const batchSize = 1000;
+const toBatches = <T>(items: T[]): T[][] =>
+    Array.from({ length: Math.ceil(items.length / batchSize) }, (_, index) =>
+        items.slice(index * batchSize, (index + 1) * batchSize)
+    );
+
 // `any` is required here since migrations should be frozen in time.
 export async function up(db: Kysely<any>): Promise<void> {
     await db.schema
@@ -131,22 +138,21 @@ export async function up(db: Kysely<any>): Promise<void> {
 
     const slugByGroupKey = new Map(groups.map(({ key, labelName }) => [key, uniqueSlug(labelName)]));
 
-    const insertedCategories: { id: number; slug: string }[] = await db
-        .insertInto("software_categories")
-        .values(
-            groups.map(({ key, labelName }, displayOrder) => {
-                const frenchLabel = frenchLabelByEnglishLabel[labelName];
-                return {
-                    slug: slugByGroupKey.get(key),
-                    label: JSON.stringify(
-                        frenchLabel === undefined ? { en: labelName } : { en: labelName, fr: frenchLabel }
-                    ),
-                    displayOrder
-                };
-            })
-        )
-        .returning(["id", "slug"])
-        .execute();
+    const categoryRows = groups.map(({ key, labelName }, displayOrder) => {
+        const frenchLabel = frenchLabelByEnglishLabel[labelName];
+        return {
+            slug: slugByGroupKey.get(key),
+            label: JSON.stringify(frenchLabel === undefined ? { en: labelName } : { en: labelName, fr: frenchLabel }),
+            displayOrder
+        };
+    });
+
+    const insertedCategories: { id: number; slug: string }[] = [];
+    for (const batch of toBatches(categoryRows)) {
+        insertedCategories.push(
+            ...(await db.insertInto("software_categories").values(batch).returning(["id", "slug"]).execute())
+        );
+    }
 
     const idBySlug = new Map(insertedCategories.map(({ id, slug }) => [slug, id]));
 
@@ -159,7 +165,9 @@ export async function up(db: Kysely<any>): Promise<void> {
         ).values()
     ];
 
-    await db.insertInto("softwares__software_categories").values(links).execute();
+    for (const batch of toBatches(links)) {
+        await db.insertInto("softwares__software_categories").values(batch).execute();
+    }
 }
 
 export async function down(db: Kysely<any>): Promise<void> {
