@@ -11,7 +11,7 @@ import memoize from "memoizee";
 import { id } from "tsafe/id";
 import { assert } from "tsafe/assert";
 import type { Equals } from "tsafe";
-import { getDetailsSubsectionKey, type ApiTypes } from "api";
+import { getDetailsSubsectionKey, toSlug, type ApiTypes } from "api";
 import { LocalizedString } from "../../../ui/i18n";
 import { name, type State, type Software } from "./state";
 import { selectors as uiConfigSelectors } from "../uiConfig.slice";
@@ -26,7 +26,10 @@ const softwareCategories = (rootState: RootState) => {
     const state = rootState.uiConfig;
     return state.stateDescription === "initialized" ? state.softwareCategories : [];
 };
-/** The ids of the selected category and of its subcategories, matched by slug */
+/**
+ * The ids of the selected category and of its subcategories, matched by slug. Links made before
+ * categories had slugs carry the category name, which gives the slug of the migrated category.
+ */
 const category = createSelector(
     (rootState: RootState) => rootState[name].category,
     softwareCategories,
@@ -38,7 +41,9 @@ const category = createSelector(
                 .filter(category => category.parentId === id)
                 .flatMap(category => getSelfAndDescendantIds(category.id))
         ];
-        const selected = softwareCategories.find(category => category.slug === slug);
+        const selected =
+            softwareCategories.find(category => category.slug === slug) ??
+            softwareCategories.find(category => category.slug === toSlug(slug));
         // An unknown slug matches no software, as an unknown category name used to.
         return new Set(
             selected === undefined ? [] : getSelfAndDescendantIds(selected.id)
@@ -359,7 +364,7 @@ const categoryOptions = createSelector(
     ): {
         category: string;
         label: LocalizedString;
-        parentLabel: LocalizedString | undefined;
+        depth: number;
         softwareCount: number;
     }[] => {
         let tmpSoftwares = internalSoftwares;
@@ -397,9 +402,16 @@ const categoryOptions = createSelector(
             attributeNames: filteredAttributeNames
         });
 
+        const parentIdById = new Map(
+            softwareCategories.map(({ id, parentId }) => [id, parentId])
+        );
+        const getSelfAndAncestorIds = (id: number | undefined): number[] =>
+            id === undefined ? [] : [id, ...getSelfAndAncestorIds(parentIdById.get(id))];
+
+        // A software counts once in each category containing one of its categories.
         const softwareCountByCategoryId = new Map<number, number>();
         tmpSoftwares.forEach(({ categoryIds }) =>
-            categoryIds.forEach(categoryId =>
+            new Set(categoryIds.flatMap(getSelfAndAncestorIds)).forEach(categoryId =>
                 softwareCountByCategoryId.set(
                     categoryId,
                     (softwareCountByCategoryId.get(categoryId) ?? 0) + 1
@@ -407,29 +419,25 @@ const categoryOptions = createSelector(
             )
         );
 
-        // Softwares only belong to categories without subcategories: list those, in tree order.
         const getOptions = (
-            parentId: number | undefined
+            parentId: number | undefined,
+            depth: number
         ): ReturnType<typeof categoryOptions> =>
             softwareCategories
                 .filter(category => category.parentId === parentId)
-                .flatMap(category =>
-                    softwareCategories.some(({ parentId }) => parentId === category.id)
-                        ? getOptions(category.id)
-                        : [
-                              {
-                                  category: category.slug,
-                                  label: category.label,
-                                  parentLabel: softwareCategories.find(
-                                      ({ id }) => id === category.parentId
-                                  )?.label,
-                                  softwareCount:
-                                      softwareCountByCategoryId.get(category.id) ?? 0
-                              }
-                          ]
-                );
+                .flatMap(category => [
+                    {
+                        category: category.slug,
+                        label: category.label,
+                        depth,
+                        softwareCount: softwareCountByCategoryId.get(category.id) ?? 0
+                    },
+                    ...getOptions(category.id, depth + 1)
+                ]);
 
-        return getOptions(undefined).filter(({ softwareCount }) => softwareCount !== 0);
+        return getOptions(undefined, 0).filter(
+            ({ softwareCount }) => softwareCount !== 0
+        );
     }
 );
 

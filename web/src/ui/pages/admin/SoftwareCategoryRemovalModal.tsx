@@ -18,15 +18,18 @@ const modal = createModal({
     isOpenedByDefault: false
 });
 
-const evtCategory = Evt.create<ApiTypes.AdminSoftwareCategory | undefined>(undefined);
+// Wrapped so that opening the modal twice for the same category still changes the state.
+const evtParams = Evt.create<{ category: ApiTypes.AdminSoftwareCategory } | undefined>(
+    undefined
+);
 
-evtCategory.toStateless().attach(() => modal.open());
+evtParams.toStateless().attach(() => modal.open());
 
 /** Deletes a category without subcategories, after moving its softwares to another one if asked */
 export function openSoftwareCategoryRemovalModal(
     category: ApiTypes.AdminSoftwareCategory
 ) {
-    evtCategory.state = category;
+    evtParams.state = { category };
 }
 
 export function SoftwareCategoryRemovalModal() {
@@ -35,12 +38,13 @@ export function SoftwareCategoryRemovalModal() {
     const { isSaving, categories } = useCoreState("adminSoftwareCategories", "main");
     const { resolveLocalizedString } = useResolveLocalizedString();
 
-    useRerenderOnStateChange(evtCategory);
-    const category = evtCategory.state;
+    useRerenderOnStateChange(evtParams);
+    const params = evtParams.state;
+    const category = params?.category;
 
     const [targetId, setTargetId] = useState("");
 
-    useEffect(() => setTargetId(""), [category]);
+    useEffect(() => setTargetId(""), [params]);
 
     if (category === undefined) return <modal.Component title="">{null}</modal.Component>;
 

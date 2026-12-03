@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import type { ApiTypes } from "api";
+import { toSlug, type ApiTypes } from "api";
 import { useState, useId } from "react";
 import { tss } from "tss-react";
 import { SearchBar } from "@codegouvfr/react-dsfr/SearchBar";
@@ -46,7 +46,7 @@ export type Props = {
     categoryOptions: {
         category: string;
         label: LocalizedString;
-        parentLabel: LocalizedString | undefined;
+        depth: number;
         softwareCount: number;
     }[];
     category: string | undefined;
@@ -246,7 +246,15 @@ export function SoftwareCatalogSearch(props: Props) {
                         nativeSelectProps={{
                             onChange: event =>
                                 onCategoryChange(event.target.value || undefined),
-                            value: category ?? ""
+                            // Links made before categories had slugs carry the category name.
+                            value:
+                                category === undefined
+                                    ? ""
+                                    : (categoryOptions.find(
+                                          option =>
+                                              option.category === category ||
+                                              option.category === toSlug(category)
+                                      )?.category ?? category)
                         }}
                         options={[
                             {
@@ -254,13 +262,10 @@ export function SoftwareCatalogSearch(props: Props) {
                                 value: ""
                             },
                             ...categoryOptions.map(
-                                ({ category, label, parentLabel, softwareCount }) => ({
+                                ({ category, label, depth, softwareCount }) => ({
                                     value: category,
-                                    label: `${
-                                        parentLabel === undefined
-                                            ? ""
-                                            : `${resolveLocalizedString(parentLabel)} › `
-                                    }${resolveLocalizedString(label)} (${softwareCount})`
+                                    // Non-breaking spaces: browsers drop leading spaces in options.
+                                    label: `${"\u00a0\u00a0\u00a0".repeat(depth)}${resolveLocalizedString(label)} (${softwareCount})`
                                 })
                             )
                         ]}

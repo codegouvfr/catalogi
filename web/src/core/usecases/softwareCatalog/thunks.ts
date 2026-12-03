@@ -208,11 +208,22 @@ function softwareInListToInternalSoftware(params: {
 
     const { categoryIds, similarSoftwares, keywords, authors } = software;
 
-    const categoryLabels = softwareCategories
-        .filter(category => categoryIds.includes(category.id))
-        .flatMap(({ label }) =>
-            typeof label === "string" ? [label] : Object.values(label)
-        );
+    // The categories of the software and the ones containing them, in every language.
+    const getSelfAndAncestors = (id: number | undefined): ApiTypes.SoftwareCategory[] => {
+        const category = softwareCategories.find(category => category.id === id);
+        return category === undefined
+            ? []
+            : [category, ...getSelfAndAncestors(category.parentId)];
+    };
+    const categoryLabels = [
+        ...new Set(
+            categoryIds
+                .flatMap(getSelfAndAncestors)
+                .flatMap(({ label }) =>
+                    typeof label === "string" ? [label] : Object.values(label)
+                )
+        )
+    ];
 
     const { resolveLocalizedString } = createResolveLocalizedString({
         currentLanguage: "fr",

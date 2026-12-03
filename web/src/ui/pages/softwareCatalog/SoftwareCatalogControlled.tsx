@@ -44,7 +44,7 @@ export type Props = {
     categoryOptions: {
         category: string;
         label: LocalizedString;
-        parentLabel: LocalizedString | undefined;
+        depth: number;
         softwareCount: number;
     }[];
     category: string | undefined;
