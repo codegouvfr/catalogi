@@ -153,6 +153,8 @@
         "logo url": "URL of the software logo",
         "logo url hint": "The url must Access-Control-Allow-Origin: * (CORS)",
         "must be an url": "Must be an URL",
+        "categories": "Categories",
+        "categories hint": "Catalog categories the software belongs to",
         "keywords": "Keywords",
         "keywords hint": "Keywords for making it pop up in the search results, coma separated",
         "logo preview alt": "Preview of the logo",

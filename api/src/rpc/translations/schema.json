@@ -622,6 +622,13 @@
                 "must be an url": {
                     "type": "string"
                 },
+                "categories": {
+                    "type": "string"
+                },
+                "categories hint": {
+                    "type": "string",
+                    "description": "Helper text explaining the field"
+                },
                 "keywords": {
                     "type": "string"
                 },
@@ -677,6 +684,8 @@
                 "logo url",
                 "logo url hint",
                 "must be an url",
+                "categories",
+                "categories hint",
                 "keywords",
                 "keywords hint",
                 "logo preview alt",

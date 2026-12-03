@@ -155,6 +155,8 @@
         "logo url": "URL vers une image du logo du logiciel",
         "logo url hint": "La fonctionnalité Access-Control-Allow-Origin (CORS) doit être activée sur le site",
         "must be an url": "Doit être un URL valide",
+        "categories": "Catégories",
+        "categories hint": "Catégories du catalogue dans lesquelles ranger le logiciel",
         "keywords": "Mot-clés",
         "keywords hint": "mots-clés pour aider à la recherche du logiciel, séparés par des virgules",
         "logo preview alt": "Aperçu du logo du logiciel",
