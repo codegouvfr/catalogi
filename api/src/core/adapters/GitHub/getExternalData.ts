@@ -8,8 +8,24 @@ import type { GetSoftwareExternal } from "../../ports/GetSoftwareExternal";
 import type { SoftwareExternal } from "../../types/SoftwareTypes";
 import { Source } from "../../usecases/readWriteSillData";
 import { identifersUtils } from "../../../tools/identifiersTools";
-import { gitHubEndpointMaker } from "./api/repo";
+import { GitHubAPI, gitHubEndpointMaker } from "./api/repo";
 import { repoURlclean } from "../../../tools/repoAnalyser";
+
+const makeUserKnownByLoginOnly = ({ id, login, html_url }: GitHubAPI.Contributors[number]): GitHubAPI.GraphQLUser[] =>
+    id !== undefined && login && html_url
+        ? [
+              {
+                  databaseId: id,
+                  login,
+                  name: null,
+                  url: html_url,
+                  email: "",
+                  websiteUrl: null,
+                  company: null,
+                  twitterUsername: null
+              }
+          ]
+        : [];
 
 export const getGitHubSoftwareExternalData: GetSoftwareExternal = memoize(
     async ({ externalId, source }: { externalId: string; source: Source }): Promise<SoftwareExternal | undefined> => {
@@ -31,20 +47,19 @@ export const getGitHubSoftwareExternalData: GetSoftwareExternal = memoize(
         const lastCloseIssue = await gitHubApi.repo.issues.getLastClosedIssue({ repoUrl });
         const lastClosedPull = await gitHubApi.repo.mergeRequests.getLast({ repoUrl });
 
-        const devIds =
-            repoDevs
-                ?.filter(dev => dev && dev.type === "User") // FILTER BOT
-                .map(dev => dev.id)
-                .filter(a => {
-                    return a !== undefined;
-                }) ?? [];
+        const userContributors = repoDevs?.filter(dev => dev.type === "User") ?? []; // FILTER BOT
+        const userNodeIds = userContributors
+            .map(dev => dev.node_id)
+            .filter((nodeId): nodeId is string => nodeId !== undefined);
 
-        const userDevs = await Promise.all(devIds.map(devId => gitHubApi.users.getById(devId)));
-        const filteredUserDevs = userDevs.filter(a => {
-            return a !== undefined;
-        });
+        // GraphQL needs a token. Without one, or when it fails, the authors are only known by their login.
+        const fetchedUsers =
+            source.configuration?.auth && userNodeIds.length > 0
+                ? await gitHubApi.users.getByNodeIds(userNodeIds)
+                : undefined;
+        const userDevs = fetchedUsers ?? userContributors.flatMap(makeUserKnownByLoginOnly);
 
-        if (!repoData || !filteredUserDevs || !repoTags || !repoLanguages) return undefined;
+        if (!repoData || !repoTags || !repoLanguages) return undefined;
 
         const versionCommitSha = repoTags?.[0]?.commit?.sha;
         const lastVersionCommit = versionCommitSha
@@ -67,25 +82,22 @@ export const getGitHubSoftwareExternalData: GetSoftwareExternal = memoize(
             id: undefined,
             externalId: cleanRepoUrl.replace("https://github.com/", ""),
             sourceSlug: source.slug,
-            authors: filteredUserDevs.map(dev => ({
+            authors: userDevs.map(dev => ({
                 "@type": "Person",
-                name: dev.name ?? dev.login,
+                name: dev.name || dev.login,
                 identifiers: [
                     identifersUtils.makeUserGitHubIdentifer({
-                        name: dev.name ?? dev.login,
-                        userId: dev.id,
-                        url: dev.html_url
+                        name: dev.name || dev.login,
+                        userId: dev.databaseId,
+                        url: dev.url
                     }),
-                    ...(dev.twitter_username
-                        ? [identifersUtils.makeTwitterPersonIdentifer({ username: dev.twitter_username })]
-                        : []),
-                    ...(dev.gravatar_id
-                        ? [identifersUtils.makeGravatarPersonIdentifer({ gravatarId: dev.gravatar_id })]
+                    ...(dev.twitterUsername
+                        ? [identifersUtils.makeTwitterPersonIdentifer({ username: dev.twitterUsername })]
                         : [])
                     // TODO Orcid when available
                 ],
                 ...(dev.email ? { email: dev.email } : {}),
-                url: dev.blog ? dev.blog : dev.html_url,
+                url: dev.websiteUrl || dev.url,
                 affiliations: dev.company
                     ? [
                           {

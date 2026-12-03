@@ -12,6 +12,17 @@ export namespace GitHubAPI {
     export type Languages = Endpoints["GET /repos/{owner}/{repo}/languages"]["response"]["data"];
     export type Tags = Endpoints["GET /repos/{owner}/{repo}/tags"]["response"]["data"];
     export type User = Endpoints["GET /user/{account_id}"]["response"]["data"];
+    export type GraphQLUser = {
+        databaseId: number;
+        login: string;
+        name: string | null;
+        url: string;
+        // Empty string when the user keeps it private.
+        email: string;
+        websiteUrl: string | null;
+        company: string | null;
+        twitterUsername: string | null;
+    };
     export type SearchRepositories = Endpoints["GET /search/repositories"]["response"]["data"];
     export type SearchRepositoriesItem = Endpoints["GET /search/repositories"]["response"]["data"]["items"][0];
 }
@@ -31,6 +42,46 @@ const parseURL = (repoUrl: string | URL): { repo: string; owner: string } => {
         owner: parsed[0]
     };
 };
+
+type UsersByNodeIdsResponse = { nodes: Array<Partial<GitHubAPI.GraphQLUser> | null> };
+
+const usersByNodeIdsQuery = `
+    query ($ids: [ID!]!) {
+        nodes(ids: $ids) {
+            ... on User {
+                databaseId
+                login
+                name
+                url
+                email
+                websiteUrl
+                company
+                twitterUsername
+            }
+        }
+    }
+`;
+
+const isGraphQLUser = (node: Partial<GitHubAPI.GraphQLUser> | null): node is GitHubAPI.GraphQLUser =>
+    typeof node?.databaseId === "number";
+
+// The users that could be read when GitHub also returns errors, e.g. a null node with NOT_FOUND for a deleted account.
+const getPartialNodes = (error: unknown): UsersByNodeIdsResponse["nodes"] | undefined => {
+    if (!(error instanceof Error) || error.name !== "GraphqlResponseError" || !("data" in error)) return undefined;
+    return (error.data as UsersByNodeIdsResponse | null | undefined)?.nodes;
+};
+
+const hasOnlyNotFoundErrors = (error: unknown): boolean =>
+    error instanceof Error &&
+    "errors" in error &&
+    Array.isArray(error.errors) &&
+    error.errors.every(
+        (graphQLError: unknown) =>
+            typeof graphQLError === "object" &&
+            graphQLError !== null &&
+            "type" in graphQLError &&
+            graphQLError.type === "NOT_FOUND"
+    );
 
 export const gitHubEndpointMaker = (params?: { auth?: string }) => {
     const octokit = new Octokit(params?.auth ? { auth: params.auth } : {});
@@ -138,7 +189,9 @@ export const gitHubEndpointMaker = (params?: { auth?: string }) => {
                         owner,
                         repo,
                         headers: {
-                            "X-GitHub-Api-Version": "2022-11-28"
+                            "X-GitHub-Api-Version": "2022-11-28",
+                            // Current node ids, as the legacy ones are deprecated in GraphQL.
+                            "X-Github-Next-Global-ID": "1"
                         },
                         direction: "desc"
                     });
@@ -184,20 +237,20 @@ export const gitHubEndpointMaker = (params?: { auth?: string }) => {
             }
         },
         users: {
-            getById: async (account_id: number): Promise<GitHubAPI.User | undefined> => {
+            // One GraphQL call (1 point) for up to 100 users, instead of one REST call per user.
+            getByNodeIds: async (nodeIds: string[]): Promise<GitHubAPI.GraphQLUser[] | undefined> => {
                 try {
-                    const resPull = await octokit.request("GET /user/{account_id}", {
-                        account_id,
-                        headers: {
-                            "X-GitHub-Api-Version": "2022-11-28"
-                        },
-                        direction: "desc",
-                        state: "closed"
+                    const { nodes } = await octokit.graphql<UsersByNodeIdsResponse>(usersByNodeIdsQuery, {
+                        ids: nodeIds
                     });
-
-                    return resPull.data;
+                    return nodes.filter(isGraphQLUser);
                 } catch (error) {
-                    return undefined;
+                    const partialNodes = getPartialNodes(error);
+                    if (!partialNodes || !hasOnlyNotFoundErrors(error))
+                        console.error(
+                            `[GitHub] Failed to fetch some of ${nodeIds.length} users by node id: ${String(error)}`
+                        );
+                    return partialNodes?.filter(isGraphQLUser);
                 }
             },
             getByUsername: async (username: string): Promise<GitHubAPI.User | undefined> => {

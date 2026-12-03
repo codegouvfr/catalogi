@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import { describe, expect, it, beforeAll } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { getGitHubSoftwareExternalData } from "./getExternalData";
 import { Source } from "../../usecases/readWriteSillData";
@@ -16,17 +16,23 @@ const mockGitHubSource: Source = {
     category: "repository",
     description: { "en": "" },
     configuration: {
-        auth: ""
+        auth: "some-token"
     },
     lastImport: undefined,
     isLookupSource: false,
     isActive: true
 };
 
-describe("GitHub Adapter - Get external data", () => {
-    beforeAll(() => stubGitHubApi(catalogiGitHubResponses));
+const loginOnlyAuthors = ["alice-example", "bob-example", "carol-example"].map(login => ({
+    name: login,
+    url: `https://github.com/${login}`,
+    affiliations: []
+}));
 
+describe("GitHub Adapter - Get external data", () => {
     it("Get Catalogi", async () => {
+        const gitHubRequests = stubGitHubApi(catalogiGitHubResponses);
+
         const catalogiData = await getGitHubSoftwareExternalData({
             source: mockGitHubSource,
             externalId: "codegouvfr/catalogi"
@@ -73,6 +79,9 @@ describe("GitHub Adapter - Get external data", () => {
             { name: "Bob", url: "https://bob.example.org", affiliations: [{ name: "@OtherOrg" }] },
             { name: "carol-example", url: "https://github.com/carol-example", affiliations: [] }
         ]);
+        expect(gitHubRequests.filter(request => request.path === "/graphql")).toMatchObject([
+            { body: { variables: { ids: ["U_alice-example", "U_bob-example", "U_carol-example"] } } }
+        ]);
 
         // Repo Metadata
         expect(catalogiData?.repoMetadata).not.toBe(undefined);
@@ -84,5 +93,48 @@ describe("GitHub Adapter - Get external data", () => {
         expect(catalogiData?.repoMetadata?.healthCheck?.lastClosedIssuePullRequest?.dateModified).toBe(
             "2026-11-05T11:51:08.000Z"
         );
+    });
+
+    it("Names the authors after their login when the users can't be fetched", async () => {
+        const { "/graphql": _users, ...responsesWithoutUsers } = catalogiGitHubResponses;
+        stubGitHubApi(responsesWithoutUsers);
+
+        const catalogiData = await getGitHubSoftwareExternalData({
+            source: mockGitHubSource,
+            externalId: "codegouvfr/catalogi"
+        });
+
+        expect(catalogiData?.latestVersion).toMatchObject({ version: "v1.55.21" });
+        expect(catalogiData?.authors).toMatchObject(loginOnlyAuthors);
+    });
+
+    it("Names the authors after their login without calling GraphQL when there is no token", async () => {
+        const gitHubRequests = stubGitHubApi(catalogiGitHubResponses);
+
+        const catalogiData = await getGitHubSoftwareExternalData({
+            source: { ...mockGitHubSource, configuration: { auth: "" } },
+            externalId: "codegouvfr/catalogi"
+        });
+
+        expect(catalogiData?.authors).toMatchObject(loginOnlyAuthors);
+        expect(gitHubRequests.map(request => request.path)).not.toContain("/graphql");
+    });
+
+    it("Leaves out a deleted contributor and keeps the others", async () => {
+        const [alice, bob] = catalogiGitHubResponses["/graphql"].data.nodes;
+        stubGitHubApi({
+            ...catalogiGitHubResponses,
+            "/graphql": {
+                data: { nodes: [alice, bob, null] },
+                errors: [{ type: "NOT_FOUND", path: ["nodes", 2], message: "Could not resolve to a node" }]
+            }
+        });
+
+        const catalogiData = await getGitHubSoftwareExternalData({
+            source: mockGitHubSource,
+            externalId: "codegouvfr/catalogi"
+        });
+
+        expect(catalogiData?.authors.map(author => author.name)).toEqual(["Alice Example", "Bob"]);
     });
 });
