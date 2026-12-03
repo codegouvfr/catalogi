@@ -451,6 +451,7 @@
     "admin": {
         "title": "Administration",
         "catalogTab": "Catalog management",
+        "softwareCategoriesTab": "Categories",
         "sourcesTab": "Sources",
         "sources": {
             "intro": "External systems Catalogi fetches software data from.",
@@ -639,6 +640,50 @@
                 "kindRequired": "Choose a type.",
                 "invalidOptionValue": "Letters, digits and hyphens only, starting with a letter.",
                 "duplicateOptionValue": "This identifier is already used by another value."
+            }
+        },
+        "softwareCategories": {
+            "title": "Software categories",
+            "subtitle": "Organize the categories offered in the catalog filter and on software pages. Softwares go in categories without subcategories.",
+            "add": "Add a category",
+            "empty": "No category defined.",
+            "columnLabel": "Category",
+            "columnSoftwareCount": "Softwares",
+            "columnActions": "Actions",
+            "moveUp": "Move {{label}} up",
+            "moveDown": "Move {{label}} down",
+            "addChild": "Add a subcategory to {{label}}",
+            "addChildDisabled": "This category holds softwares: merge it into another one before adding subcategories",
+            "edit": "Edit {{label}}",
+            "remove": "Delete or merge {{label}}",
+            "removeDisabled": "Delete or move the subcategories first",
+            "form": {
+                "createTitle": "Add a category",
+                "editTitle": "Edit the category",
+                "labelFr": "Label (French)",
+                "labelEn": "Label (English)",
+                "slug": "URL identifier",
+                "slugHint": "Lowercase letters, digits and hyphens, used in catalog links (?category=…). Changing it breaks existing links.",
+                "parent": "Parent category",
+                "parentHint": "A category holding softwares cannot have subcategories.",
+                "noParent": "None (top-level category)",
+                "parentHasSoftwares": "holds softwares",
+                "descriptionFr": "Description (French)",
+                "descriptionEn": "Description (English)",
+                "errors": {
+                    "labelRequired": "A label is required, in French or in English",
+                    "invalidSlug": "Only lowercase letters, digits and single hyphens"
+                }
+            },
+            "removal": {
+                "title": "Delete or merge \"{{label}}\"",
+                "noSoftware": "No software is in this category. It will be deleted.",
+                "target_one": "{{count}} software is in this category. Move it to:",
+                "target_other": "{{count}} softwares are in this category. Move them to:",
+                "targetHint": "Without a target category, the softwares simply lose this category.",
+                "noTarget": "No category",
+                "delete": "Delete",
+                "merge": "Merge and delete"
             }
         }
     },

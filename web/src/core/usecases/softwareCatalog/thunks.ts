@@ -180,7 +180,9 @@ export const protectedThunks = {
                     (action.usecaseName === "softwareDetails" &&
                         action.actionName === "unreferencingCompleted") ||
                     (action.usecaseName === "adminSources" &&
-                        action.actionName === "categoriesReordered"),
+                        action.actionName === "categoriesReordered") ||
+                    (action.usecaseName === "adminSoftwareCategories" &&
+                        action.actionName === "categoriesChanged"),
                 () => initialize()
             );
         }

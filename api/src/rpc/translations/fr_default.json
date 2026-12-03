@@ -458,6 +458,7 @@
     "admin": {
         "title": "Administration",
         "catalogTab": "Gestion du catalogue",
+        "softwareCategoriesTab": "Catégories",
         "sourcesTab": "Sources",
         "sources": {
             "intro": "Systèmes externes dont Catalogi récupère les données des logiciels.",
@@ -646,6 +647,50 @@
                 "kindRequired": "Choisissez un type.",
                 "invalidOptionValue": "Lettres, chiffres et tirets uniquement, en commençant par une lettre.",
                 "duplicateOptionValue": "Cet identifiant est déjà utilisé par une autre valeur."
+            }
+        },
+        "softwareCategories": {
+            "title": "Catégories de logiciels",
+            "subtitle": "Organisez les catégories proposées dans le filtre du catalogue et sur les fiches logiciel. Les logiciels se rangent dans les catégories sans sous-catégorie.",
+            "add": "Ajouter une catégorie",
+            "empty": "Aucune catégorie définie.",
+            "columnLabel": "Catégorie",
+            "columnSoftwareCount": "Logiciels",
+            "columnActions": "Actions",
+            "moveUp": "Monter {{label}}",
+            "moveDown": "Descendre {{label}}",
+            "addChild": "Ajouter une sous-catégorie à {{label}}",
+            "addChildDisabled": "Cette catégorie contient des logiciels : fusionnez-la dans une autre avant d'y ajouter des sous-catégories",
+            "edit": "Modifier {{label}}",
+            "remove": "Supprimer ou fusionner {{label}}",
+            "removeDisabled": "Supprimez ou déplacez d'abord les sous-catégories",
+            "form": {
+                "createTitle": "Ajouter une catégorie",
+                "editTitle": "Modifier la catégorie",
+                "labelFr": "Libellé (français)",
+                "labelEn": "Libellé (anglais)",
+                "slug": "Identifiant d'URL",
+                "slugHint": "Lettres minuscules, chiffres et tirets, utilisé dans les liens du catalogue (?category=…). Le modifier casse les liens existants.",
+                "parent": "Catégorie parente",
+                "parentHint": "Une catégorie qui contient des logiciels ne peut pas avoir de sous-catégories.",
+                "noParent": "Aucune (catégorie de premier niveau)",
+                "parentHasSoftwares": "contient des logiciels",
+                "descriptionFr": "Description (français)",
+                "descriptionEn": "Description (anglais)",
+                "errors": {
+                    "labelRequired": "Un libellé est requis, en français ou en anglais",
+                    "invalidSlug": "Uniquement des lettres minuscules, des chiffres et des tirets simples"
+                }
+            },
+            "removal": {
+                "title": "Supprimer ou fusionner « {{label}} »",
+                "noSoftware": "Aucun logiciel n'est rangé dans cette catégorie. Elle sera supprimée.",
+                "target_one": "{{count}} logiciel est rangé dans cette catégorie. Le déplacer vers :",
+                "target_other": "{{count}} logiciels sont rangés dans cette catégorie. Les déplacer vers :",
+                "targetHint": "Sans catégorie cible, les logiciels perdent simplement cette catégorie.",
+                "noTarget": "Aucune catégorie",
+                "delete": "Supprimer",
+                "merge": "Fusionner et supprimer"
             }
         }
     },

@@ -20,6 +20,7 @@ import * as source from "./source.slice";
 import * as uiConfig from "./uiConfig.slice";
 import * as adminAttributes from "./adminAttributes.slice";
 import * as adminSources from "./adminSources.slice";
+import * as adminSoftwareCategories from "./adminSoftwareCategories.slice";
 
 export const usecases = {
     source,
@@ -39,5 +40,6 @@ export const usecases = {
     declarationRemoval,
     userProfile,
     adminAttributes,
-    adminSources
+    adminSources,
+    adminSoftwareCategories
 };

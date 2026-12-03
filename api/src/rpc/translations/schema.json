@@ -1836,6 +1836,9 @@
                 "catalogTab": {
                     "type": "string"
                 },
+                "softwareCategoriesTab": {
+                    "type": "string"
+                },
                 "sourcesTab": {
                     "type": "string"
                 },
@@ -2599,19 +2602,203 @@
                         "cancel",
                         "errors"
                     ]
+                },
+                "softwareCategories": {
+                    "type": "object",
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "Title text"
+                        },
+                        "subtitle": {
+                            "type": "string",
+                            "description": "Title text"
+                        },
+                        "add": {
+                            "type": "string"
+                        },
+                        "empty": {
+                            "type": "string"
+                        },
+                        "columnLabel": {
+                            "type": "string"
+                        },
+                        "columnSoftwareCount": {
+                            "type": "string"
+                        },
+                        "columnActions": {
+                            "type": "string"
+                        },
+                        "moveUp": {
+                            "type": "string"
+                        },
+                        "moveDown": {
+                            "type": "string"
+                        },
+                        "addChild": {
+                            "type": "string"
+                        },
+                        "addChildDisabled": {
+                            "type": "string"
+                        },
+                        "edit": {
+                            "type": "string"
+                        },
+                        "remove": {
+                            "type": "string"
+                        },
+                        "removeDisabled": {
+                            "type": "string"
+                        },
+                        "form": {
+                            "type": "object",
+                            "properties": {
+                                "createTitle": {
+                                    "type": "string"
+                                },
+                                "editTitle": {
+                                    "type": "string"
+                                },
+                                "labelFr": {
+                                    "type": "string",
+                                    "description": "Label for a form field or button"
+                                },
+                                "labelEn": {
+                                    "type": "string",
+                                    "description": "Label for a form field or button"
+                                },
+                                "slug": {
+                                    "type": "string"
+                                },
+                                "slugHint": {
+                                    "type": "string"
+                                },
+                                "parent": {
+                                    "type": "string"
+                                },
+                                "parentHint": {
+                                    "type": "string"
+                                },
+                                "noParent": {
+                                    "type": "string"
+                                },
+                                "parentHasSoftwares": {
+                                    "type": "string"
+                                },
+                                "descriptionFr": {
+                                    "type": "string"
+                                },
+                                "descriptionEn": {
+                                    "type": "string"
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "properties": {
+                                        "labelRequired": {
+                                            "type": "string",
+                                            "description": "Label for a form field or button"
+                                        },
+                                        "invalidSlug": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "additionalProperties": false,
+                                    "required": ["labelRequired", "invalidSlug"]
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "createTitle",
+                                "editTitle",
+                                "labelFr",
+                                "labelEn",
+                                "slug",
+                                "slugHint",
+                                "parent",
+                                "parentHint",
+                                "noParent",
+                                "parentHasSoftwares",
+                                "descriptionFr",
+                                "descriptionEn",
+                                "errors"
+                            ]
+                        },
+                        "removal": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "description": "Title text"
+                                },
+                                "noSoftware": {
+                                    "type": "string"
+                                },
+                                "target_one": {
+                                    "type": "string"
+                                },
+                                "target_other": {
+                                    "type": "string"
+                                },
+                                "targetHint": {
+                                    "type": "string"
+                                },
+                                "noTarget": {
+                                    "type": "string"
+                                },
+                                "delete": {
+                                    "type": "string"
+                                },
+                                "merge": {
+                                    "type": "string"
+                                }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                                "title",
+                                "noSoftware",
+                                "target_one",
+                                "target_other",
+                                "targetHint",
+                                "noTarget",
+                                "delete",
+                                "merge"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "title",
+                        "subtitle",
+                        "add",
+                        "empty",
+                        "columnLabel",
+                        "columnSoftwareCount",
+                        "columnActions",
+                        "moveUp",
+                        "moveDown",
+                        "addChild",
+                        "addChildDisabled",
+                        "edit",
+                        "remove",
+                        "removeDisabled",
+                        "form",
+                        "removal"
+                    ]
                 }
             },
             "additionalProperties": false,
             "required": [
                 "title",
                 "catalogTab",
+                "softwareCategoriesTab",
                 "sourcesTab",
                 "sources",
                 "sourceForm",
                 "uiConfig",
                 "softwareEntries",
                 "customAttributes",
-                "form"
+                "form",
+                "softwareCategories"
             ]
         },
         "authorCard": {

@@ -96,8 +96,17 @@ export const thunks = {
 export const protectedThunks = {
     initialize:
         () =>
-        async (dispatch, _, { sillApi }) => {
-            const response = await sillApi.getUiConfig();
-            dispatch(actions.fetchUiConfigSucceeded(response));
+        async (dispatch, _, { sillApi, evtAction }) => {
+            const fetchUiConfig = async () =>
+                dispatch(actions.fetchUiConfigSucceeded(await sillApi.getUiConfig()));
+
+            await fetchUiConfig();
+
+            evtAction.attach(
+                action =>
+                    action.usecaseName === "adminSoftwareCategories" &&
+                    action.actionName === "categoriesChanged",
+                () => fetchUiConfig()
+            );
         }
 } satisfies Thunks;
