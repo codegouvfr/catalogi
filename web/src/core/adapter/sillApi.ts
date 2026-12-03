@@ -72,6 +72,12 @@ export function createSillApi(params: { url: string }): SillApi {
         throw err;
     };
 
+    // Categories reach the web app through the ui config, and their links through the software list.
+    const clearCategoryCaches = () => {
+        sillApi.getUiConfig.clear();
+        sillApi.getSoftwareList.clear();
+    };
+
     const sillApi: SillApi = {
         getLookupSource: memoize(() => trpcClient.getLookupSource.query(), {
             promise: true
@@ -231,6 +237,52 @@ export function createSillApi(params: { url: string }): SillApi {
 
             sillApi.getAttributeDefinitions.clear();
             sillApi.getUiConfig.clear();
+
+            return out;
+        },
+        getAdminSoftwareCategories: () => trpcClient.getAdminSoftwareCategories.query(),
+        createSoftwareCategory: async params => {
+            const out = await trpcClient.createSoftwareCategory
+                .mutate(params)
+                .catch(errorHandler);
+
+            clearCategoryCaches();
+
+            return out;
+        },
+        updateSoftwareCategory: async params => {
+            const out = await trpcClient.updateSoftwareCategory
+                .mutate(params)
+                .catch(errorHandler);
+
+            clearCategoryCaches();
+
+            return out;
+        },
+        deleteSoftwareCategory: async params => {
+            const out = await trpcClient.deleteSoftwareCategory
+                .mutate(params)
+                .catch(errorHandler);
+
+            clearCategoryCaches();
+
+            return out;
+        },
+        mergeSoftwareCategory: async params => {
+            const out = await trpcClient.mergeSoftwareCategory
+                .mutate(params)
+                .catch(errorHandler);
+
+            clearCategoryCaches();
+
+            return out;
+        },
+        reorderSoftwareCategories: async params => {
+            const out = await trpcClient.reorderSoftwareCategories
+                .mutate(params)
+                .catch(errorHandler);
+
+            clearCategoryCaches();
 
             return out;
         },

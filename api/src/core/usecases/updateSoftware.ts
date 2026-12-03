@@ -6,6 +6,7 @@ import { DbApiV2, WithUserId } from "../ports/DbApiV2";
 import { SoftwareFormData } from "./readWriteSillData";
 import { resolveSoftwareFormDataProtections } from "./resolveSoftwareFormDataProtection";
 import { SoftwareEditionProtectedError, SoftwareNotFoundError } from "./softwareErrors";
+import { assertSoftwareCategoriesAssignable } from "./softwareCategories";
 
 export type UpdateSoftware = (
     params: {
@@ -26,6 +27,8 @@ export const makeUpdateSoftware: (dbApi: DbApiV2) => UpdateSoftware =
         if (existing.protections?.edition?.isProtected === true && !isAdmin) {
             throw new SoftwareEditionProtectedError();
         }
+
+        await assertSoftwareCategoriesAssignable({ dbApi, categoryIds: formData.categoryIds });
 
         const protections = resolveSoftwareFormDataProtections({
             formDataProtections: formData.protections,
@@ -67,6 +70,8 @@ export const makeUpdateSoftware: (dbApi: DbApiV2) => UpdateSoftware =
             },
             softwareId
         });
+
+        await dbApi.softwareCategory.setForSoftware({ softwareId, categoryIds: formData.categoryIds });
 
         await dbApi.software.saveSimilarSoftwares([
             {

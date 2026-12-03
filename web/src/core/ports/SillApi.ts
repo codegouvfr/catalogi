@@ -138,6 +138,24 @@ export type SillApi = {
     reorderAttributeDefinitions: (
         params: TrpcRouterInput["reorderAttributeDefinitions"]
     ) => Promise<TrpcRouterOutput["reorderAttributeDefinitions"]>;
+    getAdminSoftwareCategories: (
+        params: TrpcRouterInput["getAdminSoftwareCategories"]
+    ) => Promise<TrpcRouterOutput["getAdminSoftwareCategories"]>;
+    createSoftwareCategory: (
+        params: TrpcRouterInput["createSoftwareCategory"]
+    ) => Promise<TrpcRouterOutput["createSoftwareCategory"]>;
+    updateSoftwareCategory: (
+        params: TrpcRouterInput["updateSoftwareCategory"]
+    ) => Promise<TrpcRouterOutput["updateSoftwareCategory"]>;
+    deleteSoftwareCategory: (
+        params: TrpcRouterInput["deleteSoftwareCategory"]
+    ) => Promise<TrpcRouterOutput["deleteSoftwareCategory"]>;
+    mergeSoftwareCategory: (
+        params: TrpcRouterInput["mergeSoftwareCategory"]
+    ) => Promise<TrpcRouterOutput["mergeSoftwareCategory"]>;
+    reorderSoftwareCategories: (
+        params: TrpcRouterInput["reorderSoftwareCategories"]
+    ) => Promise<TrpcRouterOutput["reorderSoftwareCategories"]>;
     updateUiConfig: (
         params: TrpcRouterInput["updateUiConfig"]
     ) => Promise<TrpcRouterOutput["updateUiConfig"]>;

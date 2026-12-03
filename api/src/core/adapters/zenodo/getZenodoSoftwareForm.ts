@@ -42,6 +42,7 @@ export const formatRecordToSoftwareFormData = (recordSoftwareItem: Zenodo.Record
         similarSoftwareExternalDataItems: [],
         image: null,
         keywords: recordSoftwareItem.metadata.keywords ?? [],
+        categoryIds: [],
         customAttributes: undefined,
         isLibreSoftware: null,
         url: null,

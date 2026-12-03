@@ -106,10 +106,12 @@ export const protectedThunks = {
             const { currentUser } = state.userAuthentication;
 
             const initialize = async () => {
-                const [softwareList, { email: userEmail }] = await Promise.all([
-                    sillApi.getSoftwareList(),
-                    currentUser ?? { email: undefined }
-                ] as const);
+                const [softwareList, { email: userEmail }, { softwareCategories }] =
+                    await Promise.all([
+                        sillApi.getSoftwareList(),
+                        currentUser ?? { email: undefined },
+                        sillApi.getUiConfig()
+                    ] as const);
 
                 const { users } = currentUser
                     ? await sillApi.getUsers()
@@ -150,7 +152,8 @@ export const protectedThunks = {
 
                     return softwareInListToInternalSoftware({
                         software,
-                        userDeclaration
+                        userDeclaration,
+                        softwareCategories
                     });
                 });
 
@@ -177,7 +180,9 @@ export const protectedThunks = {
                     (action.usecaseName === "softwareDetails" &&
                         action.actionName === "unreferencingCompleted") ||
                     (action.usecaseName === "adminSources" &&
-                        action.actionName === "categoriesReordered"),
+                        action.actionName === "categoriesReordered") ||
+                    (action.usecaseName === "adminSoftwareCategories" &&
+                        action.actionName === "categoriesChanged"),
                 () => initialize()
             );
         }
@@ -197,10 +202,28 @@ function softwareInListToInternalSoftware(params: {
               isReferent: boolean;
           }
         | undefined;
+    softwareCategories: ApiTypes.SoftwareCategory[];
 }): State.Software {
-    const { software, userDeclaration } = params;
+    const { software, userDeclaration, softwareCategories } = params;
 
-    const { applicationCategories, similarSoftwares, keywords, authors } = software;
+    const { categoryIds, similarSoftwares, keywords, authors } = software;
+
+    // The categories of the software and the ones containing them, in every language.
+    const getSelfAndAncestors = (id: number | undefined): ApiTypes.SoftwareCategory[] => {
+        const category = softwareCategories.find(category => category.id === id);
+        return category === undefined
+            ? []
+            : [category, ...getSelfAndAncestors(category.parentId)];
+    };
+    const categoryLabels = [
+        ...new Set(
+            categoryIds
+                .flatMap(getSelfAndAncestors)
+                .flatMap(({ label }) =>
+                    typeof label === "string" ? [label] : Object.values(label)
+                )
+        )
+    ];
 
     const { resolveLocalizedString } = createResolveLocalizedString({
         currentLanguage: "fr",
@@ -221,7 +244,7 @@ function softwareInListToInternalSoftware(params: {
                 " (" +
                 [
                     ...keywords,
-                    ...applicationCategories,
+                    ...categoryLabels,
                     resolvedDescription,
                     ...authors.map(author => author.name),
                     ...similarSoftwares

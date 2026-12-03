@@ -38,6 +38,7 @@ const craSoftwareFormData = {
         isFromFrenchPublicService: true,
         doRespectRgaa: true
     },
+    categoryIds: [],
     isLibreSoftware: null,
     url: null,
     codeRepositoryUrl: null,

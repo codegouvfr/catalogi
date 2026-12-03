@@ -44,6 +44,7 @@ export const getWikidataForm: GetSoftwareFormData = async ({
             similarSoftwareExternalDataItems: [],
             image: null,
             keywords: [],
+            categoryIds: [],
             customAttributes: undefined,
             isLibreSoftware: null,
             url: null,

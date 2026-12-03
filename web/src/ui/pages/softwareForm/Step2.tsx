@@ -10,7 +10,7 @@ import { Input } from "@codegouvfr/react-dsfr/Input";
 import { SearchInput } from "ui/shared/SearchInput";
 import type { NonPostableEvt } from "evt";
 import { useEvt } from "evt/hooks";
-import { useCore } from "core";
+import { useCore, useCoreState } from "core";
 import type { FormData } from "core/usecases/softwareForm";
 import type { ReturnType } from "tsafe";
 import { useResolveLocalizedString } from "ui/i18n";
@@ -20,6 +20,7 @@ import { useStyles } from "tss-react";
 import { USER_INPUT_SOURCE_SLUG, type ApiTypes } from "api";
 import { FieldSourcePopover } from "./FieldSourcePopover";
 import { OverrideWarningModal, openOverrideWarningModal } from "./OverrideWarningModal";
+import { SoftwareCategoriesSelect } from "./SoftwareCategoriesSelect";
 import {
     hasMeaningfulValue,
     makeRenderValue
@@ -78,6 +79,7 @@ export function SoftwareFormStep2(props: Step2Props) {
 
     const { t } = useTranslation();
     const { resolveLocalizedString } = useResolveLocalizedString();
+    const { softwareCategories } = useCoreState("uiConfig", "main")!;
     const renderValue = useMemo(
         () => makeRenderValue(resolveLocalizedString),
         [resolveLocalizedString]
@@ -99,6 +101,7 @@ export function SoftwareFormStep2(props: Step2Props) {
         license: string;
         image: string;
         keywordsInputValue: string;
+        categoryIds: number[];
         wikidataEntry:
             ReturnType<typeof getLibreSoftwareWikidataOptions>[number] | undefined;
     }>({
@@ -563,6 +566,7 @@ export function SoftwareFormStep2(props: Step2Props) {
                     wikidataEntry,
                     image,
                     keywordsInputValue,
+                    categoryIds,
                     name,
                     description,
                     license
@@ -617,6 +621,7 @@ export function SoftwareFormStep2(props: Step2Props) {
                             .split(",")
                             .map(s => s.trim())
                             .filter(Boolean),
+                        categoryIds: categoryIds ?? [],
                         userInputOverrides: {
                             name: resolved.name.isOverridden,
                             description: resolved.description.isOverridden,
@@ -802,6 +807,23 @@ export function SoftwareFormStep2(props: Step2Props) {
                 isRequired: true,
                 errorMessage: t("app.required")
             })}
+
+            {softwareCategories.length > 0 && (
+                <Controller
+                    name="categoryIds"
+                    control={control}
+                    render={({ field }) => (
+                        <SoftwareCategoriesSelect
+                            label={t("softwareFormStep2.categories")}
+                            hintText={t("softwareFormStep2.categories hint")}
+                            categories={softwareCategories}
+                            value={field.value ?? []}
+                            onChange={field.onChange}
+                            disabled={isRepoLocked}
+                        />
+                    )}
+                />
+            )}
 
             <Input
                 disabled={isRepoLocked}

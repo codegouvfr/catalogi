@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import type { ApiTypes } from "api";
+import { toSlug, type ApiTypes } from "api";
 import { useState, useId } from "react";
 import { tss } from "tss-react";
 import { SearchBar } from "@codegouvfr/react-dsfr/SearchBar";
@@ -12,7 +12,6 @@ import { assert } from "tsafe/assert";
 import { Equals } from "tsafe";
 import {
     useLang,
-    softwareCategoriesFrBySoftwareCategoryEn,
     useGetOrganizationFullName,
     useResolveLocalizedString,
     LocalizedString
@@ -46,6 +45,8 @@ export type Props = {
 
     categoryOptions: {
         category: string;
+        label: LocalizedString;
+        depth: number;
         softwareCount: number;
     }[];
     category: string | undefined;
@@ -245,31 +246,28 @@ export function SoftwareCatalogSearch(props: Props) {
                         nativeSelectProps={{
                             onChange: event =>
                                 onCategoryChange(event.target.value || undefined),
-                            value: category ?? ""
+                            // Links made before categories had slugs carry the category name.
+                            value:
+                                category === undefined
+                                    ? ""
+                                    : (categoryOptions.find(
+                                          option =>
+                                              option.category === category ||
+                                              option.category === toSlug(category)
+                                      )?.category ?? category)
                         }}
                         options={[
                             {
                                 label: t("app.allFeminine"),
                                 value: ""
                             },
-                            ...categoryOptions
-                                .map(({ category, softwareCount }) => ({
+                            ...categoryOptions.map(
+                                ({ category, label, depth, softwareCount }) => ({
                                     value: category,
-                                    label: `${
-                                        lang === "fr"
-                                            ? (softwareCategoriesFrBySoftwareCategoryEn[
-                                                  category
-                                              ] ?? category)
-                                            : category
-                                    } (${softwareCount})`
-                                }))
-                                .sort((a, b) => {
-                                    const labelA = a.label.toLowerCase();
-                                    const labelB = b.label.toLowerCase();
-                                    if (labelA < labelB) return -1;
-                                    if (labelA > labelB) return 1;
-                                    return 0;
+                                    // Non-breaking spaces: browsers drop leading spaces in options.
+                                    label: `${"\u00a0\u00a0\u00a0".repeat(depth)}${resolveLocalizedString(label)} (${softwareCount})`
                                 })
+                            )
                         ]}
                     />
                 )}

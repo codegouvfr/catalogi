@@ -29,7 +29,8 @@ type LegacyAuthor = { id: string; name: string; url?: string };
 export type Dereferencing = Omit<Software["status"]["changed"], "changedByUserId">;
 
 export type SoftwareV2 = Json<
-    Omit<Software, "keywords" | "authors" | "status" | "statusHistory"> & {
+    // Category ids are internal: the catalog exposes the category names in applicationCategories.
+    Omit<Software, "keywords" | "authors" | "status" | "statusHistory" | "categoryIds"> & {
         keywords: Array<Software["keywords"][number] | LegacyKeyword>;
         authors: Array<Software["authors"][number] | LegacyAuthor>;
         dereferencing?: Dereferencing | undefined;

@@ -12,6 +12,7 @@ import { createPgSoftwareExternalDataRepository } from "./createPgSoftwareExtern
 import { createPgSoftwareRepository } from "./createPgSoftwareRepository";
 import { createPgSourceRepository } from "./createPgSourceRepository";
 import { createPgAttributeDefinitionRepository } from "./createPgAttributeDefinitionRepository";
+import { createPgSoftwareCategoryRepository } from "./createPgSoftwareCategoryRepository";
 import { createPgUiConfigRepository } from "./createPgUiConfigRepository";
 import {
     createPgSoftwareReferentRepository,
@@ -30,6 +31,7 @@ export const createKyselyPgDbApi = (db: Kysely<Database>): DbApiV2 => {
         softwareUser: createPgSoftwareUserRepository(db),
         session: createPgSessionRepository(db),
         attributeDefinition: createPgAttributeDefinitionRepository(db),
+        softwareCategory: createPgSoftwareCategoryRepository(db),
         uiConfig: createPgUiConfigRepository(db),
         getCompiledDataPrivate: createGetCompiledData(db)
     };

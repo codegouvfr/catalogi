@@ -11,7 +11,7 @@ import memoize from "memoizee";
 import { id } from "tsafe/id";
 import { assert } from "tsafe/assert";
 import type { Equals } from "tsafe";
-import { getDetailsSubsectionKey, type ApiTypes } from "api";
+import { getDetailsSubsectionKey, toSlug, type ApiTypes } from "api";
 import { LocalizedString } from "../../../ui/i18n";
 import { name, type State, type Software } from "./state";
 import { selectors as uiConfigSelectors } from "../uiConfig.slice";
@@ -22,7 +22,34 @@ const internalSoftwares = (rootState: RootState) => {
 const searchResults = (rootState: RootState) => rootState[name].searchResults;
 const sort = (rootState: RootState) => rootState[name].sort;
 const organization = (rootState: RootState) => rootState[name].organization;
-const category = (rootState: RootState) => rootState[name].category;
+const softwareCategories = (rootState: RootState) => {
+    const state = rootState.uiConfig;
+    return state.stateDescription === "initialized" ? state.softwareCategories : [];
+};
+/**
+ * The ids of the selected category and of its subcategories, matched by slug. Links made before
+ * categories had slugs carry the category name, which gives the slug of the migrated category.
+ */
+const category = createSelector(
+    (rootState: RootState) => rootState[name].category,
+    softwareCategories,
+    (slug, softwareCategories): Set<number> | undefined => {
+        if (slug === undefined) return undefined;
+        const getSelfAndDescendantIds = (id: number): number[] => [
+            id,
+            ...softwareCategories
+                .filter(category => category.parentId === id)
+                .flatMap(category => getSelfAndDescendantIds(category.id))
+        ];
+        const selected =
+            softwareCategories.find(category => category.slug === slug) ??
+            softwareCategories.find(category => category.slug === toSlug(slug));
+        // An unknown slug matches no software, as an unknown category name used to.
+        return new Set(
+            selected === undefined ? [] : getSelfAndDescendantIds(selected.id)
+        );
+    }
+);
 const programmingLanguage = (rootState: RootState) => rootState[name].programmingLanguage;
 const environment = (rootState: RootState) => rootState[name].environment;
 const filteredAttributeNames = (rootState: RootState) =>
@@ -325,24 +352,21 @@ const categoryOptions = createSelector(
     programmingLanguage,
     environment,
     filteredAttributeNames,
+    softwareCategories,
     (
         internalSoftwares,
         searchResults,
         organization,
         programmingLanguage,
         environment,
-        filteredAttributeNames
-    ): { category: string; softwareCount: number }[] => {
-        const softwareCountInCurrentFilterByCategory = Object.fromEntries(
-            Array.from(
-                new Set(
-                    internalSoftwares
-                        .map(({ applicationCategories }) => applicationCategories)
-                        .reduce((prev, curr) => [...prev, ...curr], [])
-                )
-            ).map(category => [category, 0])
-        );
-
+        filteredAttributeNames,
+        softwareCategories
+    ): {
+        category: string;
+        label: LocalizedString;
+        depth: number;
+        softwareCount: number;
+    }[] => {
         let tmpSoftwares = internalSoftwares;
 
         if (searchResults !== undefined) {
@@ -378,19 +402,42 @@ const categoryOptions = createSelector(
             attributeNames: filteredAttributeNames
         });
 
-        tmpSoftwares.forEach(({ applicationCategories }) =>
-            applicationCategories.forEach(
-                category => softwareCountInCurrentFilterByCategory[category]++
+        const parentIdById = new Map(
+            softwareCategories.map(({ id, parentId }) => [id, parentId])
+        );
+        const getSelfAndAncestorIds = (id: number | undefined): number[] =>
+            id === undefined ? [] : [id, ...getSelfAndAncestorIds(parentIdById.get(id))];
+
+        // A software counts once in each category containing one of its categories.
+        const softwareCountByCategoryId = new Map<number, number>();
+        tmpSoftwares.forEach(({ categoryIds }) =>
+            new Set(categoryIds.flatMap(getSelfAndAncestorIds)).forEach(categoryId =>
+                softwareCountByCategoryId.set(
+                    categoryId,
+                    (softwareCountByCategoryId.get(categoryId) ?? 0) + 1
+                )
             )
         );
 
-        return Object.entries(softwareCountInCurrentFilterByCategory)
-            .map(([category, softwareCount]) => ({
-                category,
-                softwareCount
-            }))
-            .filter(({ softwareCount }) => softwareCount !== 0)
-            .sort((a, b) => b.softwareCount - a.softwareCount);
+        const getOptions = (
+            parentId: number | undefined,
+            depth: number
+        ): ReturnType<typeof categoryOptions> =>
+            softwareCategories
+                .filter(category => category.parentId === parentId)
+                .flatMap(category => [
+                    {
+                        category: category.slug,
+                        label: category.label,
+                        depth,
+                        softwareCount: softwareCountByCategoryId.get(category.id) ?? 0
+                    },
+                    ...getOptions(category.id, depth + 1)
+                ]);
+
+        return getOptions(undefined, 0).filter(
+            ({ softwareCount }) => softwareCount !== 0
+        );
     }
 );
 
@@ -850,11 +897,11 @@ function filterByOrganization(params: { softwares: Software[]; organization: str
     );
 }
 
-function filterByCategory(params: { softwares: Software[]; category: string }) {
+function filterByCategory(params: { softwares: Software[]; category: Set<number> }) {
     const { softwares, category } = params;
 
-    return softwares.filter(({ applicationCategories }) =>
-        applicationCategories.includes(category)
+    return softwares.filter(({ categoryIds }) =>
+        categoryIds.some(id => category.has(id))
     );
 }
 

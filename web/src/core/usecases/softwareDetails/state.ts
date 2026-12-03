@@ -91,7 +91,7 @@ export namespace State {
         )[];
         programmingLanguages: string[];
         keywords: string[];
-        applicationCategories: string[];
+        categoryIds: number[];
         referencePublications?: ApiTypes.ScholarlyArticle[];
         operatingSystems: Partial<Record<ApiTypes.Os, boolean>>;
         runtimePlatforms: ApiTypes.RuntimePlatform[];

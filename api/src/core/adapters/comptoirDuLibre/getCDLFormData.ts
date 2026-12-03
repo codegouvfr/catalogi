@@ -27,6 +27,7 @@ const formatCDLSoftwareToExternalData = async (
         similarSoftwareExternalDataItems: [],
         image: null,
         keywords: keywords,
+        categoryIds: [],
         customAttributes: undefined,
         isLibreSoftware: null,
         url: null,

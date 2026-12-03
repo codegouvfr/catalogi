@@ -15,6 +15,7 @@ import type {
     Instance,
     InstanceFormData,
     Software,
+    SoftwareCategory,
     SoftwareDetail,
     SoftwareInList,
     UserWithId
@@ -279,6 +280,27 @@ export interface AttributeDefinitionRepository {
     reorder: (names: string[]) => Promise<void>;
 }
 
+export type SoftwareCategoryFields = {
+    slug: string;
+    parentId?: number;
+    label: LocalizedString;
+    description?: LocalizedString;
+};
+
+export interface SoftwareCategoryRepository {
+    /** Ordered by displayOrder (an order among siblings), then id */
+    getAll: () => Promise<SoftwareCategory[]>;
+    countSoftwaresByCategoryId: () => Promise<Partial<Record<number, number>>>;
+    add: (params: SoftwareCategoryFields & { displayOrder: number }) => Promise<number>;
+    update: (params: SoftwareCategoryFields & { id: number; displayOrder: number }) => Promise<void>;
+    remove: (params: { id: number }) => Promise<void>;
+    /** Moves the softwares of `sourceId` to `targetId`, then removes `sourceId` */
+    mergeInto: (params: { sourceId: number; targetId: number }) => Promise<void>;
+    /** `ids` get displayOrder 0, 1, 2… */
+    reorder: (params: { ids: number[] }) => Promise<void>;
+    setForSoftware: (params: { softwareId: number; categoryIds: number[] }) => Promise<void>;
+}
+
 export interface UiConfigRepository {
     // Reads and validates the singleton row created by the database migration.
     get: () => Promise<UiConfig>;
@@ -296,6 +318,7 @@ export type DbApiV2 = {
     softwareUser: SoftwareUserRepository;
     session: SessionRepository;
     attributeDefinition: AttributeDefinitionRepository;
+    softwareCategory: SoftwareCategoryRepository;
     uiConfig: UiConfigRepository;
     getCompiledDataPrivate: () => Promise<CompiledData<"private">>;
 };

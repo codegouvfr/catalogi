@@ -43,7 +43,9 @@ export type {
     SoftwareFormData,
     DeclarationFormData,
     InstanceFormData,
-    Source
+    Source,
+    SoftwareCategory,
+    AdminSoftwareCategory
 } from "../core/usecases/readWriteSillData";
 
 export type {

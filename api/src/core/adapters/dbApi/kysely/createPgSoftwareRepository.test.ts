@@ -272,11 +272,41 @@ describe("createPgSoftwareRepository", () => {
             expect(details?.softwareHelp).toBe("https://example.com/help");
             expect(details?.keywords).toEqual(["manual"]);
             expect(details?.programmingLanguages).toEqual(["TypeScript"]);
-            expect(details?.applicationCategories).toEqual(["development"]);
+            // Free-text categories of a source no longer make the catalog categories.
+            expect(details?.applicationCategories).toEqual([]);
+            expect(details?.dataBySource[0].applicationCategories).toEqual(["development"]);
             expect(details?.operatingSystems).toEqual({ linux: true });
             expect(details?.runtimePlatforms).toEqual(["cloud"]);
             expect(details?.externalId).toBeUndefined();
             expect(details?.sourceSlug).toBeUndefined();
+        });
+
+        it("returns the catalog categories of the software, in category order", async () => {
+            const softwareId = await insertSoftware(db, { name: "Categorized Software" });
+            const [office, browsers] = await db
+                .insertInto("software_categories")
+                .values([
+                    { slug: "office", label: JSON.stringify({ fr: "Bureautique", en: "Office" }), displayOrder: 1 },
+                    { slug: "browsers", label: JSON.stringify({ fr: "Navigateurs" }), displayOrder: 0 }
+                ])
+                .returning("id")
+                .execute();
+            await db
+                .insertInto("softwares__software_categories")
+                .values([
+                    { softwareId, categoryId: office.id },
+                    { softwareId, categoryId: browsers.id }
+                ])
+                .execute();
+
+            const details = await repository.getDetails(softwareId);
+            const [inList] = await repository.getFullList();
+            const [inPublicList] = await repository.getPublicList();
+
+            expect(details?.categoryIds).toEqual([browsers.id, office.id]);
+            expect(details?.applicationCategories).toEqual(["Navigateurs", "Office"]);
+            expect(inList.categoryIds).toEqual([browsers.id, office.id]);
+            expect(inPublicList.applicationCategories).toEqual(["Navigateurs", "Office"]);
         });
 
         it("uses real external data for identity fields instead of the UserInput sentinel", async () => {

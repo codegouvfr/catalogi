@@ -14,6 +14,35 @@ import { mergeExternalData } from "./mergeExternalData";
 const resolveLocalizedField = (extValue: unknown, fallback: string): LocalizedString =>
     extValue ? (extValue as LocalizedString) : ({ fr: fallback } as LocalizedString);
 
+type SoftwareCategoryLink = { id: number; label: LocalizedString };
+
+const getCategoryLinks = (db: Kysely<Database>, softwareId?: number) =>
+    db
+        .selectFrom("softwares__software_categories as link")
+        .innerJoin("software_categories as category", "category.id", "link.categoryId")
+        .select(["link.softwareId", "category.id", "category.label"])
+        .$if(softwareId !== undefined, qb => qb.where("link.softwareId", "=", softwareId!))
+        .orderBy("category.displayOrder", "asc")
+        .orderBy("category.id", "asc")
+        .execute();
+
+const groupCategoryLinksBySoftwareId = (
+    rows: (SoftwareCategoryLink & { softwareId: number })[]
+): Record<number, SoftwareCategoryLink[]> =>
+    // Grows the accumulator in place: spreading it on every row is quadratic on large catalogs.
+    rows.reduce(
+        (acc, { softwareId, id, label }) => {
+            (acc[softwareId] ??= []).push({ id, label });
+            return acc;
+        },
+        {} as Record<number, SoftwareCategoryLink[]>
+    );
+
+// The public outputs keep the category names they exposed before categories became configurable:
+// the English label of the categories migrated from the SILL list.
+export const toCategoryName = (label: LocalizedString): string =>
+    typeof label === "string" ? label : (label.en ?? label.fr ?? "");
+
 const toSoftwareSourceData = (row: PopulatedExternalData): SoftwareSourceData => {
     const { slug, lastDataFetchAt, latestVersion, authors, softwareId: _softwareId, ...rest } = row;
     return {
@@ -191,7 +220,7 @@ const buildUserInputWriteValues = (
 export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareRepository => {
     return {
         getFullList: async (): Promise<SoftwareInList[]> => {
-            const [softwareRows, userCountRows, referentCountRows, enrichedSimilarRows, externalRows] =
+            const [softwareRows, userCountRows, referentCountRows, enrichedSimilarRows, externalRows, categoryRows] =
                 await Promise.all([
                     db
                         .selectFrom("softwares")
@@ -253,7 +282,9 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                         .where("ext.softwareId", "is not", null)
                         .orderBy("ext.softwareId", "asc")
                         .orderBy("sc.priority", "asc")
-                        .execute()
+                        .execute(),
+
+                    getCategoryLinks(db)
                 ]);
 
             const externalBySoftwareId = externalRows.reduce(
@@ -279,6 +310,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
             const countsMap = aggregateCounts(allCountRows);
 
             const similarMap = aggregateEnrichedSimilars(enrichedSimilarRows as EnrichedSimilarRow[]);
+            const categoriesBySoftwareId = groupCategoryLinksBySoftwareId(categoryRows);
 
             return softwareRows.map(software => {
                 const extData = externalDataRecord[software.id];
@@ -298,7 +330,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                         : undefined,
                     addedTime: software.addedTime,
                     updateTime: software.updateTime,
-                    applicationCategories: extData?.applicationCategories ?? [],
+                    categoryIds: (categoriesBySoftwareId[software.id] ?? []).map(({ id }) => id),
                     keywords: extData?.keywords ?? [],
                     operatingSystems: (extData?.operatingSystems ?? {}) as Partial<Record<Os, boolean>>,
                     runtimePlatforms: (extData?.runtimePlatforms ?? []) as RuntimePlatform[],
@@ -312,7 +344,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
             });
         },
         getPublicList: async (): Promise<Software[]> => {
-            const [softwareRows, userCountRows, referentCountRows, enrichedSimilarRows, externalRows] =
+            const [softwareRows, userCountRows, referentCountRows, enrichedSimilarRows, externalRows, categoryRows] =
                 await Promise.all([
                     db.selectFrom("softwares").selectAll().orderBy("name", "asc").execute(),
 
@@ -369,7 +401,9 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                         .where("ext.softwareId", "is not", null)
                         .orderBy("ext.softwareId", "asc")
                         .orderBy("sc.priority", "asc")
-                        .execute()
+                        .execute(),
+
+                    getCategoryLinks(db)
                 ]);
 
             const externalBySoftwareId = externalRows.reduce(
@@ -394,6 +428,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
             ];
             const countsMap = aggregateCounts(allCountRows);
             const similarMap = aggregateEnrichedSimilars(enrichedSimilarRows as EnrichedSimilarRow[]);
+            const categoriesBySoftwareId = groupCategoryLinksBySoftwareId(categoryRows);
 
             const identitySourceBySoftwareId: Record<number, PopulatedExternalData | undefined> = {};
             for (const [softwareId, rows] of Object.entries(externalBySoftwareId)) {
@@ -422,7 +457,10 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                         : undefined,
                     addedTime: softwareRow.addedTime,
                     updateTime: softwareRow.updateTime,
-                    applicationCategories: extData?.applicationCategories ?? [],
+                    categoryIds: (categoriesBySoftwareId[softwareRow.id] ?? []).map(({ id }) => id),
+                    applicationCategories: (categoriesBySoftwareId[softwareRow.id] ?? []).map(({ label }) =>
+                        toCategoryName(label)
+                    ),
                     customAttributes: softwareRow.customAttributes ?? undefined,
                     protections: toProtectionsData(softwareRow.protections),
                     userAndReferentCountByOrganization: countsMap[softwareRow.id] ?? {},
@@ -450,56 +488,59 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
             });
         },
         getDetails: async (softwareId: number): Promise<SoftwareDetail | undefined> => {
-            const [softwareRow, externalDataRows, userCounts, referentCounts, similarSoftwareRows] = await Promise.all([
-                db.selectFrom("softwares").selectAll().where("id", "=", softwareId).executeTakeFirst(),
+            const [softwareRow, externalDataRows, userCounts, referentCounts, similarSoftwareRows, categoryRows] =
+                await Promise.all([
+                    db.selectFrom("softwares").selectAll().where("id", "=", softwareId).executeTakeFirst(),
 
-                db
-                    .selectFrom("software_external_datas as ext")
-                    .selectAll("ext")
-                    .innerJoin("sources as s", "s.slug", "ext.sourceSlug")
-                    .innerJoin("source_categories as sc", "sc.category", "s.category")
-                    .select(["s.kind", "sc.priority", "s.url as sourceUrl", "s.slug"])
-                    .where("ext.softwareId", "=", softwareId)
-                    .orderBy("sc.priority", "asc")
-                    .execute(),
+                    db
+                        .selectFrom("software_external_datas as ext")
+                        .selectAll("ext")
+                        .innerJoin("sources as s", "s.slug", "ext.sourceSlug")
+                        .innerJoin("source_categories as sc", "sc.category", "s.category")
+                        .select(["s.kind", "sc.priority", "s.url as sourceUrl", "s.slug"])
+                        .where("ext.softwareId", "=", softwareId)
+                        .orderBy("sc.priority", "asc")
+                        .execute(),
 
-                db
-                    .selectFrom("software_users")
-                    .innerJoin("users", "users.id", "software_users.userId")
-                    .select(["users.organization", ({ fn }) => fn.countAll<string>().as("count")])
-                    .where("software_users.softwareId", "=", softwareId)
-                    .groupBy("users.organization")
-                    .execute(),
+                    db
+                        .selectFrom("software_users")
+                        .innerJoin("users", "users.id", "software_users.userId")
+                        .select(["users.organization", ({ fn }) => fn.countAll<string>().as("count")])
+                        .where("software_users.softwareId", "=", softwareId)
+                        .groupBy("users.organization")
+                        .execute(),
 
-                db
-                    .selectFrom("software_referents")
-                    .innerJoin("users", "users.id", "software_referents.userId")
-                    .select(["users.organization", ({ fn }) => fn.countAll<string>().as("count")])
-                    .where("software_referents.softwareId", "=", softwareId)
-                    .groupBy("users.organization")
-                    .execute(),
+                    db
+                        .selectFrom("software_referents")
+                        .innerJoin("users", "users.id", "software_referents.userId")
+                        .select(["users.organization", ({ fn }) => fn.countAll<string>().as("count")])
+                        .where("software_referents.softwareId", "=", softwareId)
+                        .groupBy("users.organization")
+                        .execute(),
 
-                db
-                    .selectFrom("softwares__similar_software_external_datas as sim")
-                    .innerJoin("software_external_datas as ext", join =>
-                        join
-                            .onRef("ext.externalId", "=", "sim.similarExternalId")
-                            .onRef("ext.sourceSlug", "=", "sim.sourceSlug")
-                    )
-                    .leftJoin("softwares as linkedSoft", "linkedSoft.id", "ext.softwareId")
-                    .select([
-                        "ext.externalId",
-                        "ext.sourceSlug",
-                        "ext.softwareId as linkedSoftwareId",
-                        "linkedSoft.name as linkedSoftwareName",
-                        "linkedSoft.status as linkedSoftwareStatus",
-                        "ext.name",
-                        "ext.description",
-                        "ext.isLibreSoftware"
-                    ])
-                    .where("sim.softwareId", "=", softwareId)
-                    .execute()
-            ]);
+                    db
+                        .selectFrom("softwares__similar_software_external_datas as sim")
+                        .innerJoin("software_external_datas as ext", join =>
+                            join
+                                .onRef("ext.externalId", "=", "sim.similarExternalId")
+                                .onRef("ext.sourceSlug", "=", "sim.sourceSlug")
+                        )
+                        .leftJoin("softwares as linkedSoft", "linkedSoft.id", "ext.softwareId")
+                        .select([
+                            "ext.externalId",
+                            "ext.sourceSlug",
+                            "ext.softwareId as linkedSoftwareId",
+                            "linkedSoft.name as linkedSoftwareName",
+                            "linkedSoft.status as linkedSoftwareStatus",
+                            "ext.name",
+                            "ext.description",
+                            "ext.isLibreSoftware"
+                        ])
+                        .where("sim.softwareId", "=", softwareId)
+                        .execute(),
+
+                    getCategoryLinks(db, softwareId)
+                ]);
 
             if (!softwareRow) return undefined;
 
@@ -556,7 +597,8 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                 updateTime: softwareRow.updateTime,
                 status: softwareRow.status,
                 statusHistory: softwareRow.statusHistory ?? [],
-                applicationCategories: extData?.applicationCategories ?? [],
+                categoryIds: categoryRows.map(({ id }) => id),
+                applicationCategories: categoryRows.map(({ label }) => toCategoryName(label)),
                 customAttributes: softwareRow.customAttributes ?? undefined,
                 protections: toProtectionsData(softwareRow.protections),
                 userAndReferentCountByOrganization,

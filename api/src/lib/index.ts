@@ -31,3 +31,4 @@ export {
 export { maxSourceSettingMs } from "../core/usecases/sourceConfiguration";
 export { uiConfigSchema } from "../core/uiConfigSchema";
 export { isHttpUrl } from "../tools/isHttpUrl";
+export { toSlug, slugRegex } from "../tools/toSlug";

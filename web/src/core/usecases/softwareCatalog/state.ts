@@ -41,7 +41,7 @@ export type State = {
     sort: State.Sort;
     /** Used in organizations: E.g: DINUM */
     organization: string | undefined;
-    /** E.g: JavaScript */
+    /** Slug of a software category, E.g: bureautique */
     category: string | undefined;
     programmingLanguage: string | undefined;
     environment: State.Environment | undefined;

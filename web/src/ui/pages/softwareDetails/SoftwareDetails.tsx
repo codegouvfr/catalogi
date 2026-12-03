@@ -166,7 +166,7 @@ export default function SoftwareDetails(props: Props) {
                     softwareCurrentVersion={software.latestVersion?.version}
                     keywords={software.keywords}
                     programmingLanguages={software.programmingLanguages}
-                    applicationCategories={software.applicationCategories}
+                    categoryIds={software.categoryIds}
                     operatingSystems={software.operatingSystems}
                     runtimePlatforms={software.runtimePlatforms}
                     repoMetadata={software.repoMetadata}

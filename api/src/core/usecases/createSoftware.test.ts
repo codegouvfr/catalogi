@@ -41,6 +41,7 @@ const craSoftwareFormData = {
         isPresentInSupportContract: true,
         isFromFrenchPublicService: true
     },
+    categoryIds: [],
     isLibreSoftware: null,
     url: null,
     codeRepositoryUrl: null,

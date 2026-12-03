@@ -24,6 +24,7 @@ export const halRawSoftwareToSoftwareForm = async (
         similarSoftwareExternalDataItems: [],
         image: null,
         keywords: halSoftware.keyword_s || [],
+        categoryIds: [],
         customAttributes: undefined,
         isLibreSoftware: null,
         url: null,

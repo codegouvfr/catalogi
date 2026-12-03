@@ -16,6 +16,7 @@ import { findSoftwareIdByRepository, getRepoUrlSpellings, getRepositoryKey } fro
 import { normalizeRepoUrl } from "../adapters/resolveRepository";
 import { resolveSoftwareFormDataProtections } from "./resolveSoftwareFormDataProtection";
 import { SoftwareAlreadyExistsError } from "./softwareErrors";
+import { assertSoftwareCategoriesAssignable } from "./softwareCategories";
 
 export type CreateSoftware = (
     params: {
@@ -234,6 +235,8 @@ export const makeCreateSofware: (params: {
 
         console.time(`${logTitle} 💾 Saved`);
 
+        await assertSoftwareCategoriesAssignable({ dbApi, categoryIds: formData.categoryIds });
+
         const formRepository = await getFormRepository(formData, isAdmin, logTitle);
         const repository = formRepository?.repository;
         const discoveredSources = formRepository?.discoveredSources ?? [];
@@ -279,6 +282,7 @@ export const makeCreateSofware: (params: {
                       }
                     : {})
             });
+            await dbApi.softwareCategory.setForSoftware({ softwareId, categoryIds: formData.categoryIds });
         }
 
         if (externalIdForSource) {

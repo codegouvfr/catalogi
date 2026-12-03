@@ -25,6 +25,9 @@ import {
 import { UiConfigEditor } from "./UiConfigEditor";
 import { SourcesTab } from "./SourcesTab";
 import { SourceFormModal } from "./SourceFormModal";
+import { SoftwareCategoriesTab } from "./SoftwareCategoriesTab";
+import { SoftwareCategoryFormModal } from "./SoftwareCategoryFormModal";
+import { SoftwareCategoryRemovalModal } from "./SoftwareCategoryRemovalModal";
 
 type Props = {
     className?: string;
@@ -149,6 +152,10 @@ export default function Admin(props: Props) {
                         )
                     },
                     {
+                        label: t("admin.softwareCategoriesTab"),
+                        content: <SoftwareCategoriesTab />
+                    },
+                    {
                         label: t("admin.sourcesTab"),
                         content: <SourcesTab />
                     },
@@ -161,6 +168,8 @@ export default function Admin(props: Props) {
 
             <AttributeDefinitionFormModal />
             <SourceFormModal />
+            <SoftwareCategoryFormModal />
+            <SoftwareCategoryRemovalModal />
         </div>
     );
 }

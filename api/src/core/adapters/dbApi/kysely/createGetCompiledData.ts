@@ -9,6 +9,7 @@ import type { Os, RuntimePlatform } from "../../../types";
 import { Database, DROPPED_STATUS } from "./kysely.database";
 import { isNotNull, transformNullToUndefined } from "./kysely.utils";
 import { mergeExternalData } from "./mergeExternalData";
+import { toCategoryName } from "./createPgSoftwareRepository";
 
 export const createGetCompiledData = (db: Kysely<Database>) => async (): Promise<CompiledData<"private">> => {
     console.time("agentById query");
@@ -42,6 +43,23 @@ export const createGetCompiledData = (db: Kysely<Database>) => async (): Promise
         {} as Record<number, PopulatedExternalData[]>
     );
     console.timeEnd("externalData query");
+
+    const categoryNamesBySoftwareId = await db
+        .selectFrom("softwares__software_categories as link")
+        .innerJoin("software_categories as category", "category.id", "link.categoryId")
+        .select(["link.softwareId", "category.label"])
+        .orderBy("category.displayOrder", "asc")
+        .orderBy("category.id", "asc")
+        .execute()
+        .then(rows =>
+            rows.reduce(
+                (acc, { softwareId, label }) => {
+                    (acc[softwareId] ??= []).push(toCategoryName(label));
+                    return acc;
+                },
+                {} as Record<number, string[]>
+            )
+        );
 
     console.time("softwares query");
     const compliedSoftwares = await db
@@ -123,7 +141,7 @@ export const createGetCompiledData = (db: Kysely<Database>) => async (): Promise
                         license: softwareExternalData?.license ?? "",
                         image: softwareExternalData?.image ?? undefined,
                         keywords: softwareExternalData?.keywords ?? [],
-                        categories: softwareExternalData?.applicationCategories ?? [],
+                        categories: categoryNamesBySoftwareId[id] ?? [],
                         operatingSystems: (softwareExternalData?.operatingSystems ?? {}) as Partial<
                             Record<Os, boolean>
                         >,

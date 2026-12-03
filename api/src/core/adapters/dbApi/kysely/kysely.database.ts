@@ -129,6 +129,8 @@ export type Database = {
     source_categories: SourceCategoriesTable;
     user_sessions: SessionsTable;
     software_attribute_definitions: SoftwareAttributeDefinitionsTable;
+    software_categories: SoftwareCategoriesTable;
+    softwares__software_categories: SoftwaresSoftwareCategoriesTable;
     config_ui: ConfigUiTable;
 };
 
@@ -280,6 +282,24 @@ type SoftwareAttributeDefinitionsTable = {
     displayOrder: number;
     createdAt: Date;
     updatedAt: Date;
+};
+
+// Catalog taxonomy, configured per instance. Softwares only belong to categories without children.
+type SoftwareCategoriesTable = {
+    id: Generated<number>;
+    slug: string;
+    parentId: number | null;
+    label: JSONColumnType<LocalizedString>;
+    description: JSONColumnType<LocalizedString> | null;
+    // Order among the categories sharing the same parent.
+    displayOrder: number;
+    createdAt: Generated<Date>;
+    updatedAt: Generated<Date>;
+};
+
+type SoftwaresSoftwareCategoriesTable = {
+    softwareId: number;
+    categoryId: number;
 };
 
 type RuntimePlatform = "cloud" | "mobile" | "desktop";

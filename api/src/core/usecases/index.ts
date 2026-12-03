@@ -10,6 +10,7 @@ import type { UpdateSoftware } from "./updateSoftware";
 import type { ChangingCatalogueStatusSoftware } from "./unreferenceSoftware";
 import type { ResolveRepoUrl } from "./resolveRepoUrl";
 import type { AdminSourcesUseCases } from "./adminSources";
+import type { SoftwareCategoriesUseCases } from "./softwareCategories";
 import { ImportFromSource } from "./importFromSource";
 import { InitiateAuth } from "./auth/initiateAuth";
 import { HandleAuthCallback } from "./auth/handleAuthCallback";
@@ -33,4 +34,5 @@ export type UseCases = {
     changingCatalogueStatusSoftware: ChangingCatalogueStatusSoftware;
     resolveRepoUrl: ResolveRepoUrl;
     adminSources: AdminSourcesUseCases;
+    softwareCategories: SoftwareCategoriesUseCases;
 };

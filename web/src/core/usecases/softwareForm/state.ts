@@ -45,6 +45,7 @@ export type FormData = {
         license: string;
         image: string | undefined;
         keywords: string[];
+        categoryIds: number[];
         userInputOverrides: {
             name?: boolean;
             description?: boolean;
@@ -113,6 +114,7 @@ export const { reducer, actions } = createUsecaseActions({
                         license,
                         image,
                         keywords,
+                        categoryIds: [],
                         userInputOverrides: {}
                     }
                 },
