@@ -617,6 +617,8 @@ export function SoftwareFormStep2(props: Step2Props) {
                             .split(",")
                             .map(s => s.trim())
                             .filter(Boolean),
+                        // Not editable here yet: keep the categories of the software.
+                        categoryIds: initialFormData?.categoryIds ?? [],
                         userInputOverrides: {
                             name: resolved.name.isOverridden,
                             description: resolved.description.isOverridden,

@@ -31,6 +31,7 @@ export const getGitLabSoftwareForm: GetSoftwareFormData = memoize(
             similarSoftwareExternalDataItems: [],
             image: null,
             keywords: project.topics || [],
+            categoryIds: [],
             customAttributes: undefined,
             isLibreSoftware: null,
             url: null,

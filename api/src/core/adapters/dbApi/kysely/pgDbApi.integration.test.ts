@@ -32,6 +32,7 @@ const softwareFormData: SoftwareFormData = {
     similarSoftwareExternalDataItems: [similarSoftExternalDataOption],
     description: "Super software",
     keywords: ["bob", "l'éponge"],
+    categoryIds: [],
     license: "MIT",
     image: "https://external-software-logo-url.com/logo.png",
     name: "Some software",
@@ -190,7 +191,9 @@ describe("pgDbApi", () => {
             expectToEqual(actualSoftware, {
                 addedTime: expect.any(String),
                 updateTime: expect.any(String),
-                applicationCategories: ["Software Cat I", "Software Cat II"],
+                // Source categories stay in dataBySource: the software belongs to no catalog category.
+                categoryIds: [],
+                applicationCategories: [],
                 authors: softwareExternalData.authors.map(dev => ({
                     "@type": "Person" as const,
                     name: dev.name,

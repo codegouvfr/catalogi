@@ -121,6 +121,7 @@ export const thunks = {
                                                   ),
                                         image: userInputSource?.image,
                                         keywords: userInputSource?.keywords ?? [],
+                                        categoryIds: software.categoryIds,
                                         // A non-null UserInput value means a prior
                                         // editor explicitly overrode that field, so
                                         // open the form in state 3 for it.
@@ -248,6 +249,7 @@ export const thunks = {
                 ),
                 image: step2.userInputOverrides.image ? (step2.image ?? null) : null,
                 keywords: step2.keywords,
+                categoryIds: step2.categoryIds,
                 isLibreSoftware: userInputSource?.isLibreSoftware ?? null,
                 url: userInputSource?.url ?? null,
                 codeRepositoryUrl: step2.codeRepositoryUrl || null,

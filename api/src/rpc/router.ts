@@ -51,6 +51,12 @@ import {
     SourceNotEditableError,
     SourceNotFoundError
 } from "../core/usecases/sourceErrors";
+import {
+    InvalidSoftwareCategoryError,
+    SoftwareCategoryNotFoundError,
+    SoftwareCategorySlugTakenError
+} from "../core/usecases/softwareCategories";
+import { slugRegex } from "../tools/toSlug";
 
 export type UseCasesUsedOnRouter = Pick<
     UseCases,
@@ -62,6 +68,7 @@ export type UseCasesUsedOnRouter = Pick<
     | "fetchAndSaveExternalDataForOneSoftwarePackage"
     | "resolveRepoUrl"
     | "adminSources"
+    | "softwareCategories"
     | "auth"
 >;
 
@@ -177,7 +184,8 @@ export function createRouter(params: {
         "getOidcManageProfileUrl": loggedProcedure.query(() => oidcParams.manageProfileUrl),
         "getUiConfig": loggedProcedure.query(async () => ({
             uiConfig: await resolveUiConfig(),
-            attributeDefinitions: await dbApi.attributeDefinition.getAll()
+            attributeDefinitions: await dbApi.attributeDefinition.getAll(),
+            softwareCategories: await dbApi.softwareCategory.getAll()
         })),
         // The configuration holds credentials (forge tokens).
         "getLookupSource": loggedProcedure.query(async () => {
@@ -298,6 +306,9 @@ export function createRouter(params: {
                     if (e instanceof ProtectionReasonRequiredError) {
                         throw new TRPCError({ "code": "BAD_REQUEST", "message": e.message });
                     }
+                    if (e instanceof InvalidSoftwareCategoryError || e instanceof SoftwareCategoryNotFoundError) {
+                        throw new TRPCError({ "code": "BAD_REQUEST", "message": e.message });
+                    }
                     throw new TRPCError({
                         "code": "INTERNAL_SERVER_ERROR",
                         "message": String(e)
@@ -337,6 +348,9 @@ export function createRouter(params: {
                         throw new TRPCError({ "code": "FORBIDDEN", "message": e.message });
                     }
                     if (e instanceof ProtectionReasonRequiredError) {
+                        throw new TRPCError({ "code": "BAD_REQUEST", "message": e.message });
+                    }
+                    if (e instanceof InvalidSoftwareCategoryError || e instanceof SoftwareCategoryNotFoundError) {
                         throw new TRPCError({ "code": "BAD_REQUEST", "message": e.message });
                     }
                     throw e;
@@ -660,7 +674,24 @@ export function createRouter(params: {
             .mutation(({ input }) => withSourceErrors(() => useCases.adminSources.reorderCategories(input))),
         "checkSourceConnection": adminProcedure
             .input(z.object({ "slug": z.string() }))
-            .mutation(({ input }) => withSourceErrors(() => useCases.adminSources.checkConnection(input)))
+            .mutation(({ input }) => withSourceErrors(() => useCases.adminSources.checkConnection(input))),
+
+        "getAdminSoftwareCategories": adminProcedure.query(() => useCases.softwareCategories.getAllForAdmin()),
+        "createSoftwareCategory": adminProcedure
+            .input(zSoftwareCategoryFields)
+            .mutation(({ input }) => withSoftwareCategoryErrors(() => useCases.softwareCategories.create(input))),
+        "updateSoftwareCategory": adminProcedure
+            .input(zSoftwareCategoryFields.extend({ "id": z.number().int() }))
+            .mutation(({ input }) => withSoftwareCategoryErrors(() => useCases.softwareCategories.update(input))),
+        "deleteSoftwareCategory": adminProcedure
+            .input(z.object({ "id": z.number().int() }))
+            .mutation(({ input }) => withSoftwareCategoryErrors(() => useCases.softwareCategories.remove(input))),
+        "mergeSoftwareCategory": adminProcedure
+            .input(z.object({ "sourceId": z.number().int(), "targetId": z.number().int() }))
+            .mutation(({ input }) => withSoftwareCategoryErrors(() => useCases.softwareCategories.merge(input))),
+        "reorderSoftwareCategories": adminProcedure
+            .input(z.object({ "parentId": z.number().int().optional(), "ids": z.array(z.number().int()) }))
+            .mutation(({ input }) => withSoftwareCategoryErrors(() => useCases.softwareCategories.reorder(input)))
     });
 
     return { router };
@@ -700,6 +731,7 @@ const zSoftwareFormData = (() => {
         "similarSoftwareExternalDataItems": z.array(softwareExternalDataOptionSchema),
         "image": z.string().nullable(),
         "keywords": z.array(z.string()),
+        "categoryIds": z.array(z.number().int()),
         "customAttributes": z.record(z.string(), z.any()).optional(),
         "protections": z
             .object({
@@ -872,6 +904,37 @@ const withSourceErrors = async <T>(run: () => Promise<T>): Promise<T> => {
             e instanceof InvalidCategoryOrderError ||
             e instanceof NotALookupSourceCandidateError
         ) {
+            throw new TRPCError({ "code": "BAD_REQUEST", "message": e.message });
+        }
+        throw e;
+    }
+};
+
+const zCategoryText = z.string().trim().min(1).optional();
+
+const zSoftwareCategoryFields = z.object({
+    "slug": z.string().regex(slugRegex, "slug must only contain lowercase letters, digits and single hyphens"),
+    "parentId": z.number().int().optional(),
+    "label": z
+        .object({ "fr": zCategoryText, "en": zCategoryText })
+        .refine(label => label.fr !== undefined || label.en !== undefined, "a French or English label is required"),
+    "description": z
+        .object({ "fr": zCategoryText, "en": zCategoryText })
+        .optional()
+        .transform(description =>
+            description?.fr === undefined && description?.en === undefined ? undefined : description
+        )
+});
+
+const withSoftwareCategoryErrors = async <T>(run: () => Promise<T>): Promise<T> => {
+    try {
+        return await run();
+    } catch (e) {
+        if (e instanceof SoftwareCategoryNotFoundError)
+            throw new TRPCError({ "code": "NOT_FOUND", "message": e.message });
+        if (e instanceof SoftwareCategorySlugTakenError)
+            throw new TRPCError({ "code": "CONFLICT", "message": e.message });
+        if (e instanceof InvalidSoftwareCategoryError) {
             throw new TRPCError({ "code": "BAD_REQUEST", "message": e.message });
         }
         throw e;

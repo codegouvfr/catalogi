@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { id } from "tsafe/id";
-import { useLang } from "ui/i18n";
+import { useLang, useResolveLocalizedString } from "ui/i18n";
 import { useTranslation } from "react-i18next";
 import { fr } from "@codegouvfr/react-dsfr";
 import { Tag } from "@codegouvfr/react-dsfr/Tag";
@@ -35,7 +35,7 @@ export type Props = {
     customAttributes: ApiTypes.CustomAttributes | undefined;
     programmingLanguages: string[];
     keywords?: string[];
-    applicationCategories: string[];
+    categoryIds: number[];
     operatingSystems: Partial<Record<string, boolean>>;
     runtimePlatforms: string[];
     repoMetadata?: ApiTypes.RepoMetadata;
@@ -52,17 +52,24 @@ export const PreviewTab = (props: Props) => {
         providers,
         programmingLanguages,
         keywords,
-        applicationCategories,
+        categoryIds,
         operatingSystems,
         runtimePlatforms,
         repoMetadata
     } = props;
-    const { uiConfig, attributeDefinitions } = useCoreState("uiConfig", "main")!;
+    const { uiConfig, attributeDefinitions, softwareCategories } = useCoreState(
+        "uiConfig",
+        "main"
+    )!;
+    const categories = softwareCategories.filter(category =>
+        categoryIds.includes(category.id)
+    );
 
     const { classes, cx } = useStyles();
 
     const { t } = useTranslation();
     const { lang } = useLang();
+    const { resolveLocalizedString } = useResolveLocalizedString();
 
     const {
         details,
@@ -75,16 +82,16 @@ export const PreviewTab = (props: Props) => {
     if (
         metadata.enabled &&
         metadata.fields.applicationCategories &&
-        applicationCategories.length > 0
+        categories.length > 0
     ) {
         rows.push({
             key: "applicationCategories",
             label: t("previewTab.application categories"),
             value: (
                 <ul className={cx(fr.cx("fr-tags-group"), classes.tags)}>
-                    {applicationCategories.map(category => (
-                        <li key={category}>
-                            <Tag small>{category}</Tag>
+                    {categories.map(category => (
+                        <li key={category.id}>
+                            <Tag small>{resolveLocalizedString(category.label)}</Tag>
                         </li>
                     ))}
                 </ul>

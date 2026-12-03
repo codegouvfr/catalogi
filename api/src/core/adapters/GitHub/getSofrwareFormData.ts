@@ -35,6 +35,7 @@ export const getGitHubSoftwareFOrm: GetSoftwareFormData = memoize(
             similarSoftwareExternalDataItems: [],
             image: null,
             keywords: repoData.topics || [],
+            categoryIds: [],
             customAttributes: undefined,
             isLibreSoftware: null,
             url: null,

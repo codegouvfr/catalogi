@@ -106,10 +106,12 @@ export const protectedThunks = {
             const { currentUser } = state.userAuthentication;
 
             const initialize = async () => {
-                const [softwareList, { email: userEmail }] = await Promise.all([
-                    sillApi.getSoftwareList(),
-                    currentUser ?? { email: undefined }
-                ] as const);
+                const [softwareList, { email: userEmail }, { softwareCategories }] =
+                    await Promise.all([
+                        sillApi.getSoftwareList(),
+                        currentUser ?? { email: undefined },
+                        sillApi.getUiConfig()
+                    ] as const);
 
                 const { users } = currentUser
                     ? await sillApi.getUsers()
@@ -150,7 +152,8 @@ export const protectedThunks = {
 
                     return softwareInListToInternalSoftware({
                         software,
-                        userDeclaration
+                        userDeclaration,
+                        softwareCategories
                     });
                 });
 
@@ -197,10 +200,17 @@ function softwareInListToInternalSoftware(params: {
               isReferent: boolean;
           }
         | undefined;
+    softwareCategories: ApiTypes.SoftwareCategory[];
 }): State.Software {
-    const { software, userDeclaration } = params;
+    const { software, userDeclaration, softwareCategories } = params;
 
-    const { applicationCategories, similarSoftwares, keywords, authors } = software;
+    const { categoryIds, similarSoftwares, keywords, authors } = software;
+
+    const categoryLabels = softwareCategories
+        .filter(category => categoryIds.includes(category.id))
+        .flatMap(({ label }) =>
+            typeof label === "string" ? [label] : Object.values(label)
+        );
 
     const { resolveLocalizedString } = createResolveLocalizedString({
         currentLanguage: "fr",
@@ -221,7 +231,7 @@ function softwareInListToInternalSoftware(params: {
                 " (" +
                 [
                     ...keywords,
-                    ...applicationCategories,
+                    ...categoryLabels,
                     resolvedDescription,
                     ...authors.map(author => author.name),
                     ...similarSoftwares

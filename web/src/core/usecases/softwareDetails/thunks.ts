@@ -198,7 +198,7 @@ function apiSoftwareToSoftware(params: {
         programmingLanguages,
         keywords,
         referencePublications,
-        applicationCategories,
+        categoryIds,
         identifiers,
         repoMetadata,
         dataBySource
@@ -286,7 +286,7 @@ function apiSoftwareToSoftware(params: {
         },
         programmingLanguages,
         keywords,
-        applicationCategories,
+        categoryIds,
         referencePublications,
         operatingSystems,
         runtimePlatforms,

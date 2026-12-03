@@ -22,6 +22,7 @@ import { makeChangingCatalogueStatusSoftware } from "./usecases/unreferenceSoftw
 import { makeRefreshExternalDataForSoftware } from "./usecases/refreshExternalData";
 import { makeResolveRepoUrl } from "./usecases/resolveRepoUrl";
 import { makeAdminSources } from "./usecases/adminSources";
+import { makeSoftwareCategories } from "./usecases/softwareCategories";
 import {
     makeDiscoverSourcesByRepository,
     makeFetchDiscoveredSourcesData
@@ -105,6 +106,7 @@ export async function bootstrapCore(
         updateSoftware: makeUpdateSoftware(dbApi),
         changingCatalogueStatusSoftware: makeChangingCatalogueStatusSoftware(dbApi),
         adminSources: makeAdminSources({ dbApi }),
+        softwareCategories: makeSoftwareCategories({ dbApi }),
         auth: {
             initiateAuth: makeInitiateAuth({ sessionRepository: dbApi.session, oidcClient }),
             handleAuthCallback: makeHandleAuthCallback({

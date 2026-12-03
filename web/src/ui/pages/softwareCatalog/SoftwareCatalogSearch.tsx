@@ -12,7 +12,6 @@ import { assert } from "tsafe/assert";
 import { Equals } from "tsafe";
 import {
     useLang,
-    softwareCategoriesFrBySoftwareCategoryEn,
     useGetOrganizationFullName,
     useResolveLocalizedString,
     LocalizedString
@@ -46,6 +45,8 @@ export type Props = {
 
     categoryOptions: {
         category: string;
+        label: LocalizedString;
+        parentLabel: LocalizedString | undefined;
         softwareCount: number;
     }[];
     category: string | undefined;
@@ -252,24 +253,16 @@ export function SoftwareCatalogSearch(props: Props) {
                                 label: t("app.allFeminine"),
                                 value: ""
                             },
-                            ...categoryOptions
-                                .map(({ category, softwareCount }) => ({
+                            ...categoryOptions.map(
+                                ({ category, label, parentLabel, softwareCount }) => ({
                                     value: category,
                                     label: `${
-                                        lang === "fr"
-                                            ? (softwareCategoriesFrBySoftwareCategoryEn[
-                                                  category
-                                              ] ?? category)
-                                            : category
-                                    } (${softwareCount})`
-                                }))
-                                .sort((a, b) => {
-                                    const labelA = a.label.toLowerCase();
-                                    const labelB = b.label.toLowerCase();
-                                    if (labelA < labelB) return -1;
-                                    if (labelA > labelB) return 1;
-                                    return 0;
+                                        parentLabel === undefined
+                                            ? ""
+                                            : `${resolveLocalizedString(parentLabel)} › `
+                                    }${resolveLocalizedString(label)} (${softwareCount})`
                                 })
+                            )
                         ]}
                     />
                 )}

@@ -57,7 +57,7 @@ export type SoftwareInList = {
     latestVersion: { version: string | undefined; releaseDate: string | undefined } | undefined;
     addedTime: string;
     updateTime: string;
-    applicationCategories: string[];
+    categoryIds: number[];
     keywords: string[];
     operatingSystems: Partial<Record<Os, boolean>>;
     runtimePlatforms: RuntimePlatform[];
@@ -69,8 +69,10 @@ export type SoftwareInList = {
     similarSoftwares: SimilarSoftware[];
 };
 
+/** `applicationCategories` holds the names of the catalog categories, not the values given by the sources. */
 export type Software = SoftwareData & {
     id: number;
+    categoryIds: number[];
     addedTime: string;
     updateTime: string;
     status: Status;
@@ -105,6 +107,21 @@ export type SoftwareDetail = Software & {
 };
 
 export type Source = DatabaseDataType.SourceRow;
+
+export type SoftwareCategory = {
+    id: number;
+    /** Identifies the category in urls */
+    slug: string;
+    parentId: number | undefined;
+    label: LocalizedString;
+    description: LocalizedString | undefined;
+    /** Order among the categories sharing the same parent */
+    displayOrder: number;
+};
+
+export type AdminSoftwareCategory = SoftwareCategory & {
+    softwareCount: number;
+};
 
 export type CreateUserParams = {
     firstName?: string;
@@ -141,6 +158,8 @@ export type SoftwareFormData = {
     similarSoftwareExternalDataItems: SoftwareExternalDataOption[];
     image: string | null;
     keywords: string[];
+    /** Only categories without children */
+    categoryIds: number[];
     customAttributes: CustomAttributes | undefined;
     protections?: SoftwareProtectionsData | undefined;
     isLibreSoftware: boolean | null;

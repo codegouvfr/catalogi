@@ -79,6 +79,7 @@ export const createSoftwareFormData = makeObjectFactory<SoftwareFormData>({
     ],
     image: "https://example.com/logo.png",
     keywords: ["some", "keywords"],
+    categoryIds: [],
     customAttributes: {
         isPresentInSupportContract: true,
         isFromFrenchPublicService: true,
@@ -186,6 +187,7 @@ export const resetDB = async (db: Kysely<Database>) => {
     await db.deleteFrom("software_users").execute();
     await db.deleteFrom("software_referents").execute();
     await db.deleteFrom("softwares").execute();
+    await db.deleteFrom("software_categories").execute();
     await db.deleteFrom("users").execute();
     await db.deleteFrom("sources").execute();
     // Test infrastructure restores a valid singleton explicitly. Application bootstrap

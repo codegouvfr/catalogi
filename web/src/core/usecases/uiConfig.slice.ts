@@ -20,6 +20,7 @@ export namespace State {
         stateDescription: "initialized";
         uiConfig: ApiTypes.UiConfig;
         attributeDefinitions: ApiTypes.AttributeDefinition[];
+        softwareCategories: ApiTypes.SoftwareCategory[];
         isSaving: boolean;
     };
 }
@@ -35,12 +36,14 @@ export const { reducer, actions } = createUsecaseActions({
                 payload: {
                     uiConfig: ApiTypes.UiConfig;
                     attributeDefinitions: ApiTypes.AttributeDefinition[];
+                    softwareCategories: ApiTypes.SoftwareCategory[];
                 };
             }
         ) => ({
             stateDescription: "initialized",
             uiConfig: action.payload.uiConfig,
             attributeDefinitions: action.payload.attributeDefinitions,
+            softwareCategories: action.payload.softwareCategories,
             isSaving: false
         }),
         saveStarted: state =>
@@ -69,6 +72,7 @@ export const selectors = {
             ? {
                   uiConfig: state.uiConfig,
                   attributeDefinitions: state.attributeDefinitions,
+                  softwareCategories: state.softwareCategories,
                   isSaving: state.isSaving
               }
             : undefined
