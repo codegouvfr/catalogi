@@ -2,9 +2,31 @@
 // SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import type { AttributeDefinition, CustomAttributes } from "./readWriteSillData/attributeTypes";
+import { z } from "zod";
+import { isCardLinkUrl } from "../../tools/isHttpUrl";
+import {
+    attributeCardPictograms,
+    type AttributeDefinition,
+    type CustomAttributes
+} from "./readWriteSillData/attributeTypes";
 
-/** Names of the enum and text attributes whose value does not match their definition */
+const nonBlankString = z.string().refine(value => value.trim() !== "");
+
+const zAttributeCards = z
+    .array(
+        z
+            .object({
+                pictogram: z.enum(attributeCardPictograms),
+                title: nonBlankString,
+                subtitle: nonBlankString.optional(),
+                content: nonBlankString,
+                links: z.array(z.object({ label: nonBlankString, url: z.string().refine(isCardLinkUrl) }).strict())
+            })
+            .strict()
+    )
+    .min(1);
+
+/** Names of the enum, text and cards attributes whose value does not match their definition */
 export const getInvalidCustomAttributeNames = ({
     attributeDefinitions,
     customAttributes
@@ -22,6 +44,8 @@ export const getInvalidCustomAttributeNames = ({
                     return !options?.some(option => option.value === value);
                 case "text":
                     return typeof value !== "string";
+                case "cards":
+                    return !zAttributeCards.safeParse(value).success;
                 default:
                     return false;
             }

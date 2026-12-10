@@ -231,7 +231,7 @@ export type LookupSourceKind = (typeof lookupSourceKinds)[number];
 export const isLookupSourceKind = (kind: ExternalDataOriginKind): kind is LookupSourceKind =>
     (lookupSourceKinds as readonly ExternalDataOriginKind[]).includes(kind);
 type LocalizedString = Partial<Record<string, string>>;
-export type AttributeKind = "boolean" | "string" | "number" | "date" | "url" | "enum" | "text";
+export type AttributeKind = "boolean" | "string" | "number" | "date" | "url" | "enum" | "text" | "cards";
 
 type SimilarExternalSoftwareExternalDataTable = {
     softwareId: number;

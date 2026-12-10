@@ -117,7 +117,39 @@
         "statusChangingProtectionReasonLabel": "Protection reason",
         "editionProtectionLabel": "Protect this software from editing",
         "editionProtectionHint": "Only administrators can edit protected software.",
-        "editionProtectionReasonLabel": "Protection reason"
+        "editionProtectionReasonLabel": "Protection reason",
+        "cardsCardLegend": "Card {{index}}",
+        "cardsPictogram": "Pictogram",
+        "cardsTitle": "Title",
+        "cardsSubtitle": "Subtitle",
+        "cardsSubtitleHint": "Optional",
+        "cardsContent": "Content",
+        "cardsLinks": "Links at the bottom of the card",
+        "cardsLinkLabel": "Link label",
+        "cardsLinkUrl": "Address",
+        "cardsLinkUrlHint": "https://… for a page, mailto:… for an email address",
+        "cardsInvalidLinkUrl": "Enter an https:// or mailto: address",
+        "cardsInvalid": "Fill in or fix the flagged fields of the cards",
+        "cardsAddLink": "Add a link",
+        "cardsRemoveLink": "Remove link {{link}} of card {{card}}",
+        "cardsAddCard": "Add a card",
+        "cardsRemoveCard": "Remove card {{index}}",
+        "cardsRequired": "Add at least one card",
+        "cardsPictograms": {
+            "search": "Search",
+            "document-search": "Document search",
+            "document": "Document",
+            "contract": "Contract",
+            "sign-document": "Signed document",
+            "conclusion": "Conclusion",
+            "coding": "Code",
+            "system": "System",
+            "community": "Community",
+            "human-cooperation": "Cooperation",
+            "information": "Information",
+            "success": "Approval",
+            "warning": "Warning"
+        }
     },
     "softwareFormStep1": {
         "software desktop": "Desktop or mobile installable software",
@@ -644,7 +676,8 @@
                 "kindRequired": "Choose a type.",
                 "invalidOptionValue": "Letters, digits and hyphens only, starting with a letter.",
                 "duplicateOptionValue": "This identifier is already used by another value."
-            }
+            },
+            "cardsPlacementHint": "Cards fill a subsection: pick an existing one or create it."
         }
     },
     "authorCard": {

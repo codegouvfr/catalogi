@@ -11,12 +11,17 @@ import type { NonPostableEvt } from "evt";
 import { useEvt } from "evt/hooks";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import { useForm } from "react-hook-form";
+import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useCoreState } from "../../../core";
 import type { FormData } from "../../../core/usecases/softwareForm";
 import { useLang, useResolveLocalizedString } from "../../i18n";
+import {
+    AttributeCardsField,
+    getAreAttributeCardsValid,
+    getSubmittedAttributeCards
+} from "./AttributeCardsField";
 
 type SoftwareProtectionFormFieldPrefix = "statusChanging" | "edition";
 
@@ -72,6 +77,7 @@ export const CustomAttributesForm = ({
     const {
         handleSubmit,
         register,
+        control,
         watch,
         trigger,
         formState: { errors }
@@ -184,6 +190,7 @@ export const CustomAttributesForm = ({
                     attributeDefinition={attributeDefinition}
                     initialValue={initialCustomAttributes?.[attributeDefinition.name]}
                     register={register}
+                    control={control}
                     errors={errors}
                 />
             ))}
@@ -330,11 +337,13 @@ const CustomAttributeFormField = ({
     attributeDefinition,
     initialValue,
     register,
+    control,
     errors
 }: {
     attributeDefinition: ApiTypes.AttributeDefinition;
     initialValue: ApiTypes.AttributeValue | undefined;
     register: UseFormRegister<CustomAttributesFormValues>;
+    control: Control<CustomAttributesFormValues>;
     errors: FieldErrors<ApiTypes.CustomAttributes>;
 }) => {
     const { lang } = useLang();
@@ -370,8 +379,6 @@ const CustomAttributeFormField = ({
     ) : undefined;
     const attributeName = attributeDefinition.name;
     const isRequired = attributeDefinition.required;
-
-    console.log({ attributeName, isRequired });
 
     switch (attributeDefinition.kind) {
         case "string":
@@ -488,6 +495,35 @@ const CustomAttributeFormField = ({
                     ]}
                 />
             );
+        case "cards":
+            return (
+                <Controller
+                    control={control}
+                    name={attributeName}
+                    rules={{
+                        validate: value => {
+                            const cards = Array.isArray(value) ? value : [];
+                            if (isRequired && cards.length === 0) {
+                                return t("softwareForm.cardsRequired");
+                            }
+                            return (
+                                getAreAttributeCardsValid(cards) ||
+                                t("softwareForm.cardsInvalid")
+                            );
+                        }
+                    }}
+                    render={({ field, fieldState }) => (
+                        <AttributeCardsField
+                            label={label}
+                            hintText={hintText}
+                            cards={Array.isArray(field.value) ? field.value : []}
+                            onChange={field.onChange}
+                            errorMessage={fieldState.error?.message}
+                        />
+                    )}
+                />
+            );
+
         default:
             attributeDefinition.kind satisfies never;
             return null;
@@ -510,6 +546,8 @@ const convertRawAttributeValueToCorrectType = ({
             return rawValue ? rawValue : undefined;
         case "number":
             return rawValue !== null ? +rawValue : undefined;
+        case "cards":
+            return getSubmittedAttributeCards(rawValue);
         case "boolean": {
             if (typeof rawValue === "boolean") return rawValue;
             if (typeof rawValue !== "string") return undefined;

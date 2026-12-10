@@ -17,7 +17,8 @@ import { osValues, type ApiTypes } from "api";
 import {
     CustomAttributeLabel,
     CustomAttributeValue,
-    getDisplayedCustomAttributes
+    getDisplayedCustomAttributes,
+    isWideKind
 } from "./CustomAttributeDetails";
 import { DetailList, DetailSubsection, type DetailRow } from "./DetailSection";
 
@@ -245,7 +246,7 @@ export const PreviewTab = (props: Props) => {
                     />
                 ),
                 value: <CustomAttributeValue {...displayedCustomAttribute} />,
-                isWide: displayedCustomAttribute.attributeDefinition.kind === "text"
+                isWide: isWideKind(displayedCustomAttribute.attributeDefinition.kind)
             })
         );
     }

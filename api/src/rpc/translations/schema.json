@@ -475,6 +475,117 @@
                 },
                 "editionProtectionReasonLabel": {
                     "type": "string"
+                },
+                "cardsCardLegend": {
+                    "type": "string"
+                },
+                "cardsPictogram": {
+                    "type": "string"
+                },
+                "cardsTitle": {
+                    "type": "string"
+                },
+                "cardsSubtitle": {
+                    "type": "string"
+                },
+                "cardsSubtitleHint": {
+                    "type": "string"
+                },
+                "cardsContent": {
+                    "type": "string"
+                },
+                "cardsLinks": {
+                    "type": "string"
+                },
+                "cardsLinkLabel": {
+                    "type": "string"
+                },
+                "cardsLinkUrl": {
+                    "type": "string"
+                },
+                "cardsLinkUrlHint": {
+                    "type": "string"
+                },
+                "cardsInvalidLinkUrl": {
+                    "type": "string"
+                },
+                "cardsInvalid": {
+                    "type": "string"
+                },
+                "cardsAddLink": {
+                    "type": "string"
+                },
+                "cardsRemoveLink": {
+                    "type": "string"
+                },
+                "cardsAddCard": {
+                    "type": "string"
+                },
+                "cardsRemoveCard": {
+                    "type": "string"
+                },
+                "cardsRequired": {
+                    "type": "string"
+                },
+                "cardsPictograms": {
+                    "type": "object",
+                    "properties": {
+                        "search": {
+                            "type": "string"
+                        },
+                        "document-search": {
+                            "type": "string"
+                        },
+                        "document": {
+                            "type": "string"
+                        },
+                        "contract": {
+                            "type": "string"
+                        },
+                        "sign-document": {
+                            "type": "string"
+                        },
+                        "conclusion": {
+                            "type": "string"
+                        },
+                        "coding": {
+                            "type": "string"
+                        },
+                        "system": {
+                            "type": "string"
+                        },
+                        "community": {
+                            "type": "string"
+                        },
+                        "human-cooperation": {
+                            "type": "string"
+                        },
+                        "information": {
+                            "type": "string"
+                        },
+                        "success": {
+                            "type": "string"
+                        },
+                        "warning": {
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                        "search",
+                        "document-search",
+                        "document",
+                        "contract",
+                        "sign-document",
+                        "conclusion",
+                        "coding",
+                        "system",
+                        "community",
+                        "human-cooperation",
+                        "information",
+                        "success",
+                        "warning"
+                    ]
                 }
             },
             "additionalProperties": false,
@@ -503,7 +614,25 @@
                 "statusChangingProtectionReasonLabel",
                 "editionProtectionLabel",
                 "editionProtectionHint",
-                "editionProtectionReasonLabel"
+                "editionProtectionReasonLabel",
+                "cardsCardLegend",
+                "cardsPictogram",
+                "cardsTitle",
+                "cardsSubtitle",
+                "cardsSubtitleHint",
+                "cardsContent",
+                "cardsLinks",
+                "cardsLinkLabel",
+                "cardsLinkUrl",
+                "cardsLinkUrlHint",
+                "cardsInvalidLinkUrl",
+                "cardsInvalid",
+                "cardsAddLink",
+                "cardsRemoveLink",
+                "cardsAddCard",
+                "cardsRemoveCard",
+                "cardsRequired",
+                "cardsPictograms"
             ]
         },
         "softwareFormStep1": {
@@ -2573,6 +2702,9 @@
                                 "invalidOptionValue",
                                 "duplicateOptionValue"
                             ]
+                        },
+                        "cardsPlacementHint": {
+                            "type": "string"
                         }
                     },
                     "additionalProperties": false,
@@ -2617,7 +2749,8 @@
                         "removeOption",
                         "save",
                         "cancel",
-                        "errors"
+                        "errors",
+                        "cardsPlacementHint"
                     ]
                 }
             },

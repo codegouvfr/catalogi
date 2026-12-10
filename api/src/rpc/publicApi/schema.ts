@@ -6,6 +6,7 @@ import { z } from "zod";
 import { assert, type Equals } from "tsafe/assert";
 import type { SoftwareV2, CatalogV2 } from "./types";
 export type { SoftwareV2, CatalogV2 } from "./types";
+import { attributeCardPictograms } from "../../core/usecases/readWriteSillData/attributeTypes";
 import { articleSchema, identifierSchema, organizationSchema, personSchema } from "./schemaOrg";
 
 const localizedString = z
@@ -13,6 +14,20 @@ const localizedString = z
     .describe("Texte simple ou traductions indexées par langue (fr, en). Une traduction peut être absente.")
     .openapi("LocalizedString", { example: { fr: "Suite bureautique", en: "Office suite" } });
 const timestamp = z.string().datetime({ offset: true });
+const attributeCard = z
+    .object({
+        pictogram: z.enum(attributeCardPictograms).describe("Pictogramme DSFR de la carte."),
+        title: z.string(),
+        subtitle: z.string().optional(),
+        content: z.string(),
+        links: z.array(
+            z.object({
+                label: z.string(),
+                url: z.string().describe("Adresse http(s) ou mailto.")
+            })
+        )
+    })
+    .openapi("AttributeCard");
 const protection = z.object({ isProtected: z.boolean(), reason: z.string().nullable() });
 
 export const softwareV2Schema = z
@@ -47,9 +62,11 @@ export const softwareV2Schema = z
                 "Présent si le logiciel est déréférencé. Filtrer les entrées possédant ce champ pour ne garder que les logiciels actifs."
             ),
         customAttributes: z
-            .record(z.union([z.string(), z.number(), z.boolean(), z.null()]))
+            .record(z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(attributeCard)]))
             .optional()
-            .describe("Attributs propres à l’instance. Les dates sont sérialisées en chaînes ISO 8601."),
+            .describe(
+                "Attributs propres à l’instance. Les dates sont sérialisées en chaînes ISO 8601, les attributs de type cartes sont des listes de cartes."
+            ),
         protections: z.object({ statusChanging: protection.optional(), edition: protection.optional() }).optional(),
         applicationCategories: z.array(z.string()),
         keywords: z.array(

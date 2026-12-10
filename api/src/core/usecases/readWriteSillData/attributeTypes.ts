@@ -4,7 +4,7 @@
 
 import type { LocalizedString } from "../../ports/GetSoftwareExternalData";
 
-export type AttributeKind = "boolean" | "string" | "number" | "date" | "url" | "enum" | "text";
+export type AttributeKind = "boolean" | "string" | "number" | "date" | "url" | "enum" | "text" | "cards";
 
 export type AttributeOptionSeverity = "success" | "warning" | "error" | "info" | "new";
 
@@ -51,6 +51,41 @@ export type AttributeDefinition = {
     updatedAt: Date;
 };
 
-export type AttributeValue = boolean | string | number | Date | null;
+/**
+ * DSFR pictograms a card of a `cards` attribute can show.
+ * Add freely, but never remove one without migrating the stored cards that use it:
+ * the public catalog API validates its whole output and would fail on them.
+ */
+export const attributeCardPictograms = [
+    "search",
+    "document-search",
+    "document",
+    "contract",
+    "sign-document",
+    "conclusion",
+    "coding",
+    "system",
+    "community",
+    "human-cooperation",
+    "information",
+    "success",
+    "warning"
+] as const;
+
+export type AttributeCardPictogram = (typeof attributeCardPictograms)[number];
+
+/** `http(s):` opens the page, `mailto:` writes to the contact */
+export type AttributeCardLink = { label: string; url: string };
+
+/** One card of a `cards` attribute; its texts are the software's, not translated */
+export type AttributeCard = {
+    pictogram: AttributeCardPictogram;
+    title: string;
+    subtitle?: string;
+    content: string;
+    links: AttributeCardLink[];
+};
+
+export type AttributeValue = boolean | string | number | Date | null | AttributeCard[];
 
 export type CustomAttributes = Record<string, AttributeValue>;
