@@ -636,6 +636,150 @@ describe("RPC e2e tests", () => {
         });
     });
 
+    describe("cards custom attributes", () => {
+        const audits = { en: "Audits", fr: "Audits" };
+        const auditCard = {
+            pictogram: "search" as const,
+            title: "Audit partagé par le BSI (Allemagne)",
+            subtitle: "Office fédéral de la sécurité des technologies de l'information",
+            content: "Audit des fonctions de sécurité.",
+            links: [
+                { label: "Consulter l'audit", url: "https://example.org/audit.pdf" },
+                { label: "Contacter l'organisation", url: "mailto:contact@example.org" }
+            ]
+        };
+        const cardsDefinition = {
+            name: "securityAudits",
+            kind: "cards" as const,
+            label: audits,
+            displayInForm: true,
+            displayInDetails: true,
+            detailsSection: "security" as const,
+            detailsSubsection: audits,
+            enableFiltering: false,
+            required: false
+        };
+
+        const createCardsAttribute = async () => {
+            ({ kyselyDb } = await createTestCaller({ currentUser: undefined }));
+            await resetDB(kyselyDb);
+            await kyselyDb
+                .deleteFrom("software_attribute_definitions")
+                .where("name", "=", cardsDefinition.name)
+                .execute();
+            ({ apiCaller, kyselyDb } = await createTestCaller({ db: kyselyDb, currentUser: adminUser }));
+            await apiCaller.createAttributeDefinition(cardsDefinition);
+        };
+
+        const createSoftwareWith = (name: string, customAttributes: Record<string, unknown>) =>
+            apiCaller.createSoftware({
+                formData: createSoftwareFormData({
+                    sourceSlug: testSource.slug,
+                    name,
+                    similarSoftwareExternalDataItems: [],
+                    customAttributes: customAttributes as never
+                })
+            });
+
+        it("keeps cards in a subsection, off the filters and the catalog card", async () => {
+            await createCardsAttribute();
+
+            await expect(
+                apiCaller.createAttributeDefinition({
+                    ...cardsDefinition,
+                    name: "cardsInSummary",
+                    detailsSection: "summary",
+                    detailsSubsection: undefined
+                })
+            ).rejects.toThrow("cards attributes need a subsection title");
+            await expect(
+                apiCaller.createAttributeDefinition({
+                    ...cardsDefinition,
+                    name: "cardsFiltered",
+                    enableFiltering: true
+                })
+            ).rejects.toThrow("cards attributes cannot be filtered on");
+            await expect(
+                apiCaller.updateAttributeDefinition({ name: cardsDefinition.name, displayInCardIcon: "star" })
+            ).rejects.toThrow("cards attributes cannot be filtered on");
+            await expect(
+                apiCaller.updateAttributeDefinition({
+                    name: cardsDefinition.name,
+                    detailsSection: "summary",
+                    detailsSubsection: null
+                })
+            ).rejects.toThrow("cards attributes need a subsection title");
+        });
+
+        it("saves valid cards, rejects malformed ones and script links", async () => {
+            await createCardsAttribute();
+
+            await createSoftwareWith("Cards valid test", { securityAudits: [auditCard] });
+            const software = await kyselyDb
+                .selectFrom("softwares")
+                .selectAll()
+                .where("name", "=", "Cards valid test")
+                .executeTakeFirstOrThrow();
+            expect(software.customAttributes).toEqual({ securityAudits: [auditCard] });
+
+            const invalidValues = [
+                "not a list",
+                [],
+                [{ ...auditCard, title: " " }],
+                [{ ...auditCard, subtitle: " " }],
+                [{ ...auditCard, content: " " }],
+                [{ ...auditCard, pictogram: "unknown" }],
+                [{ ...auditCard, extra: true }],
+                [{ ...auditCard, links: [{ label: "Run", url: "javascript:alert(1)" }] }],
+                [{ ...auditCard, links: [{ label: " ", url: "https://example.org" }] }],
+                [{ ...auditCard, links: [{ label: "Write", url: "mailto:not-an-email" }] }]
+            ];
+            for (const [index, securityAudits] of invalidValues.entries()) {
+                await expect(createSoftwareWith(`Cards invalid test ${index}`, { securityAudits })).rejects.toThrow(
+                    "Invalid value for custom attributes: securityAudits"
+                );
+            }
+        });
+
+        it("replaces then clears cards on update", async () => {
+            await createCardsAttribute();
+            const name = "Cards update test";
+            await createSoftwareWith(name, { securityAudits: [auditCard] });
+            const { id: softwareSillId } = await kyselyDb
+                .selectFrom("softwares")
+                .select("id")
+                .where("name", "=", name)
+                .executeTakeFirstOrThrow();
+            const updateWith = (customAttributes: Record<string, unknown>) =>
+                apiCaller.updateSoftware({
+                    softwareSillId,
+                    formData: createSoftwareFormData({
+                        sourceSlug: testSource.slug,
+                        name,
+                        similarSoftwareExternalDataItems: [],
+                        customAttributes: customAttributes as never
+                    })
+                });
+            const getCustomAttributes = async () =>
+                (
+                    await kyselyDb
+                        .selectFrom("softwares")
+                        .select("customAttributes")
+                        .where("id", "=", softwareSillId)
+                        .executeTakeFirstOrThrow()
+                ).customAttributes;
+
+            // Without a subtitle, as the form sends a card whose subtitle was left blank
+            const { subtitle: _subtitle, ...cardWithoutSubtitle } = auditCard;
+            await updateWith({ securityAudits: [cardWithoutSubtitle, auditCard] });
+            expect(await getCustomAttributes()).toEqual({ securityAudits: [cardWithoutSubtitle, auditCard] });
+
+            // The form leaves the attribute out once its last card is removed
+            await updateWith({});
+            expect(await getCustomAttributes()).toEqual({});
+        });
+    });
+
     describe("software protections", () => {
         const insertSoftwareWithProtections = async (params: {
             name: string;

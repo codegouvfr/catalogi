@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, expect, it } from "vitest";
-import { isHttpUrl } from "./isHttpUrl";
+import { isCardLinkUrl, isHttpUrl } from "./isHttpUrl";
 
 describe("isHttpUrl", () => {
     it.each([
@@ -36,5 +36,37 @@ describe("isHttpUrl", () => {
         "https://exa mple.org"
     ])("rejects %j", value => {
         expect(isHttpUrl(value)).toBe(false);
+    });
+});
+
+describe("isCardLinkUrl", () => {
+    it.each([
+        "https://example.org/audit.pdf",
+        "http://example.org",
+        "mailto:contact@example.org",
+        "MAILTO:contact@example.org",
+        "mailto:contact@example.org?subject=Audit",
+        "mailto:a@example.org,b@example.org"
+    ])("accepts %j", value => {
+        expect(isCardLinkUrl(value)).toBe(true);
+    });
+
+    it.each([
+        undefined,
+        "",
+        "mailto:",
+        "mailto:   ",
+        "mailto:?subject=Audit",
+        "mailto:not-an-email",
+        "mailto:/foo",
+        "mailto:a@example.org,",
+        "javascript:alert(1)",
+        "java\tscript:alert(1)",
+        "data:text/html,<script>alert(1)</script>",
+        "tel:+33100000000",
+        "//example.org/path",
+        "contact@example.org"
+    ])("rejects %j", value => {
+        expect(isCardLinkUrl(value)).toBe(false);
     });
 });

@@ -15,7 +15,9 @@ import {
     attributeCardIcons,
     attributeDetailsSections,
     attributeOptionIcons,
-    type AttributeDetailsSection
+    type AttributeCardIcon,
+    type AttributeDetailsSection,
+    type AttributeKind
 } from "../core/usecases/readWriteSillData/attributeTypes";
 import { UiConfig, uiConfigSchema } from "../core/uiConfigSchema";
 import type { UseCases } from "../core/usecases";
@@ -570,6 +572,12 @@ export function createRouter(params: {
             }
 
             assertDetailsPlacement(input.detailsSection, input.detailsSubsection);
+            assertCardsDefinition({
+                kind: input.kind,
+                detailsSubsection: input.detailsSubsection,
+                displayInCardIcon: input.displayInCardIcon,
+                enableFiltering: input.enableFiltering
+            });
 
             const all = await dbApi.attributeDefinition.getAll();
             const now = new Date();
@@ -608,6 +616,18 @@ export function createRouter(params: {
                     ? existing.detailsSubsection
                     : (patch.detailsSubsection ?? undefined)
             );
+            assertCardsDefinition({
+                kind: existing.kind,
+                detailsSubsection:
+                    patch.detailsSubsection === undefined
+                        ? existing.detailsSubsection
+                        : (patch.detailsSubsection ?? undefined),
+                displayInCardIcon:
+                    patch.displayInCardIcon === undefined
+                        ? existing.displayInCardIcon
+                        : (patch.displayInCardIcon ?? undefined),
+                enableFiltering: patch.enableFiltering ?? existing.enableFiltering
+            });
             if (patch.options !== undefined) {
                 if (existing.kind !== "enum") {
                     throw new TRPCError({
@@ -794,7 +814,7 @@ const zInstanceFormData = (() => {
     return zOut as z.ZodType<InstanceFormData>;
 })();
 
-const zAttributeKind = z.enum(["boolean", "string", "number", "date", "url", "enum", "text"]);
+const zAttributeKind = z.enum(["boolean", "string", "number", "date", "url", "enum", "text", "cards"]);
 const zDisplayInCardIcon = z.enum(attributeCardIcons);
 const zLocalizedString = z.record(z.string(), z.string());
 
@@ -807,6 +827,28 @@ const assertDetailsPlacement = (section: AttributeDetailsSection, subsection: Lo
         throw new TRPCError({
             "code": "BAD_REQUEST",
             "message": "a subsection title is required outside of the summary section"
+        });
+    }
+};
+
+/** Cards fill a subsection of their own and have no value to filter on or show on the catalog card */
+const assertCardsDefinition = (definition: {
+    kind: AttributeKind;
+    detailsSubsection: LocalizedString | undefined;
+    displayInCardIcon: AttributeCardIcon | undefined;
+    enableFiltering: boolean;
+}) => {
+    if (definition.kind !== "cards") return;
+    if (definition.detailsSubsection === undefined) {
+        throw new TRPCError({
+            "code": "BAD_REQUEST",
+            "message": "cards attributes need a subsection title"
+        });
+    }
+    if (definition.displayInCardIcon !== undefined || definition.enableFiltering) {
+        throw new TRPCError({
+            "code": "BAD_REQUEST",
+            "message": "cards attributes cannot be filtered on nor shown as a catalog card icon"
         });
     }
 };

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { fr } from "@codegouvfr/react-dsfr";
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { Input } from "@codegouvfr/react-dsfr/Input";
@@ -55,7 +55,8 @@ const KIND_VALUES = [
     "date",
     "url",
     "enum",
-    "text"
+    "text",
+    "cards"
 ] as const;
 
 const SEVERITY_VALUES = ["success", "warning", "error", "info", "new"] as const;
@@ -91,6 +92,7 @@ type FormErrors = {
 export const sectionLabelKeys = {
     summary: "softwareDetails.section summary",
     usages: "softwareDetails.section usages",
+    security: "softwareDetails.section security",
     deployment: "softwareDetails.section deployment",
     "similar-software": "softwareDetails.section similar software",
     sources: "softwareDetails.section sources"
@@ -144,6 +146,26 @@ type FormState = {
     displayInCardIcon: "" | AttributeCardIcon;
     options: OptionFormState[];
 };
+
+/**
+ * Cards cannot sit in the presentation list: switching to them moves it to a new summary
+ * subsection, and switching back undoes that while the admin has not named the subsection.
+ */
+function getPlacementForKind(
+    form: Pick<FormState, "kind" | "detailsPlacement" | "subsectionFr" | "subsectionEn">,
+    kind: ApiTypes.AttributeKind
+): string {
+    if (kind === "cards" && form.detailsPlacement === "presentation") {
+        return "new:summary";
+    }
+    const isUntouchedCardsPlacement =
+        form.kind === "cards" &&
+        form.detailsPlacement === "new:summary" &&
+        form.subsectionFr.trim() === "" &&
+        form.subsectionEn.trim() === "";
+    if (kind !== "cards" && isUntouchedCardsPlacement) return "presentation";
+    return form.detailsPlacement;
+}
 
 function pickLang(value: LocalizedString | undefined, lang: "fr" | "en"): string {
     if (value === undefined) return "";
@@ -256,6 +278,8 @@ export function AttributeDefinitionFormModal() {
         }));
 
     const isEnum = form.kind === "enum";
+    // Cards fill a subsection of their own, with nothing to filter on nor show on the catalog card
+    const isCards = form.kind === "cards";
 
     const submit = async () => {
         const newErrors: FormErrors = {};
@@ -322,10 +346,12 @@ export function AttributeDefinitionFormModal() {
             editableByAdminOnly: form.editableByAdminOnly,
             displayInDetails: form.displayInDetails,
             detailsSection: subsection?.section ?? "summary",
-            enableFiltering: form.enableFiltering,
+            enableFiltering: isCards ? false : form.enableFiltering,
             required: form.required,
             displayInCardIcon:
-                form.displayInCardIcon === "" ? undefined : form.displayInCardIcon,
+                isCards || form.displayInCardIcon === ""
+                    ? undefined
+                    : form.displayInCardIcon,
             options: isEnum
                 ? form.options.map(option => ({
                       value: option.value,
@@ -402,8 +428,14 @@ export function AttributeDefinitionFormModal() {
                 stateRelatedMessage={errors.kind}
                 nativeSelectProps={{
                     value: form.kind,
-                    onChange: e =>
-                        update("kind", e.target.value as ApiTypes.AttributeKind)
+                    onChange: e => {
+                        const kind = e.target.value as ApiTypes.AttributeKind;
+                        setForm(prev => ({
+                            ...prev,
+                            kind,
+                            detailsPlacement: getPlacementForKind(prev, kind)
+                        }));
+                    }
                 }}
             >
                 <option value="" disabled>
@@ -584,6 +616,7 @@ export function AttributeDefinitionFormModal() {
             />
             <Select
                 label={t("admin.form.detailsPlacement")}
+                hint={isCards ? t("admin.form.cardsPlacementHint") : undefined}
                 nativeSelectProps={{
                     value: form.detailsPlacement,
                     onChange: e => update("detailsPlacement", e.target.value)
@@ -601,6 +634,7 @@ export function AttributeDefinitionFormModal() {
                     return (
                         <optgroup key={section} label={t(sectionLabelKeys[section])}>
                             {section === "summary" &&
+                                !isCards &&
                                 placementOption(
                                     "presentation",
                                     t("previewTab.presentation")
@@ -641,33 +675,37 @@ export function AttributeDefinitionFormModal() {
                     />
                 </>
             )}
-            <fieldset className={fr.cx("fr-fieldset")}>
-                <legend className={fr.cx("fr-fieldset__legend")}>
-                    {t("admin.form.displayInCardIcon")}
-                </legend>
-                <div className={`${fr.cx("fr-fieldset__content")} ${classes.iconRow}`}>
-                    <IconChoice
-                        selected={form.displayInCardIcon === ""}
-                        label={t("admin.form.iconNone")}
-                        onClick={() => update("displayInCardIcon", "")}
+            {!isCards && (
+                <fieldset className={fr.cx("fr-fieldset")}>
+                    <legend className={fr.cx("fr-fieldset__legend")}>
+                        {t("admin.form.displayInCardIcon")}
+                    </legend>
+                    <div
+                        className={`${fr.cx("fr-fieldset__content")} ${classes.iconRow}`}
                     >
-                        <span aria-hidden="true">—</span>
-                    </IconChoice>
-                    {attributeCardIconValues.map(v => (
                         <IconChoice
-                            key={v}
-                            selected={form.displayInCardIcon === v}
-                            label={t(`admin.form.optionIcons.${v}`)}
-                            onClick={() => update("displayInCardIcon", v)}
+                            selected={form.displayInCardIcon === ""}
+                            label={t("admin.form.iconNone")}
+                            onClick={() => update("displayInCardIcon", "")}
                         >
-                            <i
-                                className={fr.cx(iconClassByValue[v])}
-                                aria-hidden="true"
-                            />
+                            <span aria-hidden="true">—</span>
                         </IconChoice>
-                    ))}
-                </div>
-            </fieldset>
+                        {attributeCardIconValues.map(v => (
+                            <IconChoice
+                                key={v}
+                                selected={form.displayInCardIcon === v}
+                                label={t(`admin.form.optionIcons.${v}`)}
+                                onClick={() => update("displayInCardIcon", v)}
+                            >
+                                <i
+                                    className={fr.cx(iconClassByValue[v])}
+                                    aria-hidden="true"
+                                />
+                            </IconChoice>
+                        ))}
+                    </div>
+                </fieldset>
+            )}
 
             <h3 className={fr.cx("fr-h6", "fr-mt-4w")}>
                 {t("admin.form.sectionBehavior")}
@@ -695,13 +733,18 @@ export function AttributeDefinitionFormModal() {
                             onChange: e => update("displayInDetails", e.target.checked)
                         }
                     },
-                    {
-                        label: t("admin.form.enableFiltering"),
-                        nativeInputProps: {
-                            checked: form.enableFiltering,
-                            onChange: e => update("enableFiltering", e.target.checked)
-                        }
-                    },
+                    ...(isCards
+                        ? []
+                        : [
+                              {
+                                  label: t("admin.form.enableFiltering"),
+                                  nativeInputProps: {
+                                      checked: form.enableFiltering,
+                                      onChange: (e: ChangeEvent<HTMLInputElement>) =>
+                                          update("enableFiltering", e.target.checked)
+                                  }
+                              }
+                          ]),
                     {
                         label: t("admin.form.required"),
                         nativeInputProps: {

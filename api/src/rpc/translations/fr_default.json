@@ -119,7 +119,39 @@
         "statusChangingProtectionReasonLabel": "Raison de la protection",
         "editionProtectionLabel": "Protéger ce logiciel contre la modification",
         "editionProtectionHint": "Seuls les administrateurs peuvent modifier un logiciel protégé.",
-        "editionProtectionReasonLabel": "Raison de la protection"
+        "editionProtectionReasonLabel": "Raison de la protection",
+        "cardsCardLegend": "Carte {{index}}",
+        "cardsPictogram": "Pictogramme",
+        "cardsTitle": "Titre",
+        "cardsSubtitle": "Sous-titre",
+        "cardsSubtitleHint": "Facultatif",
+        "cardsContent": "Contenu",
+        "cardsLinks": "Liens en bas de la carte",
+        "cardsLinkLabel": "Libellé du lien",
+        "cardsLinkUrl": "Adresse",
+        "cardsLinkUrlHint": "https://… pour une page, mailto:… pour une adresse e-mail",
+        "cardsInvalidLinkUrl": "Saisir une adresse https:// ou mailto:",
+        "cardsInvalid": "Compléter ou corriger les champs signalés dans les cartes",
+        "cardsAddLink": "Ajouter un lien",
+        "cardsRemoveLink": "Supprimer le lien {{link}} de la carte {{card}}",
+        "cardsAddCard": "Ajouter une carte",
+        "cardsRemoveCard": "Supprimer la carte {{index}}",
+        "cardsRequired": "Ajouter au moins une carte",
+        "cardsPictograms": {
+            "search": "Recherche",
+            "document-search": "Recherche de document",
+            "document": "Document",
+            "contract": "Contrat",
+            "sign-document": "Document signé",
+            "conclusion": "Conclusion",
+            "coding": "Code",
+            "system": "Système",
+            "community": "Communauté",
+            "human-cooperation": "Coopération",
+            "information": "Information",
+            "success": "Validation",
+            "warning": "Alerte"
+        }
     },
     "softwareFormStep1": {
         "software desktop": "Logiciel installable sur poste de travail",
@@ -274,6 +306,7 @@
         "section summary": "Résumé",
         "section summary description": "De quel logiciel s'agit-il, et quelle est la position interministérielle à son sujet ?",
         "section usages": "Usages",
+        "section security": "Sécurité",
         "section deployment": "Déploiement",
         "section participation": "Participation",
         "section similar software": "Logiciels similaires",
@@ -651,7 +684,8 @@
                 "kindRequired": "Choisissez un type.",
                 "invalidOptionValue": "Lettres, chiffres et tirets uniquement, en commençant par une lettre.",
                 "duplicateOptionValue": "Cet identifiant est déjà utilisé par une autre valeur."
-            }
+            },
+            "cardsPlacementHint": "Les cartes occupent une sous-section : choisissez-en une existante ou créez-la."
         }
     },
     "authorCard": {

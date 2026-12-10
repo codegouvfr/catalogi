@@ -5,6 +5,7 @@ import { getDetailsSubsectionKey, type ApiTypes } from "api";
 import { useTranslation } from "react-i18next";
 import { tss } from "tss-react";
 import { useLang, useResolveLocalizedString, type LocalizedString } from "../../i18n";
+import { AttributeCards } from "ui/shared/AttributeCards";
 import { AttributeOptionBadge } from "ui/shared/AttributeOptionBadge";
 import { DetailList, DetailSubsection } from "./DetailSection";
 
@@ -32,6 +33,7 @@ export const getDisplayedCustomAttributes = (params: {
 
         if (!attributeDefinition.displayInDetails) return [];
         if (attributeValue === undefined || attributeValue === null) return [];
+        if (Array.isArray(attributeValue) && attributeValue.length === 0) return [];
 
         return [{ attributeDefinition, attributeValue }];
     });
@@ -40,6 +42,8 @@ export const getDisplayedCustomAttributes = (params: {
 type CustomAttributeSubsection = {
     key: string;
     title: LocalizedString;
+    /** The subsection holds a single attribute: its title may stand for that attribute's label */
+    isSingleAttribute: boolean;
     displayedCustomAttributes: DisplayedCustomAttribute[];
 };
 
@@ -69,7 +73,14 @@ export const getCustomAttributeSubsections = (params: {
         });
         if (displayedCustomAttributes.length === 0) return [];
         return [
-            { key, title: definitions[0].detailsSubsection!, displayedCustomAttributes }
+            {
+                key,
+                title: definitions[0].detailsSubsection!,
+                isSingleAttribute:
+                    definitions.filter(({ displayInDetails }) => displayInDetails)
+                        .length === 1,
+                displayedCustomAttributes
+            }
         ];
     });
 };
@@ -79,32 +90,83 @@ export const CustomAttributeSubsections = (props: {
 }) => {
     const { subsections } = props;
     const { resolveLocalizedString } = useResolveLocalizedString();
+    const { classes } = useStyles();
 
-    return subsections.map(({ key, title, displayedCustomAttributes }) => (
-        <DetailSubsection key={key} title={resolveLocalizedString(title)}>
-            <DetailList
-                rows={displayedCustomAttributes.map(displayedCustomAttribute => ({
-                    key: displayedCustomAttribute.attributeDefinition.name,
-                    label: (
-                        <CustomAttributeLabel
-                            attributeDefinition={
-                                displayedCustomAttribute.attributeDefinition
-                            }
-                        />
-                    ),
-                    value: <CustomAttributeValue {...displayedCustomAttribute} />,
-                    isWide: displayedCustomAttribute.attributeDefinition.kind === "text"
-                }))}
-            />
-        </DetailSubsection>
-    ));
+    return subsections.map(
+        ({ key, title, isSingleAttribute, displayedCustomAttributes }) => {
+            const soleCards = isSingleAttribute
+                ? getSoleCards(displayedCustomAttributes)
+                : undefined;
+            if (soleCards !== undefined) {
+                // The subsection is the list: its title counts the cards, no label repeats it
+                return (
+                    <DetailSubsection
+                        key={key}
+                        title={
+                            <>
+                                {resolveLocalizedString(title)}
+                                <span className={classes.count}>
+                                    {" "}
+                                    · {soleCards.cards.length}
+                                </span>
+                                <CustomAttributeDescription
+                                    attributeDefinition={soleCards.attributeDefinition}
+                                />
+                            </>
+                        }
+                    >
+                        <AttributeCards cards={soleCards.cards} />
+                    </DetailSubsection>
+                );
+            }
+            return (
+                <DetailSubsection key={key} title={resolveLocalizedString(title)}>
+                    <DetailList
+                        rows={displayedCustomAttributes.map(displayedCustomAttribute => ({
+                            key: displayedCustomAttribute.attributeDefinition.name,
+                            label: (
+                                <CustomAttributeLabel
+                                    attributeDefinition={
+                                        displayedCustomAttribute.attributeDefinition
+                                    }
+                                />
+                            ),
+                            value: <CustomAttributeValue {...displayedCustomAttribute} />,
+                            isWide: isWideKind(
+                                displayedCustomAttribute.attributeDefinition.kind
+                            )
+                        }))}
+                    />
+                </DetailSubsection>
+            );
+        }
+    );
+};
+
+/** Long values span the whole width, under their label */
+export const isWideKind = (kind: ApiTypes.AttributeKind) =>
+    kind === "text" || kind === "cards";
+
+const getSoleCards = (
+    displayedCustomAttributes: DisplayedCustomAttribute[]
+):
+    | {
+          attributeDefinition: AttributeDefinitionForDetailDisplay;
+          cards: ApiTypes.AttributeCard[];
+      }
+    | undefined => {
+    if (displayedCustomAttributes.length !== 1) return undefined;
+    const [{ attributeDefinition, attributeValue }] = displayedCustomAttributes;
+    if (attributeDefinition.kind !== "cards" || !Array.isArray(attributeValue)) {
+        return undefined;
+    }
+    return { attributeDefinition, cards: attributeValue as ApiTypes.AttributeCard[] };
 };
 
 export const CustomAttributeLabel = (props: {
     attributeDefinition: AttributeDefinitionForDetailDisplay;
 }) => {
     const { attributeDefinition } = props;
-    const { classes } = useStyles();
     const { lang } = useLang();
 
     const label =
@@ -112,27 +174,40 @@ export const CustomAttributeLabel = (props: {
             ? attributeDefinition.label
             : attributeDefinition.label[lang];
 
+    return (
+        <>
+            {label}
+            <CustomAttributeDescription attributeDefinition={attributeDefinition} />
+        </>
+    );
+};
+
+/** The admin's description of the attribute, behind an information button */
+const CustomAttributeDescription = (props: {
+    attributeDefinition: AttributeDefinitionForDetailDisplay;
+}) => {
+    const { attributeDefinition } = props;
+    const { classes } = useStyles();
+    const { lang } = useLang();
+
     const description =
         !attributeDefinition.description ||
         typeof attributeDefinition.description === "string"
             ? attributeDefinition.description
             : attributeDefinition.description[lang];
 
+    if (!description) return null;
+
     return (
-        <>
-            {label}
-            {description && (
-                // A button so the description is reachable by keyboard; Tooltip names it
-                <Tooltip title={description} arrow>
-                    <button type="button" className={classes.descriptionButton}>
-                        <i
-                            aria-hidden="true"
-                            className={fr.cx("fr-icon-information-line", "fr-icon--sm")}
-                        />
-                    </button>
-                </Tooltip>
-            )}
-        </>
+        // A button so the description is reachable by keyboard; Tooltip names it
+        <Tooltip title={description} arrow>
+            <button type="button" className={classes.descriptionButton}>
+                <i
+                    aria-hidden="true"
+                    className={fr.cx("fr-icon-information-line", "fr-icon--sm")}
+                />
+            </button>
+        </Tooltip>
     );
 };
 
@@ -197,6 +272,9 @@ export const CustomAttributeValue = (props: DisplayedCustomAttribute) => {
                     {String(attributeValue)}
                 </CallOut>
             );
+        case "cards":
+            if (!Array.isArray(attributeValue)) return null;
+            return <AttributeCards cards={attributeValue} />;
         case "number":
         case "string":
             return String(attributeValue);
@@ -224,6 +302,9 @@ const useStyles = tss.withName("CustomAttributeDetails").create({
     },
     longText: {
         whiteSpace: "pre-line"
+    },
+    count: {
+        color: fr.colors.decisions.text.mention.grey.default
     },
     booleanValue: {
         display: "inline-flex",

@@ -49,6 +49,9 @@ export type {
 export type {
     CustomAttributes,
     AttributeValue,
+    AttributeCard,
+    AttributeCardLink,
+    AttributeCardPictogram,
     AttributeKind,
     AttributeOption,
     AttributeOptionSeverity,

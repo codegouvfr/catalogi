@@ -67,4 +67,23 @@ describe("V2 JSON contract", () => {
         };
         expect(catalogV2Schema.parse([software])).toEqual([software]);
     });
+
+    it("exposes cards attributes as lists of cards", () => {
+        const software = {
+            ...catalog[0],
+            customAttributes: {
+                ...catalog[0].customAttributes,
+                securityAudits: [
+                    {
+                        pictogram: "search",
+                        title: "Audit",
+                        subtitle: "BSI",
+                        content: "",
+                        links: [{ label: "Contact", url: "mailto:contact@example.org" }]
+                    }
+                ]
+            }
+        };
+        expect(catalogV2Schema.parse([software])).toEqual([software]);
+    });
 });
