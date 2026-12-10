@@ -270,7 +270,6 @@ export default function SoftwareForm(props: Props) {
                     className={classes.step3}
                     initialFormData={formData.step3}
                     onSubmit={formData => {
-                        console.log("formData : ", formData);
                         softwareForm.setStep3Data({
                             formDataStep3: formData
                         });

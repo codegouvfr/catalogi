@@ -658,7 +658,8 @@ const attributeNameFilterOptions = createSelector(
             if (
                 definition === undefined ||
                 !definition.enableFiltering ||
-                definition.kind === "text"
+                definition.kind === "text" ||
+                definition.kind === "cards"
             ) {
                 return undefined;
             }
