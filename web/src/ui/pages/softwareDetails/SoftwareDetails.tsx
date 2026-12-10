@@ -222,6 +222,12 @@ export default function SoftwareDetails(props: Props) {
                 )
         },
         {
+            id: "security",
+            label: t("softwareDetails.section security"),
+            // Only made of custom attribute subsections, added below when filled in
+            content: null
+        },
+        {
             id: "deployment",
             label: t("softwareDetails.section deployment"),
             content:
