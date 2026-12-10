@@ -654,7 +654,7 @@ describe("RPC e2e tests", () => {
             label: audits,
             displayInForm: true,
             displayInDetails: true,
-            detailsSection: "usages" as const,
+            detailsSection: "security" as const,
             detailsSubsection: audits,
             enableFiltering: false,
             required: false

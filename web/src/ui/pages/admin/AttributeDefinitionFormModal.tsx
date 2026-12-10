@@ -92,6 +92,7 @@ type FormErrors = {
 export const sectionLabelKeys = {
     summary: "softwareDetails.section summary",
     usages: "softwareDetails.section usages",
+    security: "softwareDetails.section security",
     deployment: "softwareDetails.section deployment",
     "similar-software": "softwareDetails.section similar software",
     sources: "softwareDetails.section sources"

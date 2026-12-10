@@ -1274,6 +1274,9 @@
                 "section usages": {
                     "type": "string"
                 },
+                "section security": {
+                    "type": "string"
+                },
                 "section deployment": {
                     "type": "string"
                 },
@@ -1341,6 +1344,7 @@
                 "section summary",
                 "section summary description",
                 "section usages",
+                "section security",
                 "section deployment",
                 "section participation",
                 "section similar software",
