@@ -23,7 +23,15 @@ export type AttributeOption = {
     icon?: AttributeOptionIcon;
 };
 
-export const attributeDetailsSections = ["summary", "usages", "deployment", "similar-software", "sources"] as const;
+/** Sections without content of their own, like security, only show when one of their attributes is filled in */
+export const attributeDetailsSections = [
+    "summary",
+    "usages",
+    "security",
+    "deployment",
+    "similar-software",
+    "sources"
+] as const;
 
 export type AttributeDetailsSection = (typeof attributeDetailsSections)[number];
 
