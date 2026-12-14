@@ -846,7 +846,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
         getSoftwareIdsByOrganisation: async ({ search }) => {
             type OrganizationRow = {
                 organization: SchemaOrganization;
-                softwareId: number;
+                softwareId: number | null;
             };
 
             const test = sql<OrganizationRow>`WITH RECURSIVE FlattenedOrganizations AS (
@@ -882,6 +882,7 @@ FROM
 
             // First innocent iteration
             const resultMap: Map<string, SchemaOrganization> = resultArray.reduce((map, org) => {
+                if (org.softwareId === null) return map;
                 const actual = { ...org.organization, producer: [org.softwareId.toString()] };
                 const saved = map.get(org.organization.name);
                 if (!saved) {

@@ -8,13 +8,17 @@ import { Database } from "./kysely.database";
 
 export const createPgAuthorOrganisationsRepository = (db: Kysely<Database>): AuthorOrganizationsRepository => ({
     getAll: async (params?: { ids?: Array<string> }) => {
-        let query = db.selectFrom("author_organizations").select("organization");
-
-        if (params?.ids && params.ids.length > 0) {
-            query = query.where("id", "in", params.ids);
+        // ids === undefined → return all; ids = [] → return none
+        if (params?.ids !== undefined) {
+            if (params.ids.length === 0) return [];
+            const result = await db
+                .selectFrom("author_organizations")
+                .select("organization")
+                .where("id", "in", params.ids)
+                .execute();
+            return result.map(row => row.organization);
         }
-
-        const result = await query.execute();
+        const result = await db.selectFrom("author_organizations").select("organization").execute();
         return result.map(row => row.organization);
     },
     get: async ({ id }) => {
