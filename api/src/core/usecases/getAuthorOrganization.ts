@@ -59,8 +59,16 @@ const fetchAndSaveOrganization = async (dbApi: DbApiV2, organization: SchemaOrga
         }
     };
 
-    const batchCatcher = async (identifiers: SchemaIdentifier[]): Promise<SchemaOrganization | undefined> => {
-        const deduplicatedIdentifiers = deduplicateIdentifierArray(identifiers);
+    const batchCatcher = async (
+        identifiers: SchemaIdentifier[],
+        visited: Set<string> = new Set()
+    ): Promise<SchemaOrganization | undefined> => {
+        const deduplicatedIdentifiers = deduplicateIdentifierArray(identifiers).filter(id => {
+            const key = JSON.stringify(id);
+            if (visited.has(key)) return false;
+            visited.add(key);
+            return true;
+        });
         const organizationFetched = await Promise.all(deduplicatedIdentifiers.map(fetchWithIdentifer));
 
         if (organizationFetched.length > 0) {
@@ -74,7 +82,8 @@ const fetchAndSaveOrganization = async (dbApi: DbApiV2, organization: SchemaOrga
                 identier =>
                     !deduplicatedIdentifiers.some(identierToRemove => isSameIdentifier(identierToRemove, identier))
             );
-            const moreInfo = filteredChildenIds.length > 0 ? await batchCatcher(filteredChildenIds) : undefined;
+            const moreInfo =
+                filteredChildenIds.length > 0 ? await batchCatcher(filteredChildenIds, visited) : undefined;
             organizationFetched.push(moreInfo);
 
             return organizationFetched.reduce((acc, org) => {
