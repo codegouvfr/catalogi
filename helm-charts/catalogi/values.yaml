@@ -151,6 +151,9 @@ customization:
   #       }
   #     }
   translations: {}
+  # -- Script sources keyed by filename (.js, .cjs, .mjs, or .py) for catalogue status workflows.
+  # Scripts run as trusted API-container code. Python scripts require the bundled python3 runtime.
+  statusWorkflowScripts: {}
 
 # -- Configuration for Adminer (optional database UI)
 adminer:

@@ -1,5 +1,5 @@
 {{- $legacyUiConfigImportEnabled := eq (include "catalogi.legacyUiConfigImportEnabled" .) "true" -}}
-{{- if and .Values.customization.enabled (or $legacyUiConfigImportEnabled .Values.customization.translations) }}
+{{- if and .Values.customization.enabled (or $legacyUiConfigImportEnabled .Values.customization.translations .Values.customization.statusWorkflowScripts) }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -16,5 +16,12 @@ data:
   translations_{{ $lang }}.json: |
     {{- $content | nindent 4 }}
   {{- end }}
+  {{- end }}
+  {{- range $name, $content := .Values.customization.statusWorkflowScripts }}
+  {{- if not (regexMatch "^[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(js|py)$" $name) }}
+  {{- fail (printf "customization.statusWorkflowScripts key %q must be a flat .js, .cjs, .mjs, or .py filename" $name) }}
+  {{- end }}
+  status-workflow_{{ $name }}: |
+    {{- $content | nindent 4 }}
   {{- end }}
 {{- end }}

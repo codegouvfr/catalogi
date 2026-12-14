@@ -239,8 +239,9 @@ Catalogi is configured using Helm values. You can find examples in `deployment-e
 | `database.password`                         | Database password.                                                                                                                      | `change-this-in-production` |
 | `postgresql.enabled`                        | Use the built-in PostgreSQL chart.                                                                                                      | `true`                      |
 | `web.env`                                   | Runtime variables of the web image, such as `VITE_HEAD`, `VITE_CSP`, `ENVIRONMENT` or `SENTRY_DSN_WEB`.                                 | `{}`                        |
-| `customization.enabled`                     | Enable the ConfigMap used for custom translations and the optional legacy UI configuration import.                                      | `false`                     |
+| `customization.enabled`                     | Enable the ConfigMap used for custom translations, status-workflow scripts, and optional legacy UI configuration import.                | `false`                     |
 | `customization.translations`                | Custom `en` and `fr` translations, merged with the default ones.                                                                        | `{}`                        |
+| `customization.statusWorkflowScripts`       | Trusted status-workflow script sources keyed by flat `.js`, `.cjs`, `.mjs`, or `.py` filenames.                                         | `{}`                        |
 | `customization.uiConfig`                    | Legacy `ui-config.json` content, imported once by the database migration. Leave empty for new installations.                            | `""`                        |
 | `customization.legacyUiConfigImportEnabled` | Mount `customization.uiConfig` for the one-time database migration. Disable it after verifying the import; translations remain mounted. | `true`                      |
 
@@ -262,6 +263,24 @@ See [UI Configuration](6-env-variables-and-customization.md#ui-configuration) fo
 ### Translations
 
 Set `customization.enabled: true` and provide `customization.translations.en` and `customization.translations.fr`. Only the keys you set override the default translations. See [Translations](6-env-variables-and-customization.md#translations).
+
+### Status workflow scripts
+
+Set `customization.enabled: true` and provide the trusted script source keyed by its filename:
+
+```yaml
+customization:
+  enabled: true
+  statusWorkflowScripts:
+    review.py: |-
+      import json
+      import sys
+
+      request = json.load(sys.stdin)
+      print(json.dumps({"nextStatus": "published", "report": "Review complete"}))
+```
+
+The chart mounts each script read-only in `/app/api/dist/src/customization/status-workflow/`. See the [script contract and trust boundary](6-env-variables-and-customization.md#status-workflow-scripts).
 
 ---
 
