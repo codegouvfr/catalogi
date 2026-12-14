@@ -210,7 +210,7 @@ function RowVirtualizerDynamicWindow(props: {
                         left: 0,
                         width: "100%",
                         transform: `translateY(${
-                            items[0].start - virtualizer.options.scrollMargin
+                            (items[0]?.start ?? 0) - virtualizer.options.scrollMargin
                         }px)`
                     }}
                 >

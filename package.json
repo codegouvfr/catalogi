@@ -16,6 +16,7 @@
     "job:import": "turbo job:import",
     "job:update": "turbo job:update",
     "job:import-from-inner-identifiers": "turbo job:import-from-inner-identifiers",
+    "job:build-organizations": "pnpm --filter api dev:job:build-organizations",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "test:e2e": "pnpm --filter e2e test:e2e",
