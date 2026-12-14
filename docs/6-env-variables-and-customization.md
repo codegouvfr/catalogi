@@ -210,3 +210,33 @@ The translations are also configurable, so you can choose any wording you want. 
 With the Docker images, mount these files at `/app/api/dist/src/customization/translations/en.json` and `fr.json`: the Docker Compose example mounts its `customization` directory, and the Helm chart uses `customization.translations`. The available keys are described by `api/src/rpc/translations/schema.json`.
 
 Please note that you can override the translations you want, and all those that are not overridden will fallback to the default translations provided by the application.
+
+## Status workflow scripts
+
+Administrators can list and run deployment-provided status-workflow scripts through the API. Scripts are mounted in `/app/api/dist/src/customization/status-workflow` and may use `.js`, `.cjs`, `.mjs`, or `.py`. The Docker Compose example mounts `customization/status-workflow/` from the host. The API image provides Node.js and Python 3; custom API images must provide `python3` for Python scripts.
+
+The API includes example `advance-status.js` and `advance-status.py` scripts. Both advance `draft` to `submitted`, then `submitted` to `published`; for other statuses they return the same status with a report that no transition is configured. The Docker Compose example includes these scripts in its mounted customization directory.
+
+Each script runs synchronously as a child process. The API writes one JSON object to the script's standard input:
+
+```json
+{
+  "codeMeta": {},
+  "currentStatus": {}
+}
+```
+
+The script must write only this JSON result to standard output:
+
+```json
+{
+  "nextStatus": "published",
+  "report": "<p>Analysis report</p>"
+}
+```
+
+`nextStatus` must be one of the catalogue statuses (`draft`, `submitted`, `waiting for change`, `published`, `rejected`, or `archived`), and `report` must be a string. The API stores the report as the new status's `reason`; the existing status-change behavior records the former status in status history. Write diagnostic messages to standard error, not standard output.
+
+The admin-only tRPC query `getStatusWorkflowScripts` lists available scripts. The admin-only mutation `runStatusWorkflowScript` takes a script name and software IDs, runs the script for each software, and responds after processing; no separate result-fetch endpoint is provided. If some software runs fail, the API continues with the remaining IDs, keeps successful status changes, and returns an aggregate error.
+
+Only mount scripts written and reviewed by trusted deployment operators. Admin-only access controls who can trigger them, but scripts execute with the API container's permissions and are not OS-sandboxed. Each invocation has a 30-second timeout and a bounded output size.

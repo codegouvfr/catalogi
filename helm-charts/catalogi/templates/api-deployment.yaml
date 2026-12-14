@@ -55,7 +55,7 @@ spec:
             {{- toYaml .Values.api.resources | nindent 12 }}
           env:
 {{- include "catalogi.apiEnvs" . | nindent 12 }}
-          {{- if and .Values.customization.enabled (or $legacyUiConfigImportEnabled .Values.customization.translations) }}
+          {{- if and .Values.customization.enabled (or $legacyUiConfigImportEnabled .Values.customization.translations .Values.customization.statusWorkflowScripts) }}
           volumeMounts:
             {{- if $legacyUiConfigImportEnabled }}
             # Compatibility import read once by the config_ui migration.
@@ -72,8 +72,14 @@ spec:
               readOnly: true
             {{- end }}
             {{- end }}
+            {{- range $name, $content := .Values.customization.statusWorkflowScripts }}
+            - name: customization
+              mountPath: /app/api/dist/src/customization/status-workflow/{{ $name }}
+              subPath: status-workflow_{{ $name }}
+              readOnly: true
+            {{- end }}
           {{- end }}
-      {{- if and .Values.customization.enabled (or $legacyUiConfigImportEnabled .Values.customization.translations) }}
+      {{- if and .Values.customization.enabled (or $legacyUiConfigImportEnabled .Values.customization.translations .Values.customization.statusWorkflowScripts) }}
       volumes:
         - name: customization
           configMap:
