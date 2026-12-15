@@ -18,7 +18,14 @@ export type GetAndFetchSoftwareIdsByAuthorOrganization = (params: {
 
 export const makeGetAndFetchSoftwareIdsByAuthorOrganization = (deps: { dbApi: DbApiV2 }) => {
     const { dbApi } = deps;
-    return (params: { search?: SearchOptions }) => getSoftwareIdsByOrganisation({ search: params?.search, dbApi });
+    return async (params: { search?: SearchOptions }) => {
+        const { search = {} } = params;
+        const softwareIdsByOrg = await dbApi.software.getSoftwareIdsByOrganisation({ search });
+        const resultIds = softwareIdsByOrg.map(org => org.name);
+        return (await dbApi.authorOrganization.getAll({ ids: resultIds })).filter(
+            org => org.identifiers && org.identifiers.length > 0
+        );
+    };
 };
 
 const logUsecase = "[UC:GetAuthorOrganization]";
@@ -144,17 +151,6 @@ export const saveAndgetSoftwareIdsByOrganisation = async (params: { dbApi: DbApi
     // 3. Return saved data
     const allOrgs = await dbApi.authorOrganization.getAll({ ids: resultIds });
     return allOrgs.filter(org => org.identifiers && org.identifiers.length > 0);
-};
-
-export const getSoftwareIdsByOrganisation = async (params: { dbApi: DbApiV2; search?: SearchOptions }) => {
-    const { dbApi, search = {} } = params;
-
-    const softwareIdsByOrg = await dbApi.software.getSoftwareIdsByOrganisation({ search });
-    const resultIds = softwareIdsByOrg.map(org => org.name);
-
-    return (await dbApi.authorOrganization.getAll({ ids: resultIds })).filter(
-        org => org.identifiers && org.identifiers.length > 0
-    );
 };
 
 export const rebuildSoftwareIdsByOrganisation = async (params: { dbApi: DbApiV2 }) => {
