@@ -1777,6 +1777,8 @@
                     "description": "Title text"
                 },
                 "documentation ref": {
+                    "type": "string"
+                },
                 "navigation welcome": {
                     "type": "string"
                 },
@@ -1801,6 +1803,7 @@
                 "siteTitle",
                 "home title",
                 "title",
+                "documentation ref",
                 "navigation welcome",
                 "navigation catalog",
                 "navigation add software",
