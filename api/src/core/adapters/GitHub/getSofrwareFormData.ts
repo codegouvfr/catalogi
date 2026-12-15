@@ -12,7 +12,7 @@ import memoize from "memoizee";
 export const getGitHubSoftwareFOrm: GetSoftwareFormData = memoize(
     async ({ externalId, source }: { externalId: string; source: Source }): Promise<SoftwareFormData | undefined> => {
         if (source.kind !== "GitHub") throw new Error("This source if not compatible with GitHub Adapter");
-        if (source.url !== "https://github.com/")
+        if (new URL(source.url).origin !== "https://github.com")
             throw new Error("This source doesn't allow custom url, please set it properly.");
 
         const configApi = source?.configuration?.auth ? { auth: source?.configuration?.auth } : {};

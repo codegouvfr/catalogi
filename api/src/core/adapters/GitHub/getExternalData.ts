@@ -30,7 +30,7 @@ const makeUserKnownByLoginOnly = ({ id, login, html_url }: GitHubAPI.Contributor
 export const getGitHubSoftwareExternalData: GetSoftwareExternal = memoize(
     async ({ externalId, source }: { externalId: string; source: Source }): Promise<SoftwareExternal | undefined> => {
         if (source.kind !== "GitHub") throw new Error("This source if not compatible with GitHub Adapter");
-        if (source.url !== "https://github.com/")
+        if (new URL(source.url).origin !== "https://github.com")
             throw new Error("This source doesn't allow custom url, please set it properly.");
 
         const configApi = source?.configuration?.auth ? { auth: source?.configuration?.auth } : {};

@@ -26,7 +26,7 @@ export const getGitHubSoftwareOptions: GetSoftwareExternalDataOptions = async ({
     console.debug(`GitHub doesn't support multi languages, ${language} not used`);
 
     if (source.kind !== "GitHub") throw new Error("This source if not compatible with GitHub Adapter");
-    if (source.url !== "https://github.com/")
+    if (new URL(source.url).origin !== "https://github.com")
         throw new Error("This source doesn't allow custom url, please set it properly.");
 
     const configApi = source?.configuration?.auth ? { auth: source?.configuration?.auth } : {};
