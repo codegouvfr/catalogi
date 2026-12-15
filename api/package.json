@@ -18,7 +18,6 @@
         "job:import-from-inner-identifiers": "dotenv -e ../.env -- node dist/src/entrypoints/import-from-inner-identifiers.js",
         "job:update": "dotenv -e ../.env -- node dist/src/entrypoints/update.js",
         "job:build-organizations": "dotenv -e ../.env -- node dist/src/entrypoints/build-organizations.js",
-        "job:authororganization": "dotenv -e ../.env -- node dist/src/entrypoints/authororganization.js",
         "update-then-wait": "./update-then-wait.sh",
         "_format": "prettier \"**/*.{ts,tsx,json,md}\"",
         "format": "pnpm run _format --write",

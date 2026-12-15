@@ -76,7 +76,7 @@
             "cwd": "${workspaceFolder}/api",
             "runtimeArgs": [
                 "run",
-                "job:authororganization",
+                "job:build-organizations",
                 "rebuild"
             ],
         }
