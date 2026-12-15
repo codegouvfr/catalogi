@@ -189,7 +189,17 @@ type InstancesTable = {
 
 type ExternalId = string;
 export type ExternalDataOriginKind =
-    "wikidata" | "HAL" | "ComptoirDuLibre" | "CNLL" | "Zenodo" | "GitHub" | "GitLab" | "RNSR" | "ROR" | "ScanR" | "UserInput";
+    | "wikidata"
+    | "HAL"
+    | "ComptoirDuLibre"
+    | "CNLL"
+    | "Zenodo"
+    | "GitHub"
+    | "GitLab"
+    | "RNSR"
+    | "ROR"
+    | "ScanR"
+    | "UserInput";
 
 /**
  * Slug AND kind of the pseudo-source that tracks form-entered content. Used as both
