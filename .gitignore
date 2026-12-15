@@ -25,3 +25,7 @@ api/src/rpc/publicApi/openapi.json
 
 # Local penetration-test reports
 strix_runs/
+
+
+# Local scripts (not committed)
+.esr/
