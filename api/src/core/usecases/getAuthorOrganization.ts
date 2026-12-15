@@ -99,7 +99,12 @@ const fetchAndSaveOrganization = async (dbApi: DbApiV2, organization: SchemaOrga
         return;
 
     const sources = await dbApi.source.getAll();
-    const sourcesIndex = filterSourceByFeature(sources, "organization").sort((a, b) => a.priority - b.priority);
+    const categoryPriorities = await dbApi.source.getCategoryPriorities();
+    const sourcesIndex = filterSourceByFeature(sources, "organization").sort(
+        (a, b) =>
+            (categoryPriorities[a.category] ?? Number.MAX_SAFE_INTEGER) -
+            (categoryPriorities[b.category] ?? Number.MAX_SAFE_INTEGER)
+    );
 
     const res = await recursiveDiscovery({ identifiers: organization.identifiers, sources: sourcesIndex });
     const [main, ...rest] = sourcesIndex.map(source => res[source.slug]).filter(a => a !== undefined);

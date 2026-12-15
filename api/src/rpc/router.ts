@@ -905,7 +905,8 @@ const zSourceCategory = z.enum([
     "ComptoirDuLibre",
     "CNLL",
     "ROR",
-    "RNSR"
+    "RNSR",
+    "ScanR"
 ]);
 
 {

@@ -79,14 +79,6 @@ export type SearchOptions = {
     };
 };
 
-export type SearchOptions = {
-    name?: string;
-    identifier?: {
-        key?: string;
-        value: string;
-    };
-};
-
 export interface SoftwareRepository {
     getFullList: () => Promise<SoftwareInList[]>;
     getPublicList: () => Promise<Software[]>;
