@@ -11,7 +11,7 @@ export const thunks = {
     initialize:
         () =>
         async (...args) => {
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             {
                 const state = getState()[name];
@@ -29,8 +29,8 @@ export const thunks = {
             if (!currentUser) throw new Error("User not found, you need to be logged in");
 
             const [oidcManageProfileUrl, allOrganizations] = await Promise.all([
-                sillApi.getOidcManageProfileUrl(),
-                sillApi.getAllOrganizations()
+                catalogiApi.getOidcManageProfileUrl(),
+                catalogiApi.getAllOrganizations()
             ]);
 
             const { about = "", isPublic, organization } = currentUser;
@@ -60,7 +60,7 @@ export const thunks = {
                   }
         ) =>
         async (...args) => {
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             const state = getState()[name];
 
@@ -70,13 +70,13 @@ export const thunks = {
 
             switch (params.fieldName) {
                 case "organization": {
-                    await sillApi.updateUserProfile({
+                    await catalogiApi.updateUserProfile({
                         newOrganization: params.value
                     });
                     break;
                 }
                 case "aboutAndIsPublic": {
-                    await sillApi.updateUserProfile({
+                    await catalogiApi.updateUserProfile({
                         about: params.about || undefined,
                         isPublic: params.isPublic
                     });

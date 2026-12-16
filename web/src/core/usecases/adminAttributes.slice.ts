@@ -53,10 +53,10 @@ export const selectors = {
 
 async function refetch(
     dispatch: Parameters<ReturnType<(typeof thunks)["fetch"]>>[0],
-    sillApi: Parameters<ReturnType<(typeof thunks)["fetch"]>>[2]["sillApi"]
+    catalogiApi: Parameters<ReturnType<(typeof thunks)["fetch"]>>[2]["catalogiApi"]
 ) {
     try {
-        const definitions = await sillApi.getAttributeDefinitions();
+        const definitions = await catalogiApi.getAttributeDefinitions();
         dispatch(actions.fetchSucceeded({ definitions }));
     } catch {
         dispatch(actions.fetchFailed());
@@ -66,40 +66,40 @@ async function refetch(
 export const thunks = {
     fetch:
         () =>
-        async (dispatch, _, { sillApi }) => {
+        async (dispatch, _, { catalogiApi }) => {
             dispatch(actions.fetchStarted());
-            await refetch(dispatch, sillApi);
+            await refetch(dispatch, catalogiApi);
         },
     create:
         (params: TrpcRouterInput["createAttributeDefinition"]) =>
-        async (dispatch, _, { sillApi }) => {
+        async (dispatch, _, { catalogiApi }) => {
             dispatch(actions.saveStarted());
             try {
-                await sillApi.createAttributeDefinition(params);
-                await refetch(dispatch, sillApi);
+                await catalogiApi.createAttributeDefinition(params);
+                await refetch(dispatch, catalogiApi);
             } finally {
                 dispatch(actions.saveSettled());
             }
         },
     update:
         (params: TrpcRouterInput["updateAttributeDefinition"]) =>
-        async (dispatch, _, { sillApi }) => {
+        async (dispatch, _, { catalogiApi }) => {
             dispatch(actions.saveStarted());
             try {
-                await sillApi.updateAttributeDefinition(params);
-                await refetch(dispatch, sillApi);
+                await catalogiApi.updateAttributeDefinition(params);
+                await refetch(dispatch, catalogiApi);
             } finally {
                 dispatch(actions.saveSettled());
             }
         },
     reorder:
         (params: TrpcRouterInput["reorderAttributeDefinitions"]) =>
-        async (dispatch, _, { sillApi }) => {
+        async (dispatch, _, { catalogiApi }) => {
             dispatch(actions.saveStarted());
             try {
-                await sillApi.reorderAttributeDefinitions(params);
+                await catalogiApi.reorderAttributeDefinitions(params);
             } finally {
-                await refetch(dispatch, sillApi);
+                await refetch(dispatch, catalogiApi);
                 dispatch(actions.saveSettled());
             }
         }

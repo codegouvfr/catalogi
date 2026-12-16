@@ -11,7 +11,7 @@ import { createPgDialect } from "../adapters/dbApi/kysely/kysely.dialect";
 import { wikidataSourceGateway } from "../adapters/wikidata";
 import type { DbApiV2 } from "../ports/DbApiV2";
 import { createSoftwareFormData, resetDB, testPgUrl, testSource } from "../../tools/test.helpers";
-import type { Source } from "./readWriteSillData";
+import type { Source } from "./readWriteCatalogiData";
 import { importFromSource } from "./importFromSource";
 
 const halSource: Source = {

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { DbApiV2 } from "../ports/DbApiV2";
-import type { AttributeDefinition } from "./readWriteSillData/attributeTypes";
+import type { AttributeDefinition } from "./readWriteCatalogiData/attributeTypes";
 
 type Dependencies = {
     dbApi: DbApiV2;

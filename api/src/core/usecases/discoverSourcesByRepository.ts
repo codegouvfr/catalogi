@@ -6,7 +6,7 @@ import type { DbApiV2 } from "../ports/DbApiV2";
 import type { GetSoftwareExternal } from "../ports/GetSoftwareExternal";
 import type { FindSoftwareByRepositoryUrl } from "../ports/SourceGateway";
 import type { SoftwareExternal } from "../types/SoftwareTypes";
-import type { Source, SoftwareSourceData } from "./readWriteSillData";
+import type { Source, SoftwareSourceData } from "./readWriteCatalogiData";
 import { resolveAdapterFromSource } from "../adapters/resolveAdapter";
 
 export type DiscoveredSource = {

@@ -6,12 +6,12 @@ import { Kysely } from "kysely";
 import type { Equals } from "tsafe";
 import { assert } from "tsafe/assert";
 import { InstanceRepository } from "../../../ports/DbApiV2";
-import { Instance } from "../../../usecases/readWriteSillData";
+import { Instance } from "../../../usecases/readWriteCatalogiData";
 import { Database } from "./kysely.database";
 
 export const createPgInstanceRepository = (db: Kysely<Database>): InstanceRepository => ({
     create: async ({ formData, userId }) => {
-        const { mainSoftwareSillId, organization, targetAudience, instanceUrl, isPublic, ...rest } = formData;
+        const { mainSoftwareId, organization, targetAudience, instanceUrl, isPublic, ...rest } = formData;
         assert<Equals<typeof rest, {}>>();
 
         const now = new Date();
@@ -21,7 +21,7 @@ export const createPgInstanceRepository = (db: Kysely<Database>): InstanceReposi
                 addedByUserId: userId,
                 updateTime: now,
                 referencedSinceTime: now,
-                mainSoftwareSillId,
+                mainSoftwareId,
                 organization,
                 targetAudience,
                 instanceUrl,
@@ -32,7 +32,7 @@ export const createPgInstanceRepository = (db: Kysely<Database>): InstanceReposi
         return instanceId;
     },
     update: async ({ formData, instanceId }) => {
-        const { mainSoftwareSillId, organization, targetAudience, instanceUrl, isPublic, ...rest } = formData;
+        const { mainSoftwareId, organization, targetAudience, instanceUrl, isPublic, ...rest } = formData;
         assert<Equals<typeof rest, {}>>();
 
         const now = new Date();
@@ -40,7 +40,7 @@ export const createPgInstanceRepository = (db: Kysely<Database>): InstanceReposi
             .updateTable("instances")
             .set({
                 updateTime: now,
-                mainSoftwareSillId,
+                mainSoftwareId,
                 organization,
                 targetAudience,
                 instanceUrl,
@@ -63,7 +63,7 @@ export const createPgInstanceRepository = (db: Kysely<Database>): InstanceReposi
             .groupBy(["i.id"])
             .select([
                 "i.id",
-                "i.mainSoftwareSillId",
+                "i.mainSoftwareId",
                 "i.organization",
                 "i.targetAudience",
                 "i.instanceUrl",

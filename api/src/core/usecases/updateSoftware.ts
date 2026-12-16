@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { DbApiV2, WithUserId } from "../ports/DbApiV2";
-import { SoftwareFormData } from "./readWriteSillData";
+import { SoftwareFormData } from "./readWriteCatalogiData";
 import { resolveSoftwareFormDataProtections } from "./resolveSoftwareFormDataProtection";
 import { SoftwareEditionProtectedError, SoftwareNotFoundError } from "./softwareErrors";
 

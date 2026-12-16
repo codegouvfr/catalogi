@@ -28,10 +28,10 @@ export const protectedThunks = {
         async (...args) => {
             const [, , rootContext] = args;
 
-            const { sillApi } = rootContext;
+            const { catalogiApi } = rootContext;
 
             setContext(rootContext, {
-                externalDataOrigin: await sillApi.getExternalSoftwareDataOrigin()
+                externalDataOrigin: await catalogiApi.getExternalSoftwareDataOrigin()
             });
         }
 } satisfies Thunks;

@@ -5,7 +5,7 @@
 import { Kysely, sql } from "kysely";
 import { DatabaseDataType, PopulatedExternalData, SoftwareRepository } from "../../../ports/DbApiV2";
 import type { LocalizedString } from "../../../ports/GetSoftwareExternalData";
-import { SoftwareInList, Software, SoftwareDetail, SoftwareSourceData } from "../../../usecases/readWriteSillData";
+import { SoftwareInList, Software, SoftwareDetail, SoftwareSourceData } from "../../../usecases/readWriteCatalogiData";
 import type { Os, RuntimePlatform, SimilarSoftware, SoftwareProtectionsData } from "../../../types";
 import { Database, DEFAULT_APP_STATUS, SHOWN_STATUS, Status, USER_INPUT_SOURCE_SLUG } from "./kysely.database";
 import { stripNullOrUndefinedValues, transformNullToUndefined } from "./kysely.utils";
@@ -720,7 +720,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                 .executeTakeFirst();
             return result?.softwareId ?? undefined;
         },
-        getAllSillSoftwareExternalIds: async sourceSlug =>
+        getAllSoftwareExternalIds: async sourceSlug =>
             db
                 .selectFrom("software_external_datas")
                 .select("externalId")

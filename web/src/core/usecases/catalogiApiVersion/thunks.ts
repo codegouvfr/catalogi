@@ -8,7 +8,7 @@ import { createUsecaseContextApi } from "redux-clean-architecture";
 const { getContext, setContext } = createUsecaseContextApi<{ version: string }>();
 
 export const thunks = {
-    getSillApiVersion:
+    getCatalogiApiVersion:
         () =>
         (...args): string => {
             const [, , rootContext] = args;
@@ -25,10 +25,10 @@ export const protectedThunks = {
         async (...args) => {
             const [, , rootContext] = args;
 
-            const { sillApi } = rootContext;
+            const { catalogiApi } = rootContext;
 
             setContext(rootContext, {
-                version: await sillApi.getApiVersion()
+                version: await catalogiApi.getApiVersion()
             });
         }
 } satisfies Thunks;

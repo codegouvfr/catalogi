@@ -12,7 +12,7 @@ export const protectedThunks = {
     initialize:
         () =>
         async (...args) => {
-            const [dispatch, , { sillApi }] = args;
+            const [dispatch, , { catalogiApi }] = args;
 
             const { resolveLocalizedString } = createResolveLocalizedString({
                 currentLanguage: "fr",
@@ -21,8 +21,8 @@ export const protectedThunks = {
 
             dispatch(
                 actions.initialized({
-                    softwareNameBySillId: Object.fromEntries(
-                        (await sillApi.getSoftwareList()).map(({ id, name }) => [
+                    softwareNameBySoftwareId: Object.fromEntries(
+                        (await catalogiApi.getSoftwareList()).map(({ id, name }) => [
                             id,
                             resolveLocalizedString(name)
                         ])

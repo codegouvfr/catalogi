@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import { Source } from "../../../usecases/readWriteSillData";
+import { Source } from "../../../usecases/readWriteCatalogiData";
 import { SchemaOrganization } from "../../dbApi/kysely/kysely.database";
 import { fetchRorOrganizationById } from "./getOrganization";
 

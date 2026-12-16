@@ -100,19 +100,19 @@ export const protectedThunks = {
     initialize:
         () =>
         async (...args) => {
-            const [dispatch, getState, { sillApi, evtAction }] = args;
+            const [dispatch, getState, { catalogiApi, evtAction }] = args;
 
             const state = getState();
             const { currentUser } = state.userAuthentication;
 
             const initialize = async () => {
                 const [softwareList, { email: userEmail }] = await Promise.all([
-                    sillApi.getSoftwareList(),
+                    catalogiApi.getSoftwareList(),
                     currentUser ?? { email: undefined }
                 ] as const);
 
                 const { users } = currentUser
-                    ? await sillApi.getUsers()
+                    ? await catalogiApi.getUsers()
                     : { users: undefined };
 
                 const softwares = softwareList.map(software => {

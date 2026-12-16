@@ -14,7 +14,7 @@ import {
     testPgUrl
 } from "../../tools/test.helpers";
 import type { DbApiV2 } from "../ports/DbApiV2";
-import type { SoftwareFormData } from "./readWriteSillData";
+import type { SoftwareFormData } from "./readWriteCatalogiData";
 import { createKyselyPgDbApi } from "../adapters/dbApi/kysely/createPgDbApi";
 import type { Database } from "../adapters/dbApi/kysely/kysely.database";
 import { createPgDialect } from "../adapters/dbApi/kysely/kysely.dialect";

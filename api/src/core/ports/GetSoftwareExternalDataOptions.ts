@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from "zod";
-import { Source } from "../usecases/readWriteSillData";
+import { Source } from "../usecases/readWriteCatalogiData";
 import { LocalizedString, type Language } from "./GetSoftwareExternalData";
 
 export type SoftwareExternalDataOption = {

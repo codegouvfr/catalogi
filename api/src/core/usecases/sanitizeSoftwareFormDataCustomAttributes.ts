@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { DbApiV2 } from "../ports/DbApiV2";
-import type { SoftwareFormData } from "./readWriteSillData";
+import type { SoftwareFormData } from "./readWriteCatalogiData";
 
 export const sanitizeSoftwareFormDataCustomAttributes = async ({
     dbApi,

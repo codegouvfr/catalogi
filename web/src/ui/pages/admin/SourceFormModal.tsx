@@ -188,7 +188,7 @@ export function SourceFormModal() {
                 }
             });
         } catch {
-            /* keep modal open; sillApi.errorHandler already alerted the user */
+            /* keep modal open; catalogiApi.errorHandler already alerted the user */
             return;
         }
 

@@ -4,7 +4,7 @@
 
 import { TRPCError } from "@trpc/server";
 import { UserRepository } from "../ports/DbApiV2";
-import { UserWithId } from "./readWriteSillData";
+import { UserWithId } from "./readWriteCatalogiData";
 
 type GetUserDependencies = {
     userRepository: UserRepository;

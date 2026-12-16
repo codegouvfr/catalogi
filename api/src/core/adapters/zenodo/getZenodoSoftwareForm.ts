@@ -4,7 +4,7 @@
 
 import memoize from "memoizee";
 
-import { SoftwareFormData, Source } from "../../usecases/readWriteSillData";
+import { SoftwareFormData, Source } from "../../usecases/readWriteCatalogiData";
 import { makeZenodoApi } from "./zenodoAPI";
 import { Zenodo } from "./zenodoAPI/type";
 import { GetSoftwareFormData } from "../../ports/GetSoftwareFormData";

@@ -6,8 +6,8 @@ import { usecases } from "./usecases";
 import type { LocalizedString } from "i18nifty";
 import type { Language } from "api";
 import { createCore, type GenericCore } from "redux-clean-architecture";
-import { createSillApi } from "core/adapter/sillApi";
-import { SillApi } from "./ports/SillApi";
+import { createCatalogiApi } from "core/adapter/catalogiApi";
+import { CatalogiApi } from "./ports/CatalogiApi";
 
 type ParamsOfBootstrapCore = {
     /** Empty string for using mock */
@@ -20,7 +20,7 @@ type ParamsOfBootstrapCore = {
 
 type Context = {
     paramsOfBootstrapCore: ParamsOfBootstrapCore;
-    sillApi: SillApi;
+    catalogiApi: CatalogiApi;
 };
 
 type Core = GenericCore<typeof usecases, Context>;
@@ -34,11 +34,11 @@ export async function bootstrapCore(
 ): Promise<{ core: Core }> {
     const { apiUrl } = params;
 
-    const sillApi = createSillApi({
+    const catalogiApi = createCatalogiApi({
         url: apiUrl
     });
 
-    const redirectUrl = await sillApi.getRedirectUrl();
+    const redirectUrl = await catalogiApi.getRedirectUrl();
 
     if (redirectUrl !== undefined) {
         params.onMoved({ redirectUrl });
@@ -48,7 +48,7 @@ export async function bootstrapCore(
 
     const context: Context = {
         paramsOfBootstrapCore: params,
-        sillApi
+        catalogiApi
     };
 
     const { core, dispatch } = createCore({
@@ -58,7 +58,7 @@ export async function bootstrapCore(
 
     await Promise.all([
         dispatch(usecases.uiConfig.protectedThunks.initialize()),
-        dispatch(usecases.sillApiVersion.protectedThunks.initialize()),
+        dispatch(usecases.catalogiApiVersion.protectedThunks.initialize()),
         dispatch(usecases.externalDataOrigin.protectedThunks.initialize()),
         dispatch(usecases.source.protectedThunks.initialize()),
         dispatch(usecases.softwareCatalog.protectedThunks.initialize()),

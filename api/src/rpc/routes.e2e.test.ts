@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { Database } from "../core/adapters/dbApi/kysely/kysely.database";
 import { stripNullOrUndefinedValues } from "../core/adapters/dbApi/kysely/kysely.utils";
 import type { DbUser } from "../core/ports/DbApiV2";
-import type { InstanceFormData } from "../core/usecases/readWriteSillData";
+import type { InstanceFormData } from "../core/usecases/readWriteCatalogiData";
 import {
     createDeclarationFormData,
     createInstanceFormData,
@@ -301,7 +301,7 @@ describe("RPC e2e tests", () => {
             });
 
             await apiCaller.updateSoftware({
-                softwareSillId: softwareId,
+                softwareId: softwareId,
                 formData: createSoftwareFormData({
                     sourceSlug: testSource.slug,
                     name: "Admin only update test",
@@ -349,7 +349,7 @@ describe("RPC e2e tests", () => {
             });
 
             await apiCaller.updateSoftware({
-                softwareSillId: softwareId,
+                softwareId: softwareId,
                 formData: createSoftwareFormData({
                     sourceSlug: testSource.slug,
                     name: "Admin only omitted update test",
@@ -386,7 +386,7 @@ describe("RPC e2e tests", () => {
             });
 
             await apiCaller.updateSoftware({
-                softwareSillId: softwareId,
+                softwareId: softwareId,
                 formData: createSoftwareFormData({
                     sourceSlug: testSource.slug,
                     name: "Admin can update admin-only test",
@@ -516,7 +516,7 @@ describe("RPC e2e tests", () => {
             );
             await expect(
                 apiCaller.updateSoftware({
-                    softwareSillId: software.id,
+                    softwareId: software.id,
                     formData: createSoftwareFormData({
                         sourceSlug: testSource.slug,
                         name: "Enum valid test",
@@ -799,7 +799,7 @@ describe("RPC e2e tests", () => {
             });
 
             await apiCaller.updateSoftware({
-                softwareSillId: softwareId,
+                softwareId: softwareId,
                 formData: createSoftwareFormData({
                     sourceSlug: testSource.slug,
                     name: "Protection strip test",
@@ -835,7 +835,7 @@ describe("RPC e2e tests", () => {
             });
 
             await apiCaller.updateSoftware({
-                softwareSillId: softwareId,
+                softwareId: softwareId,
                 formData: createSoftwareFormData({
                     sourceSlug: testSource.slug,
                     name: "Protection lift test",
@@ -935,7 +935,7 @@ describe("RPC e2e tests", () => {
 
             await expect(
                 apiCaller.updateSoftware({
-                    softwareSillId: softwareId,
+                    softwareId: softwareId,
                     formData: createSoftwareFormData({
                         sourceSlug: testSource.slug,
                         name: "Blocked edition update",
@@ -955,7 +955,7 @@ describe("RPC e2e tests", () => {
             });
 
             await apiCaller.updateSoftware({
-                softwareSillId: softwareId,
+                softwareId: softwareId,
                 formData: createSoftwareFormData({
                     sourceSlug: testSource.slug,
                     name: "Admin edition update",
@@ -1099,7 +1099,7 @@ describe("RPC e2e tests", () => {
         });
 
         it("adds an instance of the software", async () => {
-            instanceFormData = createInstanceFormData({ mainSoftwareSillId: actualSoftwareId });
+            instanceFormData = createInstanceFormData({ mainSoftwareId: actualSoftwareId });
             expect(await getSoftwareRows()).toHaveLength(1);
             expect(await getInstanceRows()).toHaveLength(0);
             await apiCaller.createInstance({
@@ -1110,7 +1110,7 @@ describe("RPC e2e tests", () => {
             expectToMatchObject(instanceRows[0], {
                 "id": expect.any(Number),
                 "addedByUserId": user.id,
-                "mainSoftwareSillId": actualSoftwareId,
+                "mainSoftwareId": actualSoftwareId,
                 "organization": instanceFormData.organization,
                 "instanceUrl": instanceFormData.instanceUrl,
                 "isPublic": instanceFormData.isPublic,
@@ -1123,7 +1123,7 @@ describe("RPC e2e tests", () => {
             expect(instances).toHaveLength(1);
             expectToMatchObject(instances[0], {
                 "id": expect.any(Number),
-                "mainSoftwareSillId": actualSoftwareId,
+                "mainSoftwareId": actualSoftwareId,
                 "organization": instanceFormData.organization,
                 "instanceUrl": instanceFormData.instanceUrl,
                 "isPublic": instanceFormData.isPublic,

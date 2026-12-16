@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { convertSourceConfigToRequestInit } from "../../../../tools/sourceConfig";
-import { Source } from "../../../usecases/readWriteSillData";
+import { Source } from "../../../usecases/readWriteCatalogiData";
 import { HAL } from "./types/HAL";
 
 const HAL_API_TIMEOUT = 60000;

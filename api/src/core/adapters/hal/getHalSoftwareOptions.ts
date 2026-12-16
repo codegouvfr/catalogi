@@ -7,7 +7,7 @@ import type {
     SoftwareExternalDataOption
 } from "../../ports/GetSoftwareExternalDataOptions";
 import { Language } from "../../ports/GetSoftwareExternalData";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { HAL } from "./HalAPI/types/HAL";
 import { makeHalAPIGateway } from "./HalAPI";
 

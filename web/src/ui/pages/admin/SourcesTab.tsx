@@ -70,7 +70,7 @@ function LookupSourceSection(props: { categories: ApiTypes.AdminSourceCategory[]
             await adminSources.setLookupSource({ slug: selectedSlug });
             lookupConfirmModal.close();
         } catch {
-            /* sillApi.errorHandler already alerted the user */
+            /* catalogiApi.errorHandler already alerted the user */
         }
     };
 
@@ -176,7 +176,7 @@ function CategoryOrderSection(props: { categories: ApiTypes.AdminSourceCategory[
         try {
             await adminSources.reorderCategories({ categories: draftOrder });
         } catch {
-            /* sillApi.errorHandler already alerted the user */
+            /* catalogiApi.errorHandler already alerted the user */
         }
     };
 

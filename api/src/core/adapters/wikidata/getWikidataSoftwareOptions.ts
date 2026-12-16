@@ -8,7 +8,7 @@ import type {
     SoftwareExternalDataOption
 } from "../../ports/GetSoftwareExternalDataOptions";
 import type { Language } from "../../ports/GetSoftwareExternalData";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { freeSoftwareLicensesWikidataIds } from "./getWikidataSoftware";
 import { makeWikidataAPIAgent } from "./ApiAgent";
 import { convertSourceConfigToRequestInit } from "../../../tools/sourceConfig";

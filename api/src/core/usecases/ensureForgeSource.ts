@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { DbApiV2 } from "../ports/DbApiV2";
-import type { Source } from "./readWriteSillData";
+import type { Source } from "./readWriteCatalogiData";
 
 export type ForgeKind = Extract<Source["kind"], "GitHub" | "GitLab">;
 

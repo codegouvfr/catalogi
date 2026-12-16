@@ -14,7 +14,7 @@ export const thunks = {
         async (...args) => {
             const { softwareId } = params;
 
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             {
                 const state = getState()[name];
@@ -26,7 +26,7 @@ export const thunks = {
 
             dispatch(actions.initializationStarted());
 
-            const software = (await sillApi.getSoftwareList()).find(
+            const software = (await catalogiApi.getSoftwareList()).find(
                 software => software.id === softwareId
             );
 
@@ -39,7 +39,7 @@ export const thunks = {
 
             const softwareName = resolveLocalizedString(software.name);
 
-            const { users } = await sillApi.getUsers();
+            const { users } = await catalogiApi.getUsers();
 
             const softwareUsers: State.SoftwareUser[] = [];
             const softwareReferents: State.SoftwareReferent[] = [];

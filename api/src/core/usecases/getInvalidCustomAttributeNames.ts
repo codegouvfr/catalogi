@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import type { AttributeDefinition, CustomAttributes } from "./readWriteSillData/attributeTypes";
+import type { AttributeDefinition, CustomAttributes } from "./readWriteCatalogiData/attributeTypes";
 
 /** Names of the enum and text attributes whose value does not match their definition */
 export const getInvalidCustomAttributeNames = ({

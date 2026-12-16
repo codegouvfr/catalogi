@@ -33,7 +33,7 @@ export const thunks = {
                 }
             }
 
-            const { sillApi, evtAction } = extraArg;
+            const { catalogiApi, evtAction } = extraArg;
 
             {
                 const context = getContext(extraArg);
@@ -58,9 +58,9 @@ export const thunks = {
             dispatch(actions.initializationStarted());
 
             const [apiSoftware, apiInstances, softwareList] = await Promise.all([
-                sillApi.getSoftwareDetails({ softwareId }),
-                sillApi.getInstances(),
-                sillApi.getSoftwareList()
+                catalogiApi.getSoftwareDetails({ softwareId }),
+                catalogiApi.getInstances(),
+                catalogiApi.getSoftwareList()
             ]);
 
             if (!apiSoftware) {
@@ -82,7 +82,7 @@ export const thunks = {
                 await (async () => {
                     if (!currentUser) return;
 
-                    const { users } = await sillApi.getUsers();
+                    const { users } = await catalogiApi.getUsers();
 
                     const user = users.find(user => user.email === currentUser.email);
 
@@ -143,7 +143,7 @@ export const thunks = {
         async (...args) => {
             const { reason } = params;
 
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             const state = getState()[name];
 
@@ -151,7 +151,7 @@ export const thunks = {
 
             dispatch(actions.unreferencingStarted());
 
-            const newStatus = await sillApi.unreferenceSoftware({
+            const newStatus = await catalogiApi.unreferenceSoftware({
                 softwareId: state.software.id,
                 reason
             });
@@ -232,7 +232,7 @@ function apiSoftwareToSoftware(params: {
         instances: !runtimePlatforms.includes("cloud")
             ? undefined
             : apiInstances
-                  .filter(instance => instance.mainSoftwareSillId === id)
+                  .filter(instance => instance.mainSoftwareId === id)
                   .map(instance => ({
                       id: instance.id,
                       instanceUrl: instance.instanceUrl,

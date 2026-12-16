@@ -7,7 +7,7 @@ import { Gitlab } from "@gitbeaker/rest";
 
 import type { GetSoftwareExternal } from "../../ports/GetSoftwareExternal";
 import type { SoftwareExternal } from "../../types/SoftwareTypes";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { identifersUtils } from "../../../tools/identifiersTools";
 import { resolveExternalReferenceToProject } from "./api/utils";
 import { convertSourceConfigToBaseRequestOptions } from "../../../tools/sourceConfig";

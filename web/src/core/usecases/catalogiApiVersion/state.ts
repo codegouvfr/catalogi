@@ -2,6 +2,6 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-export const name = "sillApiVersion";
+export const name = "catalogiApiVersion";
 
 export const reducer = null;

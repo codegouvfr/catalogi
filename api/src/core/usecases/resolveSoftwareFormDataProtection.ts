@@ -7,7 +7,7 @@ import type {
     SoftwareProtection,
     SoftwareProtectionData,
     SoftwareProtections
-} from "./readWriteSillData";
+} from "./readWriteCatalogiData";
 import { ProtectionReasonRequiredError } from "./softwareErrors";
 
 type CurrentUser = { id: number; role: "admin" | "user" };

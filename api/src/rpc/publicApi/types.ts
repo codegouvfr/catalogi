@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import type { Software } from "../../core/usecases/readWriteSillData/types";
+import type { Software } from "../../core/usecases/readWriteCatalogiData/types";
 
 /** JSON wire representation: Date/URL become strings and undefined object properties may be omitted. */
 export type Json<T> = T extends Date | URL

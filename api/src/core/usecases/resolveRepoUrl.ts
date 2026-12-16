@@ -10,7 +10,7 @@ import type {
     FetchDiscoveredSourcesData
 } from "./discoverSourcesByRepository";
 import type { ForgeKind } from "./ensureForgeSource";
-import type { Source, SoftwareSourceData } from "./readWriteSillData";
+import type { Source, SoftwareSourceData } from "./readWriteCatalogiData";
 import type { RepositoryCheckCache } from "./repositoryCheckCache";
 import { normalizeRepoUrl } from "../adapters/resolveRepository";
 

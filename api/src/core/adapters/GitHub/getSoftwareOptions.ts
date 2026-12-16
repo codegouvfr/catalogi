@@ -6,7 +6,7 @@ import type {
     GetSoftwareExternalDataOptions,
     SoftwareExternalDataOption
 } from "../../ports/GetSoftwareExternalDataOptions";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { GitHubAPI, gitHubEndpointMaker } from "./api/repo";
 
 const gitHubSoftwareToExternalOption =

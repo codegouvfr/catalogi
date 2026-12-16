@@ -8,7 +8,7 @@ import {
 } from "redux-clean-architecture";
 
 export type State = {
-    softwareNameBySillId: Record<number, string>;
+    softwareNameBySoftwareId: Record<number, string>;
 };
 
 export const name = "redirect" as const;

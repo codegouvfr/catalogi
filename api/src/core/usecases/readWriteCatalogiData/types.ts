@@ -126,7 +126,7 @@ export type UserWithId = CreateUserParams & { id: number };
 
 export type Instance = {
     id: number;
-    mainSoftwareSillId: number;
+    mainSoftwareId: number;
     organization: string;
     targetAudience: string;
     instanceUrl: string | undefined;
@@ -179,7 +179,7 @@ export namespace DeclarationFormData {
 }
 
 export type InstanceFormData = {
-    mainSoftwareSillId: number;
+    mainSoftwareId: number;
     organization: string;
     targetAudience: string;
     instanceUrl: string | undefined;

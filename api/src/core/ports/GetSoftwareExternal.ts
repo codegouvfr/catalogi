@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import { Source } from "../usecases/readWriteSillData";
+import { Source } from "../usecases/readWriteCatalogiData";
 import type { SoftwareExternal } from "../types/SoftwareTypes";
 
 type ExternalId = string;

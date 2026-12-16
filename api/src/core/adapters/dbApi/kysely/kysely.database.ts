@@ -9,7 +9,7 @@ import type {
     AttributeCardIcon,
     AttributeDetailsSection,
     AttributeOption
-} from "../../../usecases/readWriteSillData/attributeTypes";
+} from "../../../usecases/readWriteCatalogiData/attributeTypes";
 
 // from https://schema.org/ScholarlyArticle
 export type ScholarlyArticle = {
@@ -176,7 +176,7 @@ type SoftwareReferentsTable = {
 
 type InstancesTable = {
     id: Generated<number>;
-    mainSoftwareSillId: number;
+    mainSoftwareId: number;
     organization: string;
     targetAudience: string;
     instanceUrl: string | null;

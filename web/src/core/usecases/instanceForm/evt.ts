@@ -12,7 +12,7 @@ export const createEvt = (({ evtAction, getState }) =>
             const state = getState()[name];
             assert(state.stateDescription === "ready");
 
-            const software = state.allSillSoftwares.find(
+            const software = state.allSoftwares.find(
                 s => s.name === action.payload.name
             );
             assert(software !== undefined);
@@ -21,7 +21,7 @@ export const createEvt = (({ evtAction, getState }) =>
                 {
                     action: "redirect" as const,
                     softwareName: action.payload.name,
-                    softwareId: software.softwareSillId
+                    softwareId: software.softwareId
                 }
             ];
         }

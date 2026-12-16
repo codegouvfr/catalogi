@@ -16,7 +16,7 @@ import {
     attributeDetailsSections,
     attributeOptionIcons,
     type AttributeDetailsSection
-} from "../core/usecases/readWriteSillData/attributeTypes";
+} from "../core/usecases/readWriteCatalogiData/attributeTypes";
 import { UiConfig, uiConfigSchema } from "../core/uiConfigSchema";
 import type { UseCases } from "../core/usecases";
 import {
@@ -24,7 +24,7 @@ import {
     InstanceFormData,
     SoftwareFormData,
     UserWithId
-} from "../core/usecases/readWriteSillData";
+} from "../core/usecases/readWriteCatalogiData";
 import type { Os, RuntimePlatform } from "../core/types";
 import type { SourceCategory } from "../core/adapters/dbApi/kysely/kysely.database";
 import { projectVersion } from "../tools/projectVersion";
@@ -230,7 +230,7 @@ export function createRouter(params: {
 
                 const [queryResults, softwareExternalDataIds] = await Promise.all([
                     sourceGateway.software.getSoftwareOptions({ queryString, language, source: lookupSource }),
-                    dbApi.software.getAllSillSoftwareExternalIds(lookupSource.slug)
+                    dbApi.software.getAllSoftwareExternalIds(lookupSource.slug)
                 ]);
 
                 return queryResults.map(({ externalId, description, name, isLibreSoftware, sourceSlug }) => ({
@@ -307,24 +307,24 @@ export function createRouter(params: {
         "updateSoftware": protectedProcedure
             .input(
                 z.object({
-                    "softwareSillId": z.number(),
+                    "softwareId": z.number(),
                     "formData": zSoftwareFormData
                 })
             )
             .mutation(async ({ ctx: { currentUser }, input }) => {
-                const { softwareSillId, formData } = input;
+                const { softwareId, formData } = input;
 
                 const sanitizedFormData = await sanitizeSoftwareFormDataCustomAttributes({
                     dbApi,
                     formData,
                     isAdmin: currentUser.role === "admin",
-                    softwareId: softwareSillId
+                    softwareId: softwareId
                 });
                 await assertValidCustomAttributes(sanitizedFormData.customAttributes);
 
                 try {
                     await useCases.updateSoftware({
-                        softwareId: softwareSillId,
+                        softwareId: softwareId,
                         formData: sanitizedFormData,
                         userId: currentUser.id,
                         isAdmin: currentUser.role === "admin"
@@ -777,7 +777,7 @@ const zDeclarationFormData = (() => {
 
 const zInstanceFormData = (() => {
     const zOut = z.object({
-        "mainSoftwareSillId": z.number(),
+        "mainSoftwareId": z.number(),
         "organization": z.string(),
         "targetAudience": z.string(),
         "instanceUrl": zOptionalHttpUrl,

@@ -201,7 +201,7 @@ function AttributeDefinitionsTable(props: {
             });
             setDraftOrder(undefined);
         } catch {
-            /* sillApi.errorHandler already alerted the user */
+            /* catalogiApi.errorHandler already alerted the user */
         }
     };
 

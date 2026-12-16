@@ -61,22 +61,22 @@ export const selectors = {
 };
 
 type Dispatch = Parameters<ReturnType<(typeof thunks)["fetch"]>>[0];
-type SillApi = Parameters<ReturnType<(typeof thunks)["fetch"]>>[2]["sillApi"];
+type CatalogiApi = Parameters<ReturnType<(typeof thunks)["fetch"]>>[2]["catalogiApi"];
 
-async function refetch(dispatch: Dispatch, sillApi: SillApi) {
+async function refetch(dispatch: Dispatch, catalogiApi: CatalogiApi) {
     try {
-        const categories = await sillApi.getAdminSources();
+        const categories = await catalogiApi.getAdminSources();
         dispatch(actions.fetchSucceeded({ categories }));
     } catch {
         dispatch(actions.fetchFailed());
     }
 }
 
-async function save(dispatch: Dispatch, sillApi: SillApi, run: () => Promise<unknown>) {
+async function save(dispatch: Dispatch, catalogiApi: CatalogiApi, run: () => Promise<unknown>) {
     dispatch(actions.saveStarted());
     try {
         await run();
-        await refetch(dispatch, sillApi);
+        await refetch(dispatch, catalogiApi);
     } finally {
         dispatch(actions.saveSettled());
     }
@@ -85,19 +85,19 @@ async function save(dispatch: Dispatch, sillApi: SillApi, run: () => Promise<unk
 export const thunks = {
     fetch:
         () =>
-        async (dispatch, _, { sillApi }) => {
+        async (dispatch, _, { catalogiApi }) => {
             dispatch(actions.fetchStarted());
-            await refetch(dispatch, sillApi);
+            await refetch(dispatch, catalogiApi);
         },
     update:
         (params: TrpcRouterInput["updateSource"]) =>
-        async (dispatch, _, { sillApi }) =>
-            save(dispatch, sillApi, () => sillApi.updateSource(params)),
+        async (dispatch, _, { catalogiApi }) =>
+            save(dispatch, catalogiApi, () => catalogiApi.updateSource(params)),
     setLookupSource:
         (params: TrpcRouterInput["setLookupSource"]) =>
-        async (dispatch, _, { sillApi }) =>
-            save(dispatch, sillApi, async () => {
-                await sillApi.setLookupSource(params);
+        async (dispatch, _, { catalogiApi }) =>
+            save(dispatch, catalogiApi, async () => {
+                await catalogiApi.setLookupSource(params);
                 // The software form searches the lookup source.
                 await Promise.all([
                     dispatch(sourceProtectedThunks.initialize()),
@@ -106,18 +106,18 @@ export const thunks = {
             }),
     setActive:
         (params: TrpcRouterInput["setSourceActive"]) =>
-        async (dispatch, _, { sillApi }) => {
-            await save(dispatch, sillApi, () => sillApi.setSourceActive(params));
+        async (dispatch, _, { catalogiApi }) => {
+            await save(dispatch, catalogiApi, () => catalogiApi.setSourceActive(params));
             dispatch(actions.mergeOrderChanged());
         },
     reorderCategories:
         (params: TrpcRouterInput["reorderSourceCategories"]) =>
-        async (dispatch, _, { sillApi }) => {
-            await save(dispatch, sillApi, () => sillApi.reorderSourceCategories(params));
+        async (dispatch, _, { catalogiApi }) => {
+            await save(dispatch, catalogiApi, () => catalogiApi.reorderSourceCategories(params));
             dispatch(actions.mergeOrderChanged());
         },
     checkConnection:
         (params: TrpcRouterInput["checkSourceConnection"]) =>
-        async (...[, , { sillApi }]): Promise<ApiTypes.SourceConnectionCheckResult> =>
-            sillApi.checkSourceConnection(params)
+        async (...[, , { catalogiApi }]): Promise<ApiTypes.SourceConnectionCheckResult> =>
+            catalogiApi.checkSourceConnection(params)
 } satisfies Thunks;

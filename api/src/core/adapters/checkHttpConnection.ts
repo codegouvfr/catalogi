@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { SourceConnectionCheck } from "../ports/SourceGateway";
-import type { Source } from "../usecases/readWriteSillData";
+import type { Source } from "../usecases/readWriteCatalogiData";
 
 export const userAgentHeaders = { "User-Agent": "catalogi-sill (https://code.gouv.fr/sill)" };
 

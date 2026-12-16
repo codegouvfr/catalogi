@@ -11,7 +11,7 @@ import {
 } from "../adapters/dbApi/kysely/kysely.database";
 import { resolveAdapterFromSource } from "../adapters/resolveAdapter";
 import { isForgeKind } from "./ensureForgeSource";
-import type { Source } from "./readWriteSillData";
+import type { Source } from "./readWriteCatalogiData";
 import {
     applySourceConfigurationPatch,
     sourceConfigurationFieldsByKind,

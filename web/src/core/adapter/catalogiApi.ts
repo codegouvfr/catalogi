@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import type { SillApi } from "../ports/SillApi";
+import type { CatalogiApi } from "../ports/CatalogiApi";
 import {
     createTRPCProxyClient,
     httpBatchLink,
@@ -21,7 +21,7 @@ const loggerLinkWithoutCredentials: TRPCLink<TrpcRouter> = runtime => {
     return opts => (opts.op.path === "updateSource" ? opts.next(opts.op) : log(opts));
 };
 
-export function createSillApi(params: { url: string }): SillApi {
+export function createCatalogiApi(params: { url: string }): CatalogiApi {
     const { url } = params;
 
     const trpcClient = createTRPCProxyClient<TrpcRouter>({
@@ -72,7 +72,7 @@ export function createSillApi(params: { url: string }): SillApi {
         throw err;
     };
 
-    const sillApi: SillApi = {
+    const catalogiApi: CatalogiApi = {
         getLookupSource: memoize(() => trpcClient.getLookupSource.query(), {
             promise: true
         }),
@@ -116,7 +116,7 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getSoftwareList.clear();
+            catalogiApi.getSoftwareList.clear();
 
             return out;
         },
@@ -125,7 +125,7 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getSoftwareList.clear();
+            catalogiApi.getSoftwareList.clear();
 
             return out;
         },
@@ -134,9 +134,9 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getTotalReferentCount.clear();
-            sillApi.getUsers.clear();
-            sillApi.getSoftwareList.clear();
+            catalogiApi.getTotalReferentCount.clear();
+            catalogiApi.getUsers.clear();
+            catalogiApi.getSoftwareList.clear();
 
             return out;
         },
@@ -145,9 +145,9 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getTotalReferentCount.clear();
-            sillApi.getUsers.clear();
-            sillApi.getSoftwareList.clear();
+            catalogiApi.getTotalReferentCount.clear();
+            catalogiApi.getUsers.clear();
+            catalogiApi.getSoftwareList.clear();
 
             return out;
         },
@@ -156,7 +156,7 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getInstances.clear();
+            catalogiApi.getInstances.clear();
 
             return out;
         },
@@ -165,7 +165,7 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getInstances.clear();
+            catalogiApi.getInstances.clear();
 
             return out;
         },
@@ -173,7 +173,7 @@ export function createSillApi(params: { url: string }): SillApi {
         updateEmail: async params => {
             const out = await trpcClient.updateEmail.mutate(params).catch(errorHandler);
 
-            sillApi.getUsers.clear();
+            catalogiApi.getUsers.clear();
 
             return out;
         },
@@ -190,14 +190,14 @@ export function createSillApi(params: { url: string }): SillApi {
         getIsUserProfilePublic: params => trpcClient.getIsUserProfilePublic.query(params),
         updateUserProfile: async params => {
             await trpcClient.updateUserProfile.mutate(params).catch(errorHandler);
-            sillApi.getUsers.clear();
+            catalogiApi.getUsers.clear();
         },
         unreferenceSoftware: async params => {
             const newStatus = await trpcClient.unreferenceSoftware
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getSoftwareList.clear();
+            catalogiApi.getSoftwareList.clear();
             return newStatus;
         },
         getAttributeDefinitions: memoize(
@@ -209,8 +209,8 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getAttributeDefinitions.clear();
-            sillApi.getUiConfig.clear();
+            catalogiApi.getAttributeDefinitions.clear();
+            catalogiApi.getUiConfig.clear();
 
             return out;
         },
@@ -219,8 +219,8 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getAttributeDefinitions.clear();
-            sillApi.getUiConfig.clear();
+            catalogiApi.getAttributeDefinitions.clear();
+            catalogiApi.getUiConfig.clear();
 
             return out;
         },
@@ -229,8 +229,8 @@ export function createSillApi(params: { url: string }): SillApi {
                 .mutate(params)
                 .catch(errorHandler);
 
-            sillApi.getAttributeDefinitions.clear();
-            sillApi.getUiConfig.clear();
+            catalogiApi.getAttributeDefinitions.clear();
+            catalogiApi.getUiConfig.clear();
 
             return out;
         },
@@ -240,7 +240,7 @@ export function createSillApi(params: { url: string }): SillApi {
                 throw error;
             });
 
-            sillApi.getUiConfig.clear();
+            catalogiApi.getUiConfig.clear();
 
             return out;
         },
@@ -250,20 +250,20 @@ export function createSillApi(params: { url: string }): SillApi {
         setLookupSource: async params => {
             await trpcClient.setLookupSource.mutate(params).catch(errorHandler);
 
-            sillApi.getLookupSource.clear();
-            sillApi.getExternalSoftwareDataOrigin.clear();
+            catalogiApi.getLookupSource.clear();
+            catalogiApi.getExternalSoftwareDataOrigin.clear();
         },
         setSourceActive: async params => {
             await trpcClient.setSourceActive.mutate(params).catch(errorHandler);
 
             // The data of an inactive source ranks last in the merge.
-            sillApi.getSoftwareList.clear();
+            catalogiApi.getSoftwareList.clear();
         },
         reorderSourceCategories: async params => {
             await trpcClient.reorderSourceCategories.mutate(params).catch(errorHandler);
 
             // The merge of external data follows the new order.
-            sillApi.getSoftwareList.clear();
+            catalogiApi.getSoftwareList.clear();
         },
         // Not alerted: its outcome is only shown in the source form.
         checkSourceConnection: params =>
@@ -273,5 +273,5 @@ export function createSillApi(params: { url: string }): SillApi {
             })
     };
 
-    return sillApi;
+    return catalogiApi;
 }

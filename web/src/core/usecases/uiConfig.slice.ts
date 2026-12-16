@@ -78,10 +78,10 @@ export const selectors = {
 export const thunks = {
     update:
         (uiConfig: ApiTypes.UiConfig) =>
-        async (dispatch, _, { sillApi }) => {
+        async (dispatch, _, { catalogiApi }) => {
             dispatch(actions.saveStarted());
             try {
-                const savedUiConfig = await sillApi.updateUiConfig(uiConfig);
+                const savedUiConfig = await catalogiApi.updateUiConfig(uiConfig);
                 dispatch(actions.saveSucceeded({ uiConfig: savedUiConfig }));
             } finally {
                 dispatch(actions.saveSettled());
@@ -92,8 +92,8 @@ export const thunks = {
 export const protectedThunks = {
     initialize:
         () =>
-        async (dispatch, _, { sillApi }) => {
-            const response = await sillApi.getUiConfig();
+        async (dispatch, _, { catalogiApi }) => {
+            const response = await catalogiApi.getUiConfig();
             dispatch(actions.fetchUiConfigSucceeded(response));
         }
 } satisfies Thunks;

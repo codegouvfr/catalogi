@@ -241,7 +241,7 @@ function SourceActiveCheckbox(props: { source: ApiTypes.AdminSource }) {
                                     isActive: e.target.checked
                                 });
                             } catch {
-                                /* sillApi.errorHandler already alerted the user */
+                                /* catalogiApi.errorHandler already alerted the user */
                             }
                         }
                     }

@@ -5,7 +5,7 @@
 import { assert, type Equals } from "tsafe/assert";
 import type { TrpcRouterInput, TrpcRouterOutput } from "api";
 
-export type SillApi = {
+export type CatalogiApi = {
     getCurrentUser: {
         (
             params: TrpcRouterInput["getCurrentUser"]
@@ -163,8 +163,8 @@ export type SillApi = {
 
 //NOTE: We make sure we don't forget queries
 {
-    type X = Exclude<keyof SillApi, keyof TrpcRouterInput>;
-    type Y = Exclude<keyof TrpcRouterInput, keyof SillApi>;
+    type X = Exclude<keyof CatalogiApi, keyof TrpcRouterInput>;
+    type Y = Exclude<keyof TrpcRouterInput, keyof CatalogiApi>;
 
     assert<Equals<X, never>>();
     assert<Equals<Y, never>>();

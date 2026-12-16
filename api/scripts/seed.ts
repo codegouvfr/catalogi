@@ -1078,7 +1078,7 @@ const seed = async () => {
     for (const instanceData of onyxiaInstances) {
         await dbApi.instance.create({
             userId,
-            formData: { ...instanceData, mainSoftwareSillId: getSoftwareId("Onyxia") }
+            formData: { ...instanceData, mainSoftwareId: getSoftwareId("Onyxia") }
         });
     }
 
