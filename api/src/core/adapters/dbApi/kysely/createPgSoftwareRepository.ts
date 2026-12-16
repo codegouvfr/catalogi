@@ -192,13 +192,15 @@ const buildUserInputWriteValues = (
 export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareRepository => {
     return {
         getFullList: async (params?: { status?: SoftwareCatalogueStatusNames[] }): Promise<SoftwareInList[]> => {
-            const status = params?.status ?? SHOWN_STATUS;
+            // No status filter means every status (used for admin review views);
+            // the user-facing list passes catalog.shownStatuses from the DB config.
+            const statusFilter = params?.status;
             const [softwareRows, userCountRows, referentCountRows, enrichedSimilarRows, externalRows] =
                 await Promise.all([
                     db
                         .selectFrom("softwares")
                         .selectAll()
-                        .where(sql`status ->> 'name'`, "in", status)
+                        .$if(statusFilter !== undefined, qb => qb.where(sql`status ->> 'name'`, "in", statusFilter!))
                         .orderBy("name", "asc")
                         .execute(),
 
