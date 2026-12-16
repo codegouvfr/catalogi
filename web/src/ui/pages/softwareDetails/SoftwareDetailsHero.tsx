@@ -12,6 +12,7 @@ import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { tss } from "tss-react";
 import { Popover } from "@mui/material";
+import Chip from "@mui/material/Chip";
 import { useCoreState } from "core";
 import { useLang } from "ui/i18n";
 import { getFormattedDate } from "ui/datetimeUtils";
@@ -46,6 +47,15 @@ export const SoftwareDetailsHero = (props: Props) => {
     const { t } = useTranslation();
     const { lang } = useLang();
     const { classes, cx } = useStyles();
+
+    const { currentUser } = useCoreState("userAuthentication", "currentUser");
+    const ui = useCoreState("uiConfig", "main");
+
+    // Admins see the full list: flag entries hidden from the catalog by shownStatuses.
+    const isOutOfCatalog =
+        currentUser?.role === "admin" &&
+        ui?.uiConfig !== undefined &&
+        !ui.uiConfig.catalog.shownStatuses.includes(status.name);
 
     // A broken logo url would otherwise leave an empty box and its alt text in the hero
     const [hasLogoFailed, setHasLogoFailed] = useState(false);
@@ -156,6 +166,14 @@ export const SoftwareDetailsHero = (props: Props) => {
                                 {t("headerDetailCard.you are user")}
                             </Badge>
                         ) : null}
+                        {isOutOfCatalog && (
+                            <Chip
+                                label={t("softwareCatalogCard.outOfCatalog")}
+                                size="small"
+                                color="error"
+                                className={fr.cx("fr-mb-8v")}
+                            />
+                        )}
                         <p className={fr.cx("fr-text--lead", "fr-mb-8v")}>
                             {description}
                         </p>

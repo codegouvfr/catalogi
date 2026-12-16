@@ -14,6 +14,7 @@ import { pageSizeOptions } from "core/usecases/adminWorkflow.slice";
 import { SelectNext } from "ui/shared/SelectNext";
 import { getFormattedDate } from "ui/datetimeUtils";
 import { useLang } from "ui/i18n";
+import { routes } from "ui/routes";
 
 const statusSeverity: Record<string, "success" | "warning" | "error" | "info"> = {
     published: "success",
@@ -176,7 +177,14 @@ export function WorkflowSoftwareTable(props: Props) {
                                                     classes.nameCell
                                                 )}
                                             >
-                                                {software.name}
+                                                <a
+                                                    {...routes.softwareDetails({
+                                                        id: software.id
+                                                    }).link}
+                                                    className={fr.cx("fr-link")}
+                                                >
+                                                    {software.name}
+                                                </a>
                                             </td>
                                             <td>
                                                 <Badge

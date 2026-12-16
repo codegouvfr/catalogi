@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
+import Chip from "@mui/material/Chip";
 import Tooltip from "@mui/material/Tooltip";
 import type { ApiTypes } from "api";
 import { memo } from "react";
@@ -137,9 +138,11 @@ export const SoftwareCatalogCard = memo(({ className, software }: Props) => {
                             <h3 className={cx(classes.title)}>{softwareName}</h3>
                             <div className={cx(classes.titleActionsContainer)}>
                                 {isOutOfCatalog && (
-                                    <span className={cx(classes.outOfCatalogBadge)}>
-                                        {t("softwareCatalogCard.outOfCatalog")}
-                                    </span>
+                                    <Chip
+                                        label={t("softwareCatalogCard.outOfCatalog")}
+                                        size="small"
+                                        color="error"
+                                    />
                                 )}
                                 {isInstallableOnUserComputer && (
                                     <Tooltip
@@ -329,21 +332,6 @@ const useStyles = tss
             WebkitLineClamp: "1",
             whiteSpace: "pre-wrap",
             overflow: "hidden"
-        },
-        outOfCatalogBadge: {
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: "50%",
-            padding: fr.spacing("1v"),
-            backgroundColor: fr.colors.decisions.background.flat.redMarianne.default,
-            color: fr.colors.decisions.text.inverted.blueFrance.default,
-            fontSize: "0.6rem",
-            fontWeight: 700,
-            lineHeight: 1.1,
-            textAlign: "center",
-            maxWidth: "4.5rem",
-            maxHeight: "4.5rem"
         },
         titleActionsContainer: {
             display: "flex",
