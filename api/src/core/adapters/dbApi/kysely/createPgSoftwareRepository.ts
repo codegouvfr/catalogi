@@ -8,6 +8,7 @@ import type { LocalizedString } from "../../../ports/GetSoftwareExternalData";
 import { SoftwareInList, Software, SoftwareDetail, SoftwareSourceData } from "../../../usecases/readWriteSillData";
 import type { Os, RuntimePlatform, SimilarSoftware, SoftwareProtectionsData } from "../../../types";
 import { Database, DEFAULT_APP_STATUS, SHOWN_STATUS, Status, USER_INPUT_SOURCE_SLUG } from "./kysely.database";
+import type { SoftwareCatalogueStatusNames } from "./kysely.database";
 import { stripNullOrUndefinedValues, transformNullToUndefined } from "./kysely.utils";
 import { mergeExternalData } from "./mergeExternalData";
 
@@ -190,13 +191,14 @@ const buildUserInputWriteValues = (
 
 export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareRepository => {
     return {
-        getFullList: async (): Promise<SoftwareInList[]> => {
+        getFullList: async (params?: { status?: SoftwareCatalogueStatusNames[] }): Promise<SoftwareInList[]> => {
+            const status = params?.status ?? SHOWN_STATUS;
             const [softwareRows, userCountRows, referentCountRows, enrichedSimilarRows, externalRows] =
                 await Promise.all([
                     db
                         .selectFrom("softwares")
                         .selectAll()
-                        .where(sql`status ->> 'name'`, "in", SHOWN_STATUS)
+                        .where(sql`status ->> 'name'`, "in", status)
                         .orderBy("name", "asc")
                         .execute(),
 
@@ -294,6 +296,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                 return {
                     id: software.id,
                     name: software.name,
+                    status: software.status,
                     description: resolveLocalizedField(extData?.description, ""),
                     image: extData?.image ?? undefined,
                     latestVersion: resolvedLatestVersion

@@ -54,6 +54,7 @@ export type SoftwareInList = {
     name: LocalizedString;
     description: LocalizedString;
     image: string | undefined;
+    status: Status;
     latestVersion: { version: string | undefined; releaseDate: string | undefined } | undefined;
     addedTime: string;
     updateTime: string;
