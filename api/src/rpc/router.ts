@@ -194,7 +194,7 @@ export function createRouter(params: {
                     .object({
                         catalogSoftwareStatus: z.array(
                             z.enum(
-                                softwareCatalogueStatusNames as [
+                                softwareCatalogueStatusNames as unknown as [
                                     SoftwareCatalogueStatusNames,
                                     ...SoftwareCatalogueStatusNames[]
                                 ]

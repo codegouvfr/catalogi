@@ -750,7 +750,14 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                 .executeTakeFirstOrThrow();
             return +count;
         },
-        changeCatalogStatus: async ({ softwareId, statusName, reason, time, changedByUserId, recommendedVersion }) => {
+        changeCatalogStatus: async ({
+            softwareId,
+            statusName,
+            reason,
+            time = new Date().toISOString(),
+            changedByUserId,
+            recommendedVersion
+        }) => {
             const row = await db
                 .selectFrom("softwares")
                 .select(["customAttributes", "status", "statusHistory"])
