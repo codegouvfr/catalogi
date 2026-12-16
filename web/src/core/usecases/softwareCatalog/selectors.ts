@@ -13,7 +13,12 @@ import { assert } from "tsafe/assert";
 import type { Equals } from "tsafe";
 import { getDetailsSubsectionKey, type ApiTypes } from "api";
 import { LocalizedString } from "../../../ui/i18n";
-import { name, type State, type Software } from "./state";
+import {
+    currentCatalogStatusFilterValue,
+    name,
+    type State,
+    type Software
+} from "./state";
 import { selectors as uiConfigSelectors } from "../uiConfig.slice";
 
 const internalSoftwares = (rootState: RootState) => {
@@ -94,6 +99,7 @@ const softwares = createSelector(
     environment,
     filteredAttributeNames,
     status,
+    uiConfigSelectors.main,
     (
         internalSoftwares,
         searchResults,
@@ -103,7 +109,8 @@ const softwares = createSelector(
         programmingLanguage,
         environment,
         filteredAttributeNames,
-        status
+        status,
+        ui
     ) => {
         let tmpSoftwares = internalSoftwares;
 
@@ -155,8 +162,11 @@ const softwares = createSelector(
         });
 
         if (status !== undefined) {
-            tmpSoftwares = tmpSoftwares.filter(
-                software => software.status.name === status
+            const shownStatuses = ui?.uiConfig.catalog.shownStatuses;
+            tmpSoftwares = tmpSoftwares.filter(software =>
+                status === currentCatalogStatusFilterValue
+                    ? (shownStatuses?.includes(software.status.name) ?? true)
+                    : software.status.name === status
             );
         }
 

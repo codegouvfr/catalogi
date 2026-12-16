@@ -53,6 +53,9 @@ export type State = {
     status: string | undefined;
 };
 
+/** Status filter value meaning "only statuses shown in the catalog" (catalog.shownStatuses), for admins */
+export const currentCatalogStatusFilterValue = "__current_catalog__";
+
 export namespace State {
     export type Sort =
         | "added_time"

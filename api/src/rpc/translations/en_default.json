@@ -226,6 +226,7 @@
         "placeholder": "Search for software (by name, description, authors or keywords)",
         "filtersButton": "Filters",
         "statusLabel": "Status",
+        "currentCatalog": "Current catalog",
         "organizationLabel": "Organization",
         "categoriesLabel": "Categories",
         "environnement label": "Usage environnement ",

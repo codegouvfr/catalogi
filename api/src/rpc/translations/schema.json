@@ -939,6 +939,9 @@
                 "statusLabel": {
                     "type": "string"
                 },
+                "currentCatalog": {
+                    "type": "string"
+                },
                 "organizationLabel": {
                     "type": "string"
                 },
@@ -1002,6 +1005,7 @@
                 "placeholder",
                 "filtersButton",
                 "statusLabel",
+                "currentCatalog",
                 "organizationLabel",
                 "categoriesLabel",
                 "environnement label",
