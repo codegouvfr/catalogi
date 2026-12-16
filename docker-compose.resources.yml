@@ -1,5 +1,5 @@
-# SPDX-FileCopyrightText: 2021-2025 DINUM <floss@numerique.gouv.fr>
-# SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
+# SPDX-FileCopyrightText: 2021-2026 DINUM <floss@numerique.gouv.fr>
+# SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 # SPDX-License-Identifier: MIT
 
 # this is for local use only
@@ -18,6 +18,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pg_password}
     volumes:
       - ./docker-data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
 
 #  Adminer is optional, it provides a basic interface for PostgreSQL access
   adminer:
