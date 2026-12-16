@@ -136,6 +136,9 @@ const softwareDetailsSchema = strictObject({
 const catalogSchema = strictObject({
     defaultLogo: z.boolean(),
     shownStatuses: z.array(z.enum(softwareCatalogueStatusNames)).min(1),
+    userStatusFilter: strictObject({
+        enabled: z.boolean()
+    }),
     search: strictObject({
         options: strictObject({
             organisation: z.boolean(),

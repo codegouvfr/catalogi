@@ -49,6 +49,8 @@ export type State = {
     sortBackup: State.Sort;
     /** Undefined if user isn't logged in */
     userEmail: string | undefined;
+    /** Software catalogue status filter (only used when catalog.userStatusFilter is enabled) */
+    status: string | undefined;
 };
 
 export namespace State {
@@ -64,13 +66,7 @@ export namespace State {
         | "my_software";
 
     export type Environment =
-        | "linux"
-        | "windows"
-        | "mac"
-        | "browser"
-        | "stack"
-        | "android"
-        | "ios";
+        "linux" | "windows" | "mac" | "browser" | "stack" | "android" | "ios";
 
     export type AttributeName = string;
 
@@ -122,7 +118,8 @@ export const { reducer, actions } = createUsecaseActions({
                 programmingLanguage: undefined,
                 environment: undefined,
                 filteredAttributeNames: [],
-                userEmail
+                userEmail,
+                status: undefined
             };
         },
         filterUpdated: (state, { payload }: { payload: UpdateFilterParams }) => {
@@ -167,6 +164,7 @@ export const { reducer, actions } = createUsecaseActions({
             state.programmingLanguage = undefined;
             state.environment = undefined;
             state.filteredAttributeNames = [];
+            state.status = undefined;
         }
     }
 });

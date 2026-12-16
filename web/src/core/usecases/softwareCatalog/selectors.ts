@@ -28,6 +28,7 @@ const environment = (rootState: RootState) => rootState[name].environment;
 const filteredAttributeNames = (rootState: RootState) =>
     rootState[name].filteredAttributeNames;
 const userEmail = (rootState: RootState) => rootState[name].userEmail;
+const status = (rootState: RootState) => rootState[name].status;
 
 const sortOptions = createSelector(
     searchResults,
@@ -92,6 +93,7 @@ const softwares = createSelector(
     programmingLanguage,
     environment,
     filteredAttributeNames,
+    status,
     (
         internalSoftwares,
         searchResults,
@@ -100,7 +102,8 @@ const softwares = createSelector(
         category,
         programmingLanguage,
         environment,
-        filteredAttributeNames
+        filteredAttributeNames,
+        status
     ) => {
         let tmpSoftwares = internalSoftwares;
 
@@ -150,6 +153,12 @@ const softwares = createSelector(
             softwares: tmpSoftwares,
             attributeNames: filteredAttributeNames
         });
+
+        if (status !== undefined) {
+            tmpSoftwares = tmpSoftwares.filter(
+                software => software.status.name === status
+            );
+        }
 
         if (sort !== "best_match") {
             tmpSoftwares = [...tmpSoftwares].sort(
@@ -790,6 +799,7 @@ const main = createSelector(
     environmentOptions,
     programmingLanguageOptions,
     attributeNameFilterOptions,
+    status,
     (
         softwares,
         allSoftwares,
@@ -798,7 +808,8 @@ const main = createSelector(
         categoryOptions,
         environmentOptions,
         programmingLanguageOptions,
-        attributeNameFilterOptions
+        attributeNameFilterOptions,
+        status
     ) => ({
         softwares,
         allSoftwares,
@@ -807,7 +818,8 @@ const main = createSelector(
         categoryOptions,
         environmentOptions,
         programmingLanguageOptions,
-        attributeNameFilterOptions
+        attributeNameFilterOptions,
+        status
     })
 );
 

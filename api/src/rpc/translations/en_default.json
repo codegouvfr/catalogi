@@ -27,6 +27,7 @@
         "invalid version": "The value must be numeric (e.g., 2.0.1)",
         "all": "All",
         "allFeminine": "All",
+        "allMasculine": "All",
         "loading": "Loading...",
         "no result": "No results",
         "search": "Search",
@@ -212,9 +213,18 @@
         "bestMatch": "Best match",
         "mySoftware": "My software"
     },
+    "softwareStatusNames": {
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "waiting for change": "Waiting for change",
+        "published": "Published",
+        "rejected": "Rejected",
+        "archived": "Archived"
+    },
     "softwareCatalogSearch": {
         "placeholder": "Search for software (by name, description, authors or keywords)",
         "filtersButton": "Filters",
+        "statusLabel": "Status",
         "organizationLabel": "Organization",
         "categoriesLabel": "Categories",
         "environnement label": "Usage environnement ",

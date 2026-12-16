@@ -5,11 +5,13 @@
 import { type Kysely, sql } from "kysely";
 
 export async function up(db: Kysely<any>): Promise<void> {
-    await sql`update "config_ui" set "config" = jsonb_set("config", '{catalog,shownStatuses}', '["published"]', true)`.execute(
+    await sql`update "config_ui" set "config" = jsonb_set(jsonb_set("config", '{catalog,shownStatuses}', '["published"]', true), '{catalog,userStatusFilter}', '{"enabled": false}', true)`.execute(
         db
     );
 }
 
 export async function down(db: Kysely<any>): Promise<void> {
-    await sql`update "config_ui" set "config" = "config" #- '{catalog,shownStatuses}'`.execute(db);
+    await sql`update "config_ui" set "config" = "config" #- '{catalog,shownStatuses}' #- '{catalog,userStatusFilter}'`.execute(
+        db
+    );
 }

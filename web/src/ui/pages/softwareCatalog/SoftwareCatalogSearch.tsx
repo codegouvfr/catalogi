@@ -78,6 +78,9 @@ export type Props = {
     onAttributeNamesChange: (
         attributeNames: SoftwareCatalogState.AttributeName[]
     ) => void;
+
+    status: string | undefined;
+    onStatusChange: (status: string | undefined) => void;
 };
 
 export function SoftwareCatalogSearch(props: Props) {
@@ -106,6 +109,9 @@ export function SoftwareCatalogSearch(props: Props) {
         attributeOptions,
         attributeNames,
         onAttributeNamesChange,
+
+        status,
+        onStatusChange,
 
         ...rest
     } = props;
@@ -233,6 +239,28 @@ export function SoftwareCatalogSearch(props: Props) {
                                     )} (${softwareCount})`
                                 })
                             )
+                        ]}
+                    />
+                )}
+
+                {uiConfig?.catalog.userStatusFilter.enabled && (
+                    <SelectNext
+                        className={classes.filterSelectGroup}
+                        label={t("softwareCatalogSearch.statusLabel")}
+                        nativeSelectProps={{
+                            onChange: event =>
+                                onStatusChange(event.target.value || undefined),
+                            value: status ?? ""
+                        }}
+                        options={[
+                            {
+                                label: t("app.allMasculine"),
+                                value: ""
+                            },
+                            ...uiConfig.catalog.shownStatuses.map(statusName => ({
+                                value: statusName,
+                                label: t(`softwareStatusNames.${statusName}`)
+                            }))
                         ]}
                     />
                 )}
