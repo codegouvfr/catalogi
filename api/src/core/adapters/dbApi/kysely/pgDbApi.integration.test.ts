@@ -190,6 +190,7 @@ describe("pgDbApi", () => {
             expectToEqual(actualSoftware, {
                 addedTime: expect.any(String),
                 updateTime: expect.any(String),
+                lastFetch: expect.any(String),
                 applicationCategories: ["Software Cat I", "Software Cat II"],
                 authors: softwareExternalData.authors.map(dev => ({
                     "@type": "Person" as const,

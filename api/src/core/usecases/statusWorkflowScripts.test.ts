@@ -20,6 +20,7 @@ const currentStatus: Status = {
 
 const makeSoftwareDetails = (id: number): SoftwareDetail => ({
     id,
+    lastFetch: undefined,
     name: { en: "Example software" },
     description: { en: "A software description" },
     image: undefined,

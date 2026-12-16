@@ -29,7 +29,7 @@ type LegacyAuthor = { id: string; name: string; url?: string };
 export type Dereferencing = Omit<Software["status"]["changed"], "changedByUserId">;
 
 export type SoftwareV2 = Json<
-    Omit<Software, "keywords" | "authors" | "status" | "statusHistory"> & {
+    Omit<Software, "keywords" | "authors" | "status" | "statusHistory" | "lastFetch"> & {
         keywords: Array<Software["keywords"][number] | LegacyKeyword>;
         authors: Array<Software["authors"][number] | LegacyAuthor>;
         dereferencing?: Dereferencing | undefined;

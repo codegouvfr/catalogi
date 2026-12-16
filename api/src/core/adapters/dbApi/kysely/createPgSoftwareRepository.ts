@@ -38,6 +38,15 @@ const toSoftwareSourceData = (row: PopulatedExternalData): SoftwareSourceData =>
     };
 };
 
+// Oldest `lastDataFetchAt` across a software's external data rows. Computed on read, not stored.
+const getOldestLastDataFetchAt = (rows: PopulatedExternalData[] | undefined): string | undefined => {
+    const oldest = (rows ?? [])
+        .map(row => row.lastDataFetchAt)
+        .filter((date): date is Date => date != null)
+        .reduce<Date | undefined>((min, date) => (min === undefined || date < min ? date : min), undefined);
+    return oldest?.toISOString();
+};
+
 // Audit fields (updatedAt/updatedByUserId) stay server-side: list/details payloads
 // are served to unauthenticated clients.
 const toProtectionsData = (
@@ -327,6 +336,7 @@ export const createPgSoftwareRepository = (
                         : undefined,
                     addedTime: software.addedTime,
                     updateTime: software.updateTime,
+                    lastFetch: getOldestLastDataFetchAt(externalBySoftwareId[software.id]),
                     applicationCategories: extData?.applicationCategories ?? [],
                     keywords: extData?.keywords ?? [],
                     operatingSystems: (extData?.operatingSystems ?? {}) as Partial<Record<Os, boolean>>,
@@ -462,6 +472,7 @@ export const createPgSoftwareRepository = (
                         : undefined,
                     addedTime: softwareRow.addedTime,
                     updateTime: softwareRow.updateTime,
+                    lastFetch: getOldestLastDataFetchAt(externalBySoftwareId[softwareRow.id]),
                     applicationCategories: extData?.applicationCategories ?? [],
                     customAttributes: softwareRow.customAttributes ?? undefined,
                     protections: toProtectionsData(softwareRow.protections),
@@ -597,6 +608,7 @@ export const createPgSoftwareRepository = (
                     : undefined,
                 addedTime: softwareRow.addedTime,
                 updateTime: softwareRow.updateTime,
+                lastFetch: getOldestLastDataFetchAt(populatedExternalRows),
                 status: softwareRow.status,
                 statusHistory: softwareRow.statusHistory ?? [],
                 applicationCategories: extData?.applicationCategories ?? [],

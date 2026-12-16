@@ -58,6 +58,8 @@ export type SoftwareInList = {
     latestVersion: { version: string | undefined; releaseDate: string | undefined } | undefined;
     addedTime: string;
     updateTime: string;
+    /** Oldest `lastDataFetchAt` across the software's external data rows. Computed, not stored. */
+    lastFetch: string | undefined;
     applicationCategories: string[];
     keywords: string[];
     operatingSystems: Partial<Record<Os, boolean>>;
@@ -74,6 +76,8 @@ export type Software = SoftwareData & {
     id: number;
     addedTime: string;
     updateTime: string;
+    /** Oldest `lastDataFetchAt` across the software's external data rows. Computed, not stored. */
+    lastFetch: string | undefined;
     status: Status;
     statusHistory?: Status[];
     customAttributes: CustomAttributes | undefined;
