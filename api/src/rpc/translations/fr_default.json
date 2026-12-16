@@ -228,6 +228,7 @@
         "placeholder": "Rechercher un logiciel (par nom, description, auteurs ou mots clés)",
         "filtersButton": "Filtres",
         "statusLabel": "Statut",
+        "currentCatalog": "Catalogue actuel",
         "organizationLabel": "Organisation",
         "categoriesLabel": "Catégories",
         "environnement label": "Environnement d'utilisation",

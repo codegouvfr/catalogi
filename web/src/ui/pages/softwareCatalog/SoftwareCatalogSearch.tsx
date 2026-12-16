@@ -18,7 +18,10 @@ import {
     LocalizedString
 } from "ui/i18n";
 import { useTranslation } from "react-i18next";
-import { State as SoftwareCatalogState } from "core/usecases/softwareCatalog";
+import {
+    currentCatalogStatusFilterValue,
+    State as SoftwareCatalogState
+} from "core/usecases/softwareCatalog";
 import MenuItem from "@mui/material/MenuItem";
 import SelectMui from "@mui/material/Select";
 import { InputBase } from "@mui/material";
@@ -116,6 +119,8 @@ export function SoftwareCatalogSearch(props: Props) {
         ...rest
     } = props;
     const { uiConfig, attributeDefinitions } = useCoreState("uiConfig", "main")!;
+    const { currentUser } = useCoreState("userAuthentication", "currentUser");
+    const isAdmin = currentUser?.role === "admin";
 
     /** Assert to make sure all props are deconstructed */
     assert<Equals<typeof rest, {}>>();
@@ -244,7 +249,7 @@ export function SoftwareCatalogSearch(props: Props) {
                 )}
 
                 {uiConfig?.catalog.userStatusFilter.enabled &&
-                    uiConfig.catalog.shownStatuses.length > 1 && (
+                    (uiConfig.catalog.shownStatuses.length > 1 || isAdmin) && (
                         <SelectNext
                             className={classes.filterSelectGroup}
                             label={t("softwareCatalogSearch.statusLabel")}
@@ -258,6 +263,16 @@ export function SoftwareCatalogSearch(props: Props) {
                                     label: t("app.allMasculine"),
                                     value: ""
                                 },
+                                ...(isAdmin
+                                    ? [
+                                          {
+                                              label: t(
+                                                  "softwareCatalogSearch.currentCatalog"
+                                              ),
+                                              value: currentCatalogStatusFilterValue
+                                          }
+                                      ]
+                                    : []),
                                 ...uiConfig.catalog.shownStatuses.map(statusName => ({
                                     value: statusName,
                                     label: t(`softwareStatusNames.${statusName}`)
