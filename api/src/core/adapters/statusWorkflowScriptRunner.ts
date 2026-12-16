@@ -20,7 +20,7 @@ const scriptOutputSchema = z
     })
     .strict();
 
-const scriptExtensions = new Set([".js", ".py"]);
+const scriptExtensions = new Set([".js", ".cjs", ".mjs", ".py"]);
 const maxOutputBytes = 1024 * 1024;
 const defaultTimeoutMs = 30_000;
 
