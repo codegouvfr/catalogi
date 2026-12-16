@@ -475,7 +475,15 @@
             "scriptsLoadFailed": "Could not load the scripts.",
             "runButton_one": "Run on {{count}} selected software",
             "runButton_other": "Run on {{count}} selected software",
-            "running": "Running…"
+            "running": "Running…",
+            "columnSoftware": "Software",
+            "columnUpdateTime": "Last updated",
+            "selectAllOnPage": "Select all on this page",
+            "selectSoftware": "Select {{name}}",
+            "pageOf": "Page {{page}} of {{total}}",
+            "pageSizeLabel": "Rows per page",
+            "runAccepted": "The batch was launched successfully.",
+            "resultsCount": "{{count}} free software matched your criteria"
         },
         "sources": {
             "intro": "External systems Catalogi fetches software data from.",

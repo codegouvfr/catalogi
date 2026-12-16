@@ -15,7 +15,14 @@ export type State = {
     scripts: string[];
     isRunning: boolean;
     lastRunMessage: string | undefined;
+    selectedScriptName: string | undefined;
+    pageSize: number;
+    page: number;
 };
+
+export const pageSizeOptions = [10, 20, 50, 100] as const;
+export const defaultPageSize = 20;
+export const defaultPage = 1;
 
 export const { reducer, actions } = createUsecaseActions({
     name,
@@ -24,7 +31,10 @@ export const { reducer, actions } = createUsecaseActions({
         hasScriptsLoadFailed: false,
         scripts: [],
         isRunning: false,
-        lastRunMessage: undefined
+        lastRunMessage: undefined,
+        selectedScriptName: undefined,
+        pageSize: defaultPageSize,
+        page: defaultPage
     }),
     reducers: {
         fetchScriptsStarted: state => {
@@ -43,9 +53,25 @@ export const { reducer, actions } = createUsecaseActions({
             state.isRunning = true;
             state.lastRunMessage = undefined;
         },
-        runSucceeded: (state, action: { payload: { message: string } }) => {
+        scriptNameChanged: (
+            state,
+            action: { payload: { scriptName: string | undefined } }
+        ) => {
+            state.selectedScriptName = action.payload.scriptName;
+        },
+        pageSizeChanged: (state, action: { payload: { pageSize: number } }) => {
+            state.pageSize = action.payload.pageSize;
+        },
+        pageChanged: (state, action: { payload: { page: number } }) => {
+            state.page = action.payload.page;
+        },
+        runSucceeded: (
+            state,
+            action: { payload: { message: string; scriptName: string } }
+        ) => {
             state.isRunning = false;
             state.lastRunMessage = action.payload.message;
+            state.selectedScriptName = action.payload.scriptName;
         },
         runFailed: state => {
             state.isRunning = false;
@@ -62,6 +88,19 @@ export const selectors = {
 };
 
 export const thunks = {
+    setScriptName: (scriptName: string) => async dispatch => {
+        dispatch(
+            actions.scriptNameChanged({
+                scriptName: scriptName === "" ? undefined : scriptName
+            })
+        );
+    },
+    setPageSize: (pageSize: number) => async dispatch => {
+        dispatch(actions.pageSizeChanged({ pageSize }));
+    },
+    setPage: (page: number) => async dispatch => {
+        dispatch(actions.pageChanged({ page }));
+    },
     fetchScripts:
         () =>
         async (dispatch, _, { sillApi }) => {
@@ -79,7 +118,9 @@ export const thunks = {
             dispatch(actions.runStarted());
             try {
                 const { message } = await sillApi.runStatusWorkflowScript(params);
-                dispatch(actions.runSucceeded({ message }));
+                dispatch(
+                    actions.runSucceeded({ message, scriptName: params.scriptName })
+                );
             } catch {
                 dispatch(actions.runFailed());
             } finally {

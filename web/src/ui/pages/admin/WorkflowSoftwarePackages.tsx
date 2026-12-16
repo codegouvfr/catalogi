@@ -2,26 +2,38 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fr } from "@codegouvfr/react-dsfr";
+import { Alert } from "@codegouvfr/react-dsfr/Alert";
 import { Button } from "@codegouvfr/react-dsfr/Button";
+import { Input } from "@codegouvfr/react-dsfr/Input";
 import { useTranslation } from "react-i18next";
 import { tss } from "tss-react";
 import { softwareCatalogueStatusNames } from "api";
 import { useCore, useCoreState } from "core";
 import { SelectNext } from "ui/shared/SelectNext";
 import { LoadingFallback } from "ui/shared/LoadingFallback";
+import { WorkflowSoftwareTable } from "./WorkflowSoftwareTable";
 
 export function WorkflowSoftwarePackages() {
     const { t } = useTranslation();
-    const { classes } = useStyles();
+    const { classes, cx } = useStyles();
 
     const { adminWorkflow } = useCore().functions;
-    const { isLoadingScripts, hasScriptsLoadFailed, scripts, isRunning, lastRunMessage } =
-        useCoreState("adminWorkflow", "main");
+    const {
+        isLoadingScripts,
+        hasScriptsLoadFailed,
+        scripts,
+        isRunning,
+        lastRunMessage,
+        selectedScriptName,
+        pageSize,
+        page
+    } = useCoreState("adminWorkflow", "main");
+    const { softwares } = useCoreState("softwareCatalog", "main");
 
     const [status, setStatus] = useState<string | undefined>(undefined);
-    const [scriptName, setScriptName] = useState<string | undefined>(undefined);
+    const [search, setSearch] = useState("");
     const [selectedWorkflowSoftwareIds, setSelectedWorkflowSoftwareIds] = useState<
         Set<number>
     >(new Set());
@@ -29,6 +41,33 @@ export function WorkflowSoftwarePackages() {
     useEffect(() => {
         adminWorkflow.fetchScripts();
     }, []);
+
+    // The selected script lives in the store: it survives tab switches.
+    // It is only applied when still available.
+    const effectiveScriptName =
+        selectedScriptName !== undefined && scripts.includes(selectedScriptName)
+            ? selectedScriptName
+            : undefined;
+
+    const isRunnable =
+        effectiveScriptName !== undefined &&
+        selectedWorkflowSoftwareIds.size > 0 &&
+        !isRunning;
+
+    const filteredSoftwares = useMemo(() => {
+        const searchLower = search.trim().toLowerCase();
+        return softwares.filter(software => {
+            if (status !== undefined && software.status.name !== status) {
+                return false;
+            }
+            if (searchLower === "") {
+                return true;
+            }
+            return [software.name, software.description, ...software.keywords].some(
+                value => value.toLowerCase().includes(searchLower)
+            );
+        });
+    }, [softwares, status, search]);
 
     return (
         <section className={classes.section}>
@@ -72,9 +111,9 @@ export function WorkflowSoftwarePackages() {
                         className={classes.filterSelect}
                         label={t("admin.workflow.scriptLabel")}
                         nativeSelectProps={{
-                            value: scriptName ?? "",
+                            value: effectiveScriptName ?? "",
                             onChange: event =>
-                                setScriptName(event.target.value || undefined)
+                                adminWorkflow.setScriptName(event.target.value)
                         }}
                         options={scripts.map(name => ({
                             value: name,
@@ -85,18 +124,18 @@ export function WorkflowSoftwarePackages() {
 
                 <Button
                     priority="primary"
-                    iconId="fr-icon-play-line"
-                    disabled={
-                        scriptName === undefined ||
-                        selectedWorkflowSoftwareIds.size === 0 ||
-                        isRunning
+                    iconId={
+                        isRunnable ? "fr-icon-play-line" : "fr-icon-pause-circle-line"
                     }
-                    onClick={() =>
-                        adminWorkflow.runScript({
-                            scriptName: scriptName!,
+                    disabled={!isRunnable}
+                    onClick={async () => {
+                        await adminWorkflow.runScript({
+                            scriptName: effectiveScriptName!,
                             softwareIds: [...selectedWorkflowSoftwareIds]
-                        })
-                    }
+                        });
+                        // The batch ran: drop the selection.
+                        setSelectedWorkflowSoftwareIds(new Set());
+                    }}
                 >
                     {isRunning
                         ? t("admin.workflow.running")
@@ -107,8 +146,44 @@ export function WorkflowSoftwarePackages() {
             </div>
 
             {lastRunMessage !== undefined && (
-                <p className={fr.cx("fr-text--sm", "fr-mt-2v")}>{lastRunMessage}</p>
+                <Alert
+                    className={fr.cx("fr-mt-2v")}
+                    small
+                    severity="success"
+                    title={t("admin.workflow.runAccepted")}
+                    description={lastRunMessage}
+                />
             )}
+
+            <div className={classes.searchRow}>
+                <Input
+                    className={classes.searchInput}
+                    label={t("app.search")}
+                    iconId="fr-icon-search-line"
+                    nativeInputProps={{
+                        type: "search",
+                        value: search,
+                        onChange: event => setSearch(event.target.value)
+                    }}
+                />
+                <p className={cx(fr.cx("fr-text--sm"), classes.resultsCount)}>
+                    {t("admin.workflow.resultsCount", {
+                        count: filteredSoftwares.length
+                    })}
+                </p>
+            </div>
+
+            <hr className={classes.separator} />
+
+            <WorkflowSoftwareTable
+                softwares={filteredSoftwares}
+                selectedSoftwareIds={selectedWorkflowSoftwareIds}
+                onSelectedSoftwareIdsChange={setSelectedWorkflowSoftwareIds}
+                pageSize={pageSize}
+                onPageSizeChange={size => adminWorkflow.setPageSize(size)}
+                page={page}
+                onPageChange={p => adminWorkflow.setPage(p)}
+            />
         </section>
     );
 }
@@ -127,6 +202,34 @@ const useStyles = tss.withName({ WorkflowSoftwarePackages }).create(() => ({
         flexWrap: "wrap"
     },
     filterSelect: {
-        maxWidth: "20rem"
+        maxWidth: "20rem",
+        // Align the selects' input with the Run button on the same row.
+        "&.fr-select-group": {
+            marginBottom: 0
+        }
+    },
+    searchRow: {
+        display: "flex",
+        alignItems: "flex-end",
+        gap: fr.spacing("4v"),
+        marginTop: fr.spacing("4v"),
+        marginBottom: fr.spacing("4v"),
+        flexWrap: "wrap"
+    },
+    searchInput: {
+        maxWidth: "24rem",
+        // Same bottom margin as the selects: align with the results count text.
+        "&.fr-input-group": {
+            marginBottom: 0
+        }
+    },
+    resultsCount: {
+        marginBottom: 0,
+        // Vertically center the text on the search input height.
+        lineHeight: "2.5rem"
+    },
+    separator: {
+        marginTop: fr.spacing("4v"),
+        marginBottom: fr.spacing("4v")
     }
 }));

@@ -1918,6 +1918,30 @@
                         },
                         "running": {
                             "type": "string"
+                        },
+                        "columnSoftware": {
+                            "type": "string"
+                        },
+                        "columnUpdateTime": {
+                            "type": "string"
+                        },
+                        "selectAllOnPage": {
+                            "type": "string"
+                        },
+                        "selectSoftware": {
+                            "type": "string"
+                        },
+                        "pageOf": {
+                            "type": "string"
+                        },
+                        "pageSizeLabel": {
+                            "type": "string"
+                        },
+                        "runAccepted": {
+                            "type": "string"
+                        },
+                        "resultsCount": {
+                            "type": "string"
                         }
                     },
                     "additionalProperties": false,
@@ -1929,7 +1953,15 @@
                         "scriptsLoadFailed",
                         "runButton_one",
                         "runButton_other",
-                        "running"
+                        "running",
+                        "columnSoftware",
+                        "columnUpdateTime",
+                        "selectAllOnPage",
+                        "selectSoftware",
+                        "pageOf",
+                        "pageSizeLabel",
+                        "runAccepted",
+                        "resultsCount"
                     ]
                 },
                 "sources": {

@@ -482,7 +482,15 @@
             "scriptsLoadFailed": "Impossible de charger les scripts.",
             "runButton_one": "Lancer sur {{count}} logiciel sélectionné",
             "runButton_other": "Lancer sur {{count}} logiciels sélectionnés",
-            "running": "Exécution en cours…"
+            "running": "Exécution en cours…",
+            "columnSoftware": "Logiciel",
+            "columnUpdateTime": "Dernière mise à jour",
+            "selectAllOnPage": "Tout sélectionner sur cette page",
+            "selectSoftware": "Sélectionner {{name}}",
+            "pageOf": "Page {{page}} sur {{total}}",
+            "pageSizeLabel": "Lignes par page",
+            "runAccepted": "Le batch a bien été lancé.",
+            "resultsCount": "{{count}} logiciels libres correspondent aux critères"
         },
         "sources": {
             "intro": "Systèmes externes dont Catalogi récupère les données des logiciels.",
