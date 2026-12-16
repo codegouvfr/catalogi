@@ -29,6 +29,7 @@
         "invalid version": "La valeur doit être numérique (Exemple : 2.0.1)",
         "all": "Tous",
         "allFeminine": "Toutes",
+        "allMasculine": "Tous",
         "loading": "Chargement...",
         "no result": "Aucun Résultat",
         "search": "Rechercher",
@@ -214,9 +215,18 @@
         "bestMatch": "Résultats les plus pertinents",
         "mySoftware": "Mes logiciels"
     },
+    "softwareStatusNames": {
+        "draft": "Brouillon",
+        "submitted": "Soumis",
+        "waiting for change": "En attente de modification",
+        "published": "Publié",
+        "rejected": "Rejeté",
+        "archived": "Archivé"
+    },
     "softwareCatalogSearch": {
         "placeholder": "Rechercher un logiciel (par nom, description, auteurs ou mots clés)",
         "filtersButton": "Filtres",
+        "statusLabel": "Statut",
         "organizationLabel": "Organisation",
         "categoriesLabel": "Catégories",
         "environnement label": "Environnement d'utilisation",

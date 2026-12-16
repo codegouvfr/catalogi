@@ -73,6 +73,9 @@ export type Props = {
     }[];
     attributeNames: SoftwareCatalogState.AttributeName[];
     onAttributeNameChange: (attribuetNames: SoftwareCatalogState.AttributeName[]) => void;
+
+    status: string | undefined;
+    onStatusChange: (status: string | undefined) => void;
 };
 
 export function SoftwareCatalogControlled(props: Props) {
@@ -100,6 +103,8 @@ export function SoftwareCatalogControlled(props: Props) {
         programmingLanguageOptions,
         programmingLanguage,
         onProgrammingLanguageChange,
+        status,
+        onStatusChange,
         ...rest
     } = props;
 
@@ -128,6 +133,8 @@ export function SoftwareCatalogControlled(props: Props) {
                 programmingLanguage={programmingLanguage}
                 programmingLanguageOptions={programmingLanguageOptions}
                 onProgrammingLanguageChange={onProgrammingLanguageChange}
+                status={status}
+                onStatusChange={onStatusChange}
             />
             <div>
                 <div className={classes.header}>
