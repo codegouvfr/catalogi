@@ -192,13 +192,15 @@ export function createSillApi(params: { url: string }): SillApi {
             await trpcClient.updateUserProfile.mutate(params).catch(errorHandler);
             sillApi.getUsers.clear();
         },
-        unreferenceSoftware: async params => {
-            const newStatus = await trpcClient.unreferenceSoftware
+        changeSoftwareStatuses: async params => {
+            const out = await trpcClient.changeSoftwareStatuses
                 .mutate(params)
                 .catch(errorHandler);
 
+            // Statuses may have changed: the software list is stale.
             sillApi.getSoftwareList.clear();
-            return newStatus;
+
+            return out;
         },
         getAttributeDefinitions: memoize(
             () => trpcClient.getAttributeDefinitions.query(),

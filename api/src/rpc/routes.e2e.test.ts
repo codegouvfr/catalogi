@@ -729,30 +729,22 @@ describe("RPC e2e tests", () => {
             expect(software.protections?.statusChanging?.updatedAt).toEqual(expect.any(String));
         });
 
-        it("prevents non-admins from unreferencing protected software", async () => {
+        it("reports protected software as failed when changing statuses", async () => {
             ({ kyselyDb } = await createTestCaller({ currentUser: undefined }));
             await resetDB(kyselyDb);
-            ({ apiCaller, kyselyDb } = await createTestCaller({ db: kyselyDb, currentUser: defaultUser }));
+            ({ apiCaller, kyselyDb } = await createTestCaller({ db: kyselyDb, currentUser: adminUser }));
             const softwareId = await insertSoftwareWithProtections({
                 name: "Unreference protection test",
                 protections: { statusChanging: { isProtected: true } }
             });
 
-            await expect(apiCaller.unreferenceSoftware({ softwareId, reason: "Remove it" })).rejects.toThrow(
-                "Software is protected from changing status"
-            );
-        });
-
-        it("allows admins to unreference protected software", async () => {
-            ({ kyselyDb } = await createTestCaller({ currentUser: undefined }));
-            await resetDB(kyselyDb);
-            ({ apiCaller, kyselyDb } = await createTestCaller({ db: kyselyDb, currentUser: adminUser }));
-            const softwareId = await insertSoftwareWithProtections({
-                name: "Admin unreference test",
-                protections: { statusChanging: { isProtected: true } }
+            const { failedSoftwareIds } = await apiCaller.changeSoftwareStatuses({
+                softwareIds: [softwareId],
+                statusName: "archived",
+                reason: "Remove it"
             });
 
-            await apiCaller.unreferenceSoftware({ softwareId, reason: "Admin removal" });
+            expect(failedSoftwareIds).toEqual([softwareId]);
 
             const software = await kyselyDb
                 .selectFrom("softwares")
@@ -760,6 +752,31 @@ describe("RPC e2e tests", () => {
                 .where("id", "=", softwareId)
                 .executeTakeFirstOrThrow();
 
+            expect(software.status.name).not.toBe("archived");
+        });
+
+        it("allows admins to archive software via changeSoftwareStatuses", async () => {
+            ({ kyselyDb } = await createTestCaller({ currentUser: undefined }));
+            await resetDB(kyselyDb);
+            ({ apiCaller, kyselyDb } = await createTestCaller({ db: kyselyDb, currentUser: adminUser }));
+            const softwareId = await insertSoftwareWithProtections({
+                name: "Admin unreference test",
+                protections: { statusChanging: { isProtected: false } }
+            });
+
+            await apiCaller.changeSoftwareStatuses({
+                softwareIds: [softwareId],
+                statusName: "archived",
+                reason: "Admin removal"
+            });
+
+            const software = await kyselyDb
+                .selectFrom("softwares")
+                .selectAll()
+                .where("id", "=", softwareId)
+                .executeTakeFirstOrThrow();
+
+            expect(software.status.name).toBe("archived");
             expect(software.status.changed).toMatchObject({
                 reason: "Admin removal",
                 changedByUserId: adminUser.id

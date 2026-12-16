@@ -180,7 +180,8 @@ export const protectedThunks = {
                         action.actionName === "mergeOrderChanged") ||
                     (action.usecaseName === "adminWorkflow" &&
                         (action.actionName === "workflowRunCompleted" ||
-                            action.actionName === "externalDataRefreshed")),
+                            action.actionName === "externalDataRefreshed" ||
+                            action.actionName === "statusChangeCompleted")),
                 () => initialize()
             );
         }

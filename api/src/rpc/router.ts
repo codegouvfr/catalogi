@@ -26,7 +26,8 @@ import {
     UserWithId
 } from "../core/usecases/readWriteSillData";
 import type { Os, RuntimePlatform } from "../core/types";
-import type { SourceCategory } from "../core/adapters/dbApi/kysely/kysely.database";
+import type { SourceCategory, Status } from "../core/adapters/dbApi/kysely/kysely.database";
+import { softwareCatalogueStatusNames } from "../core/adapters/dbApi/kysely/kysely.database";
 import { projectVersion } from "../tools/projectVersion";
 import type { OptionalIfCanBeUndefined } from "../tools/OptionalIfCanBeUndefined";
 import type { Context } from "./context";
@@ -38,7 +39,6 @@ import { getInvalidCustomAttributeNames } from "../core/usecases/getInvalidCusto
 import {
     ProtectionReasonRequiredError,
     SoftwareAlreadyExistsError,
-    SoftwareChangingStatusProtectedError,
     SoftwareEditionProtectedError,
     SoftwareNotFoundError
 } from "../core/usecases/softwareErrors";
@@ -525,43 +525,49 @@ export function createRouter(params: {
 
                 await dbApi.user.update({ ...currentUser, email: newEmail });
             }),
-        "unreferenceSoftware": adminProcedure
+        "changeSoftwareStatuses": adminProcedure
             .input(
                 z.object({
-                    "softwareId": z.number(),
-                    "reason": z.string()
+                    "softwareIds": z
+                        .array(z.number().int().positive())
+                        .min(1)
+                        .refine(ids => new Set(ids).size === ids.length, "softwareIds must be unique"),
+                    "statusName": z.enum(softwareCatalogueStatusNames),
+                    "reason": z.string().optional()
                 })
             )
             .mutation(async ({ ctx: { currentUser }, input }) => {
-                const { softwareId, reason } = input;
-
-                try {
-                    const software = await dbApi.software.getDetails(softwareId);
-                    if (!software) throw new SoftwareNotFoundError();
-
-                    const result = await dbApi.software.changeCatalogStatus({
-                        statusName: "archived",
-                        softwareId,
-                        reason,
-                        recommendedVersion:
-                            software.customAttributes?.recommendedVersion?.toString() ??
-                            software.latestVersion?.version ??
-                            undefined,
-                        time: new Date().toISOString(),
-                        changedByUserId: currentUser.id
-                    });
-                    return result;
-                } catch (e) {
-                    if (e instanceof SoftwareNotFoundError) {
-                        throw new TRPCError({ "code": "NOT_FOUND", "message": e.message });
+                const { softwareIds, statusName, reason } = input;
+                const failedSoftwareIds: number[] = [];
+                let status: Status | undefined;
+                for (const softwareId of softwareIds) {
+                    try {
+                        const software = await dbApi.software.getDetails(softwareId);
+                        if (!software) {
+                            failedSoftwareIds.push(softwareId);
+                            continue;
+                        }
+                        status = await dbApi.software.changeCatalogStatus({
+                            statusName,
+                            softwareId,
+                            reason: reason ?? `Status changed to "${statusName}" from the admin workflow page`,
+                            recommendedVersion:
+                                software.customAttributes?.recommendedVersion?.toString() ??
+                                software.latestVersion?.version ??
+                                undefined,
+                            time: new Date().toISOString(),
+                            changedByUserId: currentUser.id
+                        });
+                    } catch {
+                        failedSoftwareIds.push(softwareId);
                     }
-                    if (e instanceof SoftwareChangingStatusProtectedError) {
-                        throw new TRPCError({ "code": "FORBIDDEN", "message": e.message });
-                    }
-                    throw e;
                 }
+                return {
+                    "message": `Status "${statusName}" applied to ${softwareIds.length - failedSoftwareIds.length}/${softwareIds.length} software packages.`,
+                    failedSoftwareIds,
+                    status
+                };
             }),
-
         "getAttributeDefinitions": loggedProcedure.query(() => dbApi.attributeDefinition.getAll()),
 
         "createAttributeDefinition": adminProcedure.input(zAttributeDefinitionCreate).mutation(async ({ input }) => {

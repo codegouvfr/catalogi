@@ -120,9 +120,9 @@ export type SillApi = {
     updateUserProfile: (
         params: TrpcRouterInput["updateUserProfile"]
     ) => Promise<TrpcRouterOutput["updateUserProfile"]>;
-    unreferenceSoftware: (
-        params: TrpcRouterInput["unreferenceSoftware"]
-    ) => Promise<TrpcRouterOutput["unreferenceSoftware"]>;
+    changeSoftwareStatuses: (
+        params: TrpcRouterInput["changeSoftwareStatuses"]
+    ) => Promise<TrpcRouterOutput["changeSoftwareStatuses"]>;
     getAttributeDefinitions: {
         (
             params: TrpcRouterInput["getAttributeDefinitions"]

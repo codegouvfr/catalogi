@@ -151,12 +151,13 @@ export const thunks = {
 
             dispatch(actions.unreferencingStarted());
 
-            const newStatus = await sillApi.unreferenceSoftware({
-                softwareId: state.software.id,
+            const { status: newStatus } = await sillApi.changeSoftwareStatuses({
+                softwareIds: [state.software.id],
+                statusName: "archived",
                 reason
             });
 
-            dispatch(actions.unreferencingCompleted({ status: newStatus }));
+            dispatch(actions.unreferencingCompleted({ status: newStatus! }));
         }
 } satisfies Thunks;
 
