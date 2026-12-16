@@ -177,7 +177,9 @@ export const protectedThunks = {
                     (action.usecaseName === "softwareDetails" &&
                         action.actionName === "unreferencingCompleted") ||
                     (action.usecaseName === "adminSources" &&
-                        action.actionName === "mergeOrderChanged"),
+                        action.actionName === "mergeOrderChanged") ||
+                    (action.usecaseName === "adminWorkflow" &&
+                        action.actionName === "workflowRunCompleted"),
                 () => initialize()
             );
         }

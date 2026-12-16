@@ -1900,10 +1900,37 @@
                         },
                         "subtitle": {
                             "type": "string"
+                        },
+                        "scriptLabel": {
+                            "type": "string"
+                        },
+                        "noScripts": {
+                            "type": "string"
+                        },
+                        "scriptsLoadFailed": {
+                            "type": "string"
+                        },
+                        "runButton_one": {
+                            "type": "string"
+                        },
+                        "runButton_other": {
+                            "type": "string"
+                        },
+                        "running": {
+                            "type": "string"
                         }
                     },
                     "additionalProperties": false,
-                    "required": ["title", "subtitle"]
+                    "required": [
+                        "title",
+                        "subtitle",
+                        "scriptLabel",
+                        "noScripts",
+                        "scriptsLoadFailed",
+                        "runButton_one",
+                        "runButton_other",
+                        "running"
+                    ]
                 },
                 "sources": {
                     "type": "object",

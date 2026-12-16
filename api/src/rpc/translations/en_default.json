@@ -469,7 +469,13 @@
         "workflowTab": "Workflow",
         "workflow": {
             "title": "Software workflow",
-            "subtitle": "Review software by status and run workflow scripts in batch."
+            "subtitle": "Review software by status and run workflow scripts in batch.",
+            "scriptLabel": "Script",
+            "noScripts": "No script available.",
+            "scriptsLoadFailed": "Could not load the scripts.",
+            "runButton_one": "Run on {{count}} selected software",
+            "runButton_other": "Run on {{count}} selected software",
+            "running": "Running…"
         },
         "sources": {
             "intro": "External systems Catalogi fetches software data from.",

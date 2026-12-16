@@ -476,7 +476,13 @@
         "workflowTab": "Workflow",
         "workflow": {
             "title": "Workflow des logiciels",
-            "subtitle": "Revue des logiciels par statut et exécution de scripts de workflow en lot."
+            "subtitle": "Revue des logiciels par statut et exécution de scripts de workflow en lot.",
+            "scriptLabel": "Script",
+            "noScripts": "Aucun script disponible.",
+            "scriptsLoadFailed": "Impossible de charger les scripts.",
+            "runButton_one": "Lancer sur {{count}} logiciel sélectionné",
+            "runButton_other": "Lancer sur {{count}} logiciels sélectionnés",
+            "running": "Exécution en cours…"
         },
         "sources": {
             "intro": "Systèmes externes dont Catalogi récupère les données des logiciels.",

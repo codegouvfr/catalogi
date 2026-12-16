@@ -272,8 +272,16 @@ export function createSillApi(params: { url: string }): SillApi {
                 throw error;
             }),
         getStatusWorkflowScripts: () => trpcClient.getStatusWorkflowScripts.query(),
-        runStatusWorkflowScript: params =>
-            trpcClient.runStatusWorkflowScript.mutate(params).catch(errorHandler)
+        runStatusWorkflowScript: async params => {
+            const out = await trpcClient.runStatusWorkflowScript
+                .mutate(params)
+                .catch(errorHandler);
+
+            // Statuses may have changed: the software list is stale.
+            sillApi.getSoftwareList.clear();
+
+            return out;
+        }
     };
 
     return sillApi;

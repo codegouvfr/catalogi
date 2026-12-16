@@ -13,6 +13,7 @@ export { type Language, type LocalizedString, languages } from "../core/ports/Ge
 export {
     USER_INPUT_SOURCE_SLUG,
     DROPPED_STATUS,
+    softwareCatalogueStatusNames,
     type ExternalDataOriginKind
 } from "../core/adapters/dbApi/kysely/kysely.database";
 export type { SoftwareData, SoftwareDetail, SoftwareSourceData } from "../core/usecases/readWriteSillData/types";
