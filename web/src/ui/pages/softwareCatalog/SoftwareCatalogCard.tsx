@@ -50,7 +50,10 @@ type SoftwareWithCounts = BaseSoftwareProps & {
 type SoftwareFromList = BaseSoftwareProps &
     Pick<
         ApiTypes.SoftwareInList,
-        "userAndReferentCountByOrganization" | "operatingSystems" | "runtimePlatforms"
+        | "userAndReferentCountByOrganization"
+        | "operatingSystems"
+        | "runtimePlatforms"
+        | "status"
     >;
 
 export type Props = {
@@ -97,6 +100,14 @@ export const SoftwareCatalogCard = memo(({ className, software }: Props) => {
     const isInstallableOnUserComputer =
         operatingSystems?.windows || operatingSystems?.linux || operatingSystems?.mac;
     const ui = useCoreState("uiConfig", "main");
+    const { currentUser } = useCoreState("userAuthentication", "currentUser");
+
+    // Admins see the full list: flag entries hidden from the catalog by shownStatuses.
+    const isOutOfCatalog =
+        currentUser?.role === "admin" &&
+        isSoftwareFromList(software) &&
+        ui?.uiConfig !== undefined &&
+        !ui.uiConfig.catalog.shownStatuses.includes(software.status.name);
 
     const { t } = useTranslation();
     const { resolveLocalizedString } = useResolveLocalizedString();
@@ -125,6 +136,11 @@ export const SoftwareCatalogCard = memo(({ className, software }: Props) => {
                         <div className={cx(classes.titleContainer)}>
                             <h3 className={cx(classes.title)}>{softwareName}</h3>
                             <div className={cx(classes.titleActionsContainer)}>
+                                {isOutOfCatalog && (
+                                    <span className={cx(classes.outOfCatalogBadge)}>
+                                        {t("softwareCatalogCard.outOfCatalog")}
+                                    </span>
+                                )}
                                 {isInstallableOnUserComputer && (
                                     <Tooltip
                                         title={t("softwareCatalogCard.hasDesktopApp")}
@@ -313,6 +329,21 @@ const useStyles = tss
             WebkitLineClamp: "1",
             whiteSpace: "pre-wrap",
             overflow: "hidden"
+        },
+        outOfCatalogBadge: {
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "50%",
+            padding: fr.spacing("1v"),
+            backgroundColor: fr.colors.decisions.background.flat.redMarianne.default,
+            color: fr.colors.decisions.text.inverted.blueFrance.default,
+            fontSize: "0.6rem",
+            fontWeight: 700,
+            lineHeight: 1.1,
+            textAlign: "center",
+            maxWidth: "4.5rem",
+            maxHeight: "4.5rem"
         },
         titleActionsContainer: {
             display: "flex",

@@ -197,7 +197,8 @@
         "isFromFrenchPublicService": "This software is from French public service",
         "isPresentInSupportMarket": "This software is present in support market",
         "youAreUser": "You're using it",
-        "youAreReferent": "You are referent"
+        "youAreReferent": "You are referent",
+        "outOfCatalog": "Out of catalog"
     },
     "softwareCatalogControlled": {
         "searchResults": "{{count}} free software",

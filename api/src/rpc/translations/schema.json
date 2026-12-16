@@ -829,6 +829,9 @@
                 },
                 "youAreReferent": {
                     "type": "string"
+                },
+                "outOfCatalog": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
@@ -839,7 +842,8 @@
                 "isFromFrenchPublicService",
                 "isPresentInSupportMarket",
                 "youAreUser",
-                "youAreReferent"
+                "youAreReferent",
+                "outOfCatalog"
             ]
         },
         "softwareCatalogControlled": {
