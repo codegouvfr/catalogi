@@ -1934,6 +1934,30 @@
                         "selectSoftware": {
                             "type": "string"
                         },
+                        "selectAll": {
+                            "type": "string"
+                        },
+                        "deselectAll": {
+                            "type": "string"
+                        },
+                        "automaticActionLabel": {
+                            "type": "string"
+                        },
+                        "manualActionLabel": {
+                            "type": "string"
+                        },
+                        "manualActionPlaceholder": {
+                            "type": "string"
+                        },
+                        "applyStatus": {
+                            "type": "string"
+                        },
+                        "refreshAll": {
+                            "type": "string"
+                        },
+                        "statusChangeAccepted": {
+                            "type": "string"
+                        },
                         "pageOf": {
                             "type": "string"
                         },
@@ -1968,6 +1992,14 @@
                         "neverFetched",
                         "selectAllOnPage",
                         "selectSoftware",
+                        "selectAll",
+                        "deselectAll",
+                        "automaticActionLabel",
+                        "manualActionLabel",
+                        "manualActionPlaceholder",
+                        "applyStatus",
+                        "refreshAll",
+                        "statusChangeAccepted",
                         "pageOf",
                         "pageSizeLabel",
                         "runAccepted",

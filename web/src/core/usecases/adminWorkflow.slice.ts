@@ -20,6 +20,8 @@ export type State = {
     page: number;
     isRefreshingExternalData: boolean;
     lastRefreshMessage: string | undefined;
+    isChangingStatus: boolean;
+    lastStatusChangeMessage: string | undefined;
 };
 
 export const pageSizeOptions = [10, 20, 50, 100] as const;
@@ -38,7 +40,9 @@ export const { reducer, actions } = createUsecaseActions({
         pageSize: defaultPageSize,
         page: defaultPage,
         isRefreshingExternalData: false,
-        lastRefreshMessage: undefined
+        lastRefreshMessage: undefined,
+        isChangingStatus: false,
+        lastStatusChangeMessage: undefined
     }),
     reducers: {
         fetchScriptsStarted: state => {
@@ -94,10 +98,23 @@ export const { reducer, actions } = createUsecaseActions({
         refreshExternalDataFailed: state => {
             state.isRefreshingExternalData = false;
         },
+        statusChangeStarted: state => {
+            state.isChangingStatus = true;
+            state.lastStatusChangeMessage = undefined;
+        },
+        statusChangeSucceeded: (state, action: { payload: { message: string } }) => {
+            state.isChangingStatus = false;
+            state.lastStatusChangeMessage = action.payload.message;
+        },
+        statusChangeFailed: state => {
+            state.isChangingStatus = false;
+        },
         // The software catalog reloads on it: statuses may have changed.
         workflowRunCompleted: () => {},
         // The software catalog reloads on it: external data may have changed.
-        externalDataRefreshed: () => {}
+        externalDataRefreshed: () => {},
+        // The software catalog reloads on it: statuses may have changed.
+        statusChangeCompleted: () => {}
     }
 });
 
@@ -161,6 +178,20 @@ export const thunks = {
             } finally {
                 // Statuses may have changed, even partially on batch failure.
                 dispatch(actions.workflowRunCompleted());
+            }
+        },
+    changeStatuses:
+        (params: TrpcRouterInput["changeSoftwareStatuses"]) =>
+        async (dispatch, _, { sillApi }) => {
+            dispatch(actions.statusChangeStarted());
+            try {
+                const { message } = await sillApi.changeSoftwareStatuses(params);
+                dispatch(actions.statusChangeSucceeded({ message }));
+            } catch {
+                dispatch(actions.statusChangeFailed());
+            } finally {
+                // Statuses may have changed, even partially on batch failure.
+                dispatch(actions.statusChangeCompleted());
             }
         }
 } satisfies Thunks;
