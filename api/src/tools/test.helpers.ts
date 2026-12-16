@@ -9,7 +9,9 @@ import { Database } from "../core/adapters/dbApi/kysely/kysely.database";
 import { ExternalDataOriginKind, SoftwareExternalDataOption } from "../lib/ApiTypes";
 import { testUiConfig } from "./fixtures/testUiConfig";
 
-export const testPgUrl = process.env.TEST_DATABASE_URL ?? "postgresql://catalogi:pg_password@localhost:5432/db";
+// Tests run against a dedicated database by default, so they never flush the dev one.
+export const testPgUrl =
+    process.env.TEST_DATABASE_URL ?? "postgresql://catalogi:pg_password@localhost:5432/catalogi_test";
 
 // Octokit sends its requests through the global fetch: GitHub API paths are answered with the
 // given recorded responses (404 when missing), other hosts still reach the network.
