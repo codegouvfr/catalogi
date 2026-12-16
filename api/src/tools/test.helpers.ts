@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { expect, vi } from "vitest";
-import { DeclarationFormData, InstanceFormData, SoftwareFormData, Source } from "../core/usecases/readWriteSillData";
+import { DeclarationFormData, InstanceFormData, SoftwareFormData, Source } from "../core/usecases/readWriteCatalogiData";
 import { Kysely } from "kysely";
 import { Database } from "../core/adapters/dbApi/kysely/kysely.database";
 import { ExternalDataOriginKind, SoftwareExternalDataOption } from "../lib/ApiTypes";
@@ -93,7 +93,7 @@ export const createSoftwareFormData = makeObjectFactory<SoftwareFormData>({
 export const createInstanceFormData = makeObjectFactory<InstanceFormData>({
     organization: "Default organization",
     targetAudience: "Default audience",
-    mainSoftwareSillId: 1,
+    mainSoftwareId: 1,
     instanceUrl: "https://example.com",
     isPublic: true
 });

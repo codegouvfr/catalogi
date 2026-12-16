@@ -5,7 +5,7 @@
 import { GetSoftwareExternalDataOptions, SoftwareExternalDataOption } from "../../ports/GetSoftwareExternalDataOptions";
 import { makeZenodoApi } from "./zenodoAPI";
 import { Zenodo } from "./zenodoAPI/type";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 
 export const getZenodoSoftwareOptions: GetSoftwareExternalDataOptions = async ({ source, queryString }) => {
     if (source.kind !== "Zenodo" && source.url !== "https://zenodo.org/")

@@ -42,7 +42,7 @@ export default function InstanceForm(props: Props) {
         isReady,
         step,
         initializationData,
-        allSillSoftwares,
+        allSoftwares,
         isSubmitting,
         isLastStep
     } = useCoreState("instanceForm", "main");
@@ -142,14 +142,14 @@ export default function InstanceForm(props: Props) {
                 <InstanceFormStep1
                     className={cx(classes.step, classes.step1)}
                     initialFormData={{
-                        mainSoftwareSillId: initializationData.mainSoftwareSillId
+                        mainSoftwareId: initializationData.mainSoftwareId
                     }}
-                    onSubmit={({ mainSoftwareSillId }) =>
+                    onSubmit={({ mainSoftwareId }) =>
                         instanceForm.completeStep1({
-                            mainSoftwareSillId
+                            mainSoftwareId
                         })
                     }
-                    allSillSoftwares={allSillSoftwares}
+                    allSoftwares={allSoftwares}
                     evtActionSubmit={evtActionSubmitStep.pipe(() => step === 1)}
                 />
                 <InstanceFormStep2

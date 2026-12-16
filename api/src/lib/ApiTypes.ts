@@ -44,7 +44,7 @@ export type {
     DeclarationFormData,
     InstanceFormData,
     Source
-} from "../core/usecases/readWriteSillData";
+} from "../core/usecases/readWriteCatalogiData";
 
 export type {
     CustomAttributes,
@@ -55,7 +55,7 @@ export type {
     AttributeOptionIcon,
     AttributeDefinition,
     AttributeDetailsSection
-} from "../core/usecases/readWriteSillData/attributeTypes";
+} from "../core/usecases/readWriteCatalogiData/attributeTypes";
 
 export type { UiConfig, ConfigurableUseCaseName } from "../core/uiConfigSchema";
 

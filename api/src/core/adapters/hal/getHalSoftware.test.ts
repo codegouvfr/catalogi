@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from "vitest";
 import { expectToEqual } from "../../../tools/test.helpers";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { getHalSoftwareExternal } from "./getHalSoftwareExternalData";
 import { getHalSoftwareOptions } from "./getHalSoftwareOptions";
 

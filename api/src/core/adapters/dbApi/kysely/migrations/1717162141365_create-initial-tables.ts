@@ -92,7 +92,7 @@ export async function up(db: Kysely<any>): Promise<void> {
     await db.schema
         .createTable("instances")
         .addColumn("id", "serial", col => col.primaryKey())
-        .addColumn("mainSoftwareSillId", "integer", col => col.notNull().references("softwares.id").onDelete("cascade"))
+        .addColumn("mainSoftwareId", "integer", col => col.notNull().references("softwares.id").onDelete("cascade"))
         .addColumn("addedByAgentId", "integer", col => col.notNull().references("agents.id"))
         .addColumn("organization", "text", col => col.notNull())
         .addColumn("targetAudience", "text", col => col.notNull())

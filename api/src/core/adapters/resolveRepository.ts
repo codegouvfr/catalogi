@@ -4,7 +4,7 @@
 
 import { Gitlab } from "@gitbeaker/rest";
 import type { RepositoryResolution, ResolveRepository } from "../ports/ResolveRepository";
-import type { Source } from "../usecases/readWriteSillData";
+import type { Source } from "../usecases/readWriteCatalogiData";
 import { repoAnalyser, type RepoType } from "../../tools/repoAnalyser";
 import { Octokit } from "@octokit/rest";
 

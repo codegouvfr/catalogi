@@ -7,7 +7,7 @@ import type {
     GetSoftwareExternalDataOptions,
     SoftwareExternalDataOption
 } from "../../ports/GetSoftwareExternalDataOptions";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { convertSourceConfigToBaseRequestOptions } from "../../../tools/sourceConfig";
 
 const gitLabSoftwareToExternalOption =

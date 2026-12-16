@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { GetSoftwareFormData } from "../../ports/GetSoftwareFormData";
-import { SoftwareFormData } from "../../usecases/readWriteSillData";
+import { SoftwareFormData } from "../../usecases/readWriteCatalogiData";
 import { makeWikidataAPIAgent } from "./ApiAgent";
 import { WikidataFetchError } from "./ApiAgent/entity";
 

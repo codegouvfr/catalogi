@@ -4,7 +4,7 @@
 
 import { Kysely, sql } from "kysely";
 import { UserRepository } from "../../../ports/DbApiV2";
-import { UserWithId } from "../../../usecases/readWriteSillData";
+import { UserWithId } from "../../../usecases/readWriteCatalogiData";
 import type { Os } from "../../../types";
 import type { Database } from "./kysely.database";
 import { jsonBuildObject, jsonStripNulls } from "./kysely.utils";

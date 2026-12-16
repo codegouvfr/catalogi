@@ -53,8 +53,8 @@ export const thunks = {};
 export const protectedThunks = {
     initialize:
         () =>
-        async (dispatch, _, { sillApi }) => {
-            const lookupSource = await sillApi.getLookupSource();
+        async (dispatch, _, { catalogiApi }) => {
+            const lookupSource = await catalogiApi.getLookupSource();
             dispatch(actions.fetchLookupSourceSucceeded({ lookupSource }));
         }
 } satisfies Thunks;

@@ -12,14 +12,14 @@ export const protectedThunks = {
     initialize:
         () =>
         async (...args) => {
-            const [dispatch, , { sillApi, evtAction }] = args;
+            const [dispatch, , { catalogiApi, evtAction }] = args;
 
             const init = async () => {
                 const [{ referentCount }, softwares, registeredUserCount] =
                     await Promise.all([
-                        sillApi.getTotalReferentCount(),
-                        sillApi.getSoftwareList(),
-                        sillApi.getRegisteredUserCount()
+                        catalogiApi.getTotalReferentCount(),
+                        catalogiApi.getSoftwareList(),
+                        catalogiApi.getRegisteredUserCount()
                     ]);
 
                 dispatch(

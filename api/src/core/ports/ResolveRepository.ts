@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { ForgeKind } from "../usecases/ensureForgeSource";
-import type { Source } from "../usecases/readWriteSillData";
+import type { Source } from "../usecases/readWriteCatalogiData";
 
 export type ResolvedRepository = {
     forgeKind: ForgeKind;

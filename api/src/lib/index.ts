@@ -15,7 +15,7 @@ export {
     DROPPED_STATUS,
     type ExternalDataOriginKind
 } from "../core/adapters/dbApi/kysely/kysely.database";
-export type { SoftwareData, SoftwareDetail, SoftwareSourceData } from "../core/usecases/readWriteSillData/types";
+export type { SoftwareData, SoftwareDetail, SoftwareSourceData } from "../core/usecases/readWriteCatalogiData/types";
 
 import type * as ApiTypes from "./ApiTypes";
 
@@ -27,7 +27,7 @@ export {
     attributeDetailsSections,
     attributeOptionIcons,
     getDetailsSubsectionKey
-} from "../core/usecases/readWriteSillData/attributeTypes";
+} from "../core/usecases/readWriteCatalogiData/attributeTypes";
 export { maxSourceSettingMs } from "../core/usecases/sourceConfiguration";
 export { uiConfigSchema } from "../core/uiConfigSchema";
 export { isHttpUrl } from "../tools/isHttpUrl";

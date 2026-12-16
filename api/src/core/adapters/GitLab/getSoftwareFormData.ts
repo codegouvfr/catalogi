@@ -6,7 +6,7 @@ import memoize from "memoizee";
 import { Gitlab } from "@gitbeaker/rest";
 
 import { GetSoftwareFormData } from "../../ports/GetSoftwareFormData";
-import { SoftwareFormData, Source } from "../../usecases/readWriteSillData";
+import { SoftwareFormData, Source } from "../../usecases/readWriteCatalogiData";
 import { resolveOsAndPlatforms } from "../../utils";
 import { resolveExternalReferenceToProject } from "./api/utils";
 import { convertSourceConfigToBaseRequestOptions } from "../../../tools/sourceConfig";

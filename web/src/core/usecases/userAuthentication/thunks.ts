@@ -9,11 +9,11 @@ import { apiUrl } from "urls";
 export const thunks = {
     getCurrentUser:
         () =>
-        async (dispatch, getState, { sillApi }) => {
+        async (dispatch, getState, { catalogiApi }) => {
             const state = getState()[name];
             if (state.stateDescription === "ready" || state.isInitializing) return;
             dispatch(actions.initializationStarted());
-            const currentUser = await sillApi.getCurrentUser();
+            const currentUser = await catalogiApi.getCurrentUser();
             dispatch(actions.initialized({ currentUser: currentUser ?? null }));
         },
     login: () => async () => {

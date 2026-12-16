@@ -24,7 +24,7 @@ export const thunks = {
                   }
         ) =>
         async (...args) => {
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             {
                 const state = getState()[name];
@@ -70,7 +70,7 @@ export const thunks = {
                     break;
                 case "update":
                     {
-                        const software = await sillApi.getSoftwareDetails({
+                        const software = await catalogiApi.getSoftwareDetails({
                             softwareId: params.softwareId
                         });
 
@@ -91,7 +91,7 @@ export const thunks = {
 
                         dispatch(
                             actions.initializedForUpdate({
-                                softwareSillId: software.id,
+                                softwareId: software.id,
                                 dataBySource: software.dataBySource,
                                 formData: {
                                     step1: {
@@ -204,7 +204,7 @@ export const thunks = {
         async (...args) => {
             const { formDataStep4 } = props;
 
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             const rootState = getState();
             const state = rootState[name];
@@ -264,12 +264,12 @@ export const thunks = {
             dispatch(actions.submissionStarted());
 
             try {
-                await (state.softwareSillId !== undefined
-                    ? sillApi.updateSoftware({
-                          softwareSillId: state.softwareSillId,
+                await (state.softwareId !== undefined
+                    ? catalogiApi.updateSoftware({
+                          softwareId: state.softwareId,
                           formData
                       })
-                    : sillApi.createSoftware({
+                    : catalogiApi.createSoftware({
                           formData
                       }));
 
@@ -290,9 +290,9 @@ export const thunks = {
         async (...args) => {
             const { queryString, language } = props;
 
-            const [, , { sillApi }] = args;
+            const [, , { catalogiApi }] = args;
 
-            return await sillApi.getExternalSoftwareOptions({ queryString, language });
+            return await catalogiApi.getExternalSoftwareOptions({ queryString, language });
         },
     resolveRepoUrl:
         (props: { url: string }) =>
@@ -301,7 +301,7 @@ export const thunks = {
 
             const [, , extraArg] = args;
 
-            return extraArg.sillApi.resolveRepoUrl({ url });
+            return extraArg.catalogiApi.resolveRepoUrl({ url });
         },
     getAutofillData:
         (props: { externalId: string }) =>
@@ -310,7 +310,7 @@ export const thunks = {
 
             const [, , extraArg] = args;
 
-            return extraArg.sillApi.getSoftwareFormAutoFillDataFromExternalSoftwareAndOtherSources(
+            return extraArg.catalogiApi.getSoftwareFormAutoFillDataFromExternalSoftwareAndOtherSources(
                 { externalId }
             );
         }

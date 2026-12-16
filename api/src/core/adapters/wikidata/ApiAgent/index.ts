@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { convertSourceConfigToRequestInit } from "../../../../tools/sourceConfig";
-import { Source } from "../../../usecases/readWriteSillData";
+import { Source } from "../../../usecases/readWriteCatalogiData";
 import { fetchEntity, fetchEntityAliasesEn } from "./entity";
 import { getOrganisationFromApi } from "./getOrganisation";
 import { getLicenses } from "./getLicenses";

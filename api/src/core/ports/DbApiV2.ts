@@ -18,13 +18,13 @@ import type {
     SoftwareDetail,
     SoftwareInList,
     UserWithId
-} from "../usecases/readWriteSillData";
+} from "../usecases/readWriteCatalogiData";
 import type { OmitFromExisting } from "../utils";
 import type { CompiledData } from "./CompileData";
 
 import type { SoftwareExternal } from "../types/SoftwareTypes";
 import type { SourceConfig, UserRole } from "../adapters/dbApi/kysely/kysely.database";
-import type { AttributeDefinition } from "../usecases/readWriteSillData/attributeTypes";
+import type { AttributeDefinition } from "../usecases/readWriteCatalogiData/attributeTypes";
 import type { UiConfig } from "../uiConfigSchema";
 import { SoftwareExternalDataOption } from "./GetSoftwareExternalDataOptions";
 import type { Os, RuntimePlatform } from "../types";
@@ -97,7 +97,7 @@ export interface SoftwareRepository {
         softwareId: number;
     }) => Promise<{ sourceSlug: string; externalId: string; softwareId: number | undefined }[]>;
     countAddedByUser: (params: { userId: number }) => Promise<number>;
-    getAllSillSoftwareExternalIds: (sourceSlug: string) => Promise<string[]>;
+    getAllSoftwareExternalIds: (sourceSlug: string) => Promise<string[]>;
     changeCatalogStatus: (params: {
         statusName: SoftwareCatalogueStatusNames;
         softwareId: number;

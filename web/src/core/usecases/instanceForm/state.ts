@@ -30,7 +30,7 @@ namespace State {
             | {
                   type: "update";
                   instanceId: number;
-                  mainSoftwareSillId: number;
+                  mainSoftwareId: number;
                   organization: string;
                   instanceUrl: string | undefined;
                   isPublic: boolean;
@@ -38,19 +38,19 @@ namespace State {
               }
             | {
                   type: "navigated from software form";
-                  justRegisteredSoftwareSillId: number;
+                  justRegisteredSoftwareId: number;
                   userOrganization: string | null;
               }
             | undefined;
         step1Data:
             | {
-                  mainSoftwareSillId: number;
+                  mainSoftwareId: number;
               }
             | undefined;
         isSubmitting: boolean;
-        allSillSoftwares: {
+        allSoftwares: {
             name: string;
-            softwareSillId: number;
+            softwareId: number;
             description: string;
         }[];
     };
@@ -76,15 +76,15 @@ export const { reducer, actions } = createUsecaseActions({
             }: {
                 payload: {
                     preFillData: State.Ready["preFillData"];
-                    allSillSoftwares: {
+                    allSoftwares: {
                         name: string;
-                        softwareSillId: number;
+                        softwareId: number;
                         description: string;
                     }[];
                 };
             }
         ) => {
-            const { preFillData, allSillSoftwares } = payload;
+            const { preFillData, allSoftwares } = payload;
 
             return {
                 stateDescription: "ready",
@@ -92,7 +92,7 @@ export const { reducer, actions } = createUsecaseActions({
                 preFillData,
                 step1Data: undefined,
                 isSubmitting: false,
-                allSillSoftwares
+                allSoftwares
             };
         },
         cleared: () => ({

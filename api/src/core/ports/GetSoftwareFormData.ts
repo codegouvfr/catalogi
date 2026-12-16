@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import { SoftwareFormData, Source } from "../usecases/readWriteSillData";
+import { SoftwareFormData, Source } from "../usecases/readWriteCatalogiData";
 
 export type GetSoftwareFormData = (params: {
     externalId: string;

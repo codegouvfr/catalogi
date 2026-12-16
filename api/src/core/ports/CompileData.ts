@@ -6,7 +6,7 @@ import { SimilarSoftwareExternalData } from "./GetSoftwareExternalData";
 import { SchemaOrganization } from "../adapters/dbApi/kysely/kysely.database";
 import type { DatabaseDataType } from "./DbApiV2";
 import type { Os, RuntimePlatform } from "../types";
-import { CustomAttributes } from "../usecases/readWriteSillData/attributeTypes";
+import { CustomAttributes } from "../usecases/readWriteCatalogiData/attributeTypes";
 import { Dereferencing } from "../../rpc/publicApi/types";
 
 export type CompiledData<T extends "private" | "public"> = CompiledData.Software<T>[];

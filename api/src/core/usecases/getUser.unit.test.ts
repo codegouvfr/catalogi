@@ -10,7 +10,7 @@ import {
 } from "../adapters/dbApi/in-memory/createInMemoryUserRepository";
 import { UserRepository } from "../ports/DbApiV2";
 import { GetUser, makeGetUser } from "./getUser";
-import { UserWithId } from "./readWriteSillData/types";
+import { UserWithId } from "./readWriteCatalogiData/types";
 
 describe("getUser", () => {
     const privateUser: UserWithId = {

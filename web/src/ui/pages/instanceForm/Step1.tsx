@@ -15,19 +15,19 @@ import { AutocompleteInput } from "ui/shared/AutocompleteInput";
 export type Step1Props = {
     className?: string;
     initialFormData: {
-        mainSoftwareSillId: number | undefined;
+        mainSoftwareId: number | undefined;
     };
-    onSubmit: (formData: { mainSoftwareSillId: number }) => void;
-    allSillSoftwares: {
+    onSubmit: (formData: { mainSoftwareId: number }) => void;
+    allSoftwares: {
         name: string;
-        softwareSillId: number;
+        softwareId: number;
         description: string;
     }[];
     evtActionSubmit: NonPostableEvt<void>;
 };
 
 export function InstanceFormStep1(props: Step1Props) {
-    const { className, initialFormData, onSubmit, evtActionSubmit, allSillSoftwares } =
+    const { className, initialFormData, onSubmit, evtActionSubmit, allSoftwares } =
         props;
 
     const { t } = useTranslation();
@@ -39,22 +39,22 @@ export function InstanceFormStep1(props: Step1Props) {
     } = useForm<{
         mainSoftware: {
             name: string;
-            softwareSillId: number;
+            softwareId: number;
             description: string;
         };
         otherWikidataSoftwares: WikidataEntry[];
     }>({
         defaultValues: {
             mainSoftware: (() => {
-                const { mainSoftwareSillId } = initialFormData;
+                const { mainSoftwareId } = initialFormData;
 
-                if (mainSoftwareSillId === undefined) {
+                if (mainSoftwareId === undefined) {
                     return undefined;
                 }
 
-                const mainSoftware = allSillSoftwares.find(
+                const mainSoftware = allSoftwares.find(
                     software =>
-                        software.softwareSillId === initialFormData.mainSoftwareSillId
+                        software.softwareId === initialFormData.mainSoftwareId
                 );
 
                 assert(mainSoftware !== undefined);
@@ -83,7 +83,7 @@ export function InstanceFormStep1(props: Step1Props) {
             className={className}
             onSubmit={handleSubmit(data =>
                 onSubmit({
-                    mainSoftwareSillId: data.mainSoftware.softwareSillId
+                    mainSoftwareId: data.mainSoftware.softwareId
                 })
             )}
         >
@@ -93,7 +93,7 @@ export function InstanceFormStep1(props: Step1Props) {
                 control={control}
                 render={({ field }) => (
                     <AutocompleteInput
-                        options={allSillSoftwares}
+                        options={allSoftwares}
                         value={field.value}
                         onValueChange={value => field.onChange(value)}
                         getOptionLabel={entry => entry.name}

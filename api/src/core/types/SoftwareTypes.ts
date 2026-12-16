@@ -15,8 +15,8 @@ import type {
 } from "../adapters/dbApi/kysely/kysely.database";
 
 export type { SoftwareProtection, SoftwareProtections };
-import type { CustomAttributes } from "../usecases/readWriteSillData/attributeTypes";
-import type { Instance } from "../usecases/readWriteSillData/types";
+import type { CustomAttributes } from "../usecases/readWriteCatalogiData/attributeTypes";
+import type { Instance } from "../usecases/readWriteCatalogiData/types";
 
 export const osValues = ["windows", "linux", "mac", "android", "ios"] as const;
 

@@ -21,7 +21,7 @@ namespace SoftwareFormState {
         stateDescription: "ready";
         step: number;
         formData: Partial<FormData>;
-        softwareSillId?: number;
+        softwareId?: number;
         isSubmitting: boolean;
         /**
          * Per-source contributions for the software being edited. Used to render
@@ -80,7 +80,7 @@ export const { reducer, actions } = createUsecaseActions({
             id<SoftwareFormState.Ready>({
                 stateDescription: "ready",
                 formData: {},
-                softwareSillId: undefined,
+                softwareId: undefined,
                 step: 1,
                 isSubmitting: false,
                 dataBySource: []
@@ -116,7 +116,7 @@ export const { reducer, actions } = createUsecaseActions({
                         userInputOverrides: {}
                     }
                 },
-                softwareSillId: undefined,
+                softwareId: undefined,
                 step: 1,
                 isSubmitting: false,
                 dataBySource: []
@@ -128,18 +128,18 @@ export const { reducer, actions } = createUsecaseActions({
                 payload
             }: {
                 payload: {
-                    softwareSillId: number;
+                    softwareId: number;
                     formData: FormData;
                     dataBySource: ApiTypes.SoftwareSourceData[];
                 };
             }
         ) => {
-            const { formData, softwareSillId, dataBySource } = payload;
+            const { formData, softwareId, dataBySource } = payload;
 
             return {
                 stateDescription: "ready",
                 step: 1,
-                softwareSillId,
+                softwareId,
                 formData,
                 isSubmitting: false,
                 dataBySource

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { SchemaOrganization } from "../adapters/dbApi/kysely/kysely.database";
-import { Source } from "../usecases/readWriteSillData";
+import { Source } from "../usecases/readWriteCatalogiData";
 
 export type GetOrganization = (params: {
     organizationId: string;

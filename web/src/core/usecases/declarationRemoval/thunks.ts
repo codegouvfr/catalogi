@@ -11,11 +11,11 @@ export const thunks = {
         async (...args) => {
             const { declarationType, softwareId } = params;
 
-            const [dispatch, , { sillApi }] = args;
+            const [dispatch, , { catalogiApi }] = args;
 
             dispatch(actions.declarationRemovalStarted());
 
-            await sillApi.removeUserOrReferent({
+            await catalogiApi.removeUserOrReferent({
                 declarationType,
                 softwareId
             });

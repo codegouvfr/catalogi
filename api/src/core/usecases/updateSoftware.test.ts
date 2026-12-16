@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { beforeEach, describe, expect, it } from "vitest";
-import { SoftwareFormData } from "./readWriteSillData";
+import { SoftwareFormData } from "./readWriteCatalogiData";
 import { DbApiV2 } from "../ports/DbApiV2";
 import { Kysely } from "kysely";
 import { Database } from "../adapters/dbApi/kysely/kysely.database";

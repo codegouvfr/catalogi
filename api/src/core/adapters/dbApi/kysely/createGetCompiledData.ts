@@ -50,7 +50,7 @@ export const createGetCompiledData = (db: Kysely<Database>) => async (): Promise
         .selectFrom("softwares as s")
         .leftJoin("software_referents as referents", "s.id", "referents.softwareId")
         .leftJoin("software_users", "s.id", "software_users.softwareId")
-        .leftJoin("instances", "s.id", "instances.mainSoftwareSillId")
+        .leftJoin("instances", "s.id", "instances.mainSoftwareId")
         .leftJoin(
             "softwares__similar_software_external_datas",
             "softwares__similar_software_external_datas.softwareId",

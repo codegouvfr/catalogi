@@ -26,7 +26,7 @@ const initializationData = createSelector(
     ):
         | undefined
         | {
-              mainSoftwareSillId: number | undefined;
+              mainSoftwareId: number | undefined;
               organization: string | undefined;
               targetAudience: string | undefined;
               instanceUrl: string | undefined;
@@ -40,7 +40,7 @@ const initializationData = createSelector(
 
         if (preFillData === undefined) {
             return {
-                mainSoftwareSillId: undefined,
+                mainSoftwareId: undefined,
                 organization: undefined,
                 targetAudience: undefined,
                 instanceUrl: undefined,
@@ -51,7 +51,7 @@ const initializationData = createSelector(
         switch (preFillData.type) {
             case "update":
                 return {
-                    mainSoftwareSillId: preFillData.mainSoftwareSillId,
+                    mainSoftwareId: preFillData.mainSoftwareId,
                     organization: preFillData.organization,
                     targetAudience: preFillData.targetAudience,
                     instanceUrl: preFillData.instanceUrl,
@@ -59,7 +59,7 @@ const initializationData = createSelector(
                 };
             case "navigated from software form":
                 return {
-                    mainSoftwareSillId: preFillData.justRegisteredSoftwareSillId,
+                    mainSoftwareId: preFillData.justRegisteredSoftwareId,
                     organization: undefined,
                     instanceUrl: undefined,
                     targetAudience: undefined,
@@ -74,9 +74,9 @@ const isSubmitting = createSelector(
     readyState => readyState?.isSubmitting ?? false
 );
 
-const allSillSoftwares = createSelector(
+const allSoftwares = createSelector(
     readyState,
-    readyState => readyState?.allSillSoftwares
+    readyState => readyState?.allSoftwares
 );
 
 const isLastStep = createSelector(readyState, readyState => readyState?.step === 2);
@@ -87,10 +87,10 @@ const main = createSelector(
     isReady,
     step,
     initializationData,
-    allSillSoftwares,
+    allSoftwares,
     isSubmitting,
     isLastStep,
-    (isReady, step, initializationData, allSillSoftwares, isSubmitting, isLastStep) => {
+    (isReady, step, initializationData, allSoftwares, isSubmitting, isLastStep) => {
         if (!isReady)
             return {
                 isReady: false as const
@@ -98,7 +98,7 @@ const main = createSelector(
 
         assert(step !== undefined);
         assert(initializationData !== undefined);
-        assert(allSillSoftwares !== undefined);
+        assert(allSoftwares !== undefined);
         assert(isSubmitting !== undefined);
         assert(isLastStep !== undefined);
 
@@ -106,7 +106,7 @@ const main = createSelector(
             isReady: true as const,
             step,
             initializationData,
-            allSillSoftwares,
+            allSoftwares,
             isSubmitting,
             isLastStep
         };

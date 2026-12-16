@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { DbApiV2 } from "../ports/DbApiV2";
 import type { RepositoryResolution } from "../ports/ResolveRepository";
 import type { DiscoveredSource } from "./discoverSourcesByRepository";
-import type { Source, SoftwareSourceData } from "./readWriteSillData";
+import type { Source, SoftwareSourceData } from "./readWriteCatalogiData";
 import { makeResolveRepoUrl } from "./resolveRepoUrl";
 import { makeRepositoryCheckCache } from "./repositoryCheckCache";
 

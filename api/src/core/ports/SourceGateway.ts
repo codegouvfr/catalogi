@@ -8,7 +8,7 @@ import { GetSoftwareExternal } from "./GetSoftwareExternal";
 import { GetSoftwareExternalDataOptions } from "./GetSoftwareExternalDataOptions";
 import { GetSoftwareFormData } from "./GetSoftwareFormData";
 import { SearchOrganization } from "./SearchOrganization";
-import type { Source } from "../usecases/readWriteSillData";
+import type { Source } from "../usecases/readWriteCatalogiData";
 
 export type Feature = "software" | "softwareExtra";
 export type Features = Feature[];

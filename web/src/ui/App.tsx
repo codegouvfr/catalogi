@@ -63,7 +63,7 @@ export default function App() {
 function ContextualizedApp() {
     const route = useRoute();
 
-    const { userAuthentication, sillApiVersion } = useCore().functions;
+    const { userAuthentication, catalogiApiVersion } = useCore().functions;
     const { currentUser } = useCoreState("userAuthentication", "currentUser");
 
     const headerUserAuthenticationApi = useConst(() =>
@@ -131,7 +131,7 @@ function ContextualizedApp() {
                     })()}
                 </Suspense>
             </main>
-            <Footer version={sillApiVersion.getSillApiVersion()} />
+            <Footer version={catalogiApiVersion.getCatalogiApiVersion()} />
         </div>
     );
 }

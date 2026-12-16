@@ -6,7 +6,7 @@ import { Kysely } from "kysely";
 import { beforeEach, describe, expect, it, afterEach } from "vitest";
 import { expectPromiseToFailWith, expectToEqual, resetDB, testPgUrl, testSource } from "../../../../tools/test.helpers";
 import { DbUser, DbApiV2 } from "../../../ports/DbApiV2";
-import { DeclarationFormData, SoftwareFormData } from "../../../usecases/readWriteSillData";
+import { DeclarationFormData, SoftwareFormData } from "../../../usecases/readWriteCatalogiData";
 import { createKyselyPgDbApi } from "./createPgDbApi";
 import { Database } from "./kysely.database";
 import { createPgDialect } from "./kysely.dialect";
@@ -170,7 +170,7 @@ describe("pgDbApi", () => {
     });
 
     describe("software", () => {
-        it("gets softwares with getAll, and with getAllSillSoftwareExternalIds", async () => {
+        it("gets softwares with getAll, and with getAllSoftwareExternalIds", async () => {
             console.log("------ software scenario ------");
             const { softwareId, userId } = await insertSoftwareExternalDataAndSoftwareAndUser();
 
@@ -268,7 +268,7 @@ describe("pgDbApi", () => {
             });
 
             console.log("getting all sill software external ids");
-            const softwareExternalIds = await dbApi.software.getAllSillSoftwareExternalIds("wikidata");
+            const softwareExternalIds = await dbApi.software.getAllSoftwareExternalIds("wikidata");
             expect(softwareExternalIds).toHaveLength(2);
             expect(softwareExternalIds).include(externalIdForSource);
             expect(softwareExternalIds).include(similarExternalId);
@@ -365,7 +365,7 @@ describe("pgDbApi", () => {
             await dbApi.instance.create({
                 userId,
                 formData: {
-                    mainSoftwareSillId: softwareId,
+                    mainSoftwareId: softwareId,
                     organization: "test-orga",
                     targetAudience: "test-audience",
                     instanceUrl: "https://example.com",
@@ -378,7 +378,7 @@ describe("pgDbApi", () => {
 
             expectToEqual(instances[0], {
                 id: expect.any(Number),
-                mainSoftwareSillId: softwareId,
+                mainSoftwareId: softwareId,
                 organization: "test-orga",
                 targetAudience: "test-audience",
                 instanceUrl: "https://example.com",

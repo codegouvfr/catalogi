@@ -5,7 +5,7 @@
 import memoize from "memoizee";
 
 import { GetSoftwareFormData } from "../../ports/GetSoftwareFormData";
-import { SoftwareFormData, Source } from "../../usecases/readWriteSillData";
+import { SoftwareFormData, Source } from "../../usecases/readWriteCatalogiData";
 import { comptoirDuLibreApi } from "../comptoirDuLibreApi";
 import { ComptoirDuLibre } from "../../ports/ComptoirDuLibreApi";
 

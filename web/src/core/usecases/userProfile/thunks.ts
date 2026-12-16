@@ -13,7 +13,7 @@ export const thunks = {
         async (...args) => {
             const { email } = params;
 
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             const state = getState();
             const { currentUser } = state.userAuthentication;
@@ -31,12 +31,12 @@ export const thunks = {
 
             dispatch(actions.initializationStarted());
 
-            if (!currentUser && !(await sillApi.getIsUserProfilePublic({ email }))) {
+            if (!currentUser && !(await catalogiApi.getIsUserProfilePublic({ email }))) {
                 window.location.href = `${apiUrl}/auth/login`;
                 assert(false, "never");
             }
 
-            const { user } = await sillApi.getUser({ email });
+            const { user } = await catalogiApi.getUser({ email });
 
             assert(user !== undefined);
 

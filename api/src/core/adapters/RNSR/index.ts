@@ -4,7 +4,7 @@
 
 import { SourceGateway } from "../../ports/SourceGateway";
 import { checkHttpConnection } from "../checkHttpConnection";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { getOrganisationFromRNSRApi } from "./API/get";
 
 export type RNSRSourceGateway = SourceGateway & {

@@ -21,14 +21,14 @@ type Props = {
 export default function Redirect(props: Props) {
     const { className, route } = props;
 
-    const softwareNameBySillId = useCoreState("redirect", "softwareNameBySillId");
+    const softwareNameBySoftwareId = useCoreState("redirect", "softwareNameBySoftwareId");
 
-    const sillIdBySoftwareName = Object.fromEntries(
-        Object.entries(softwareNameBySillId).map(([id, name]) => [name, parseInt(id)])
+    const softwareIdBySoftwareName = Object.fromEntries(
+        Object.entries(softwareNameBySoftwareId).map(([id, name]) => [name, parseInt(id)])
     );
 
     const getSoftwareIdByNameOrRedirect404 = (name: string): number | undefined => {
-        const softwareId = sillIdBySoftwareName[name];
+        const softwareId = softwareIdBySoftwareName[name];
         if (softwareId === undefined) {
             routes.page404().replace();
         }
@@ -58,7 +58,7 @@ export default function Redirect(props: Props) {
                         return;
                     }
 
-                    const softwareName = softwareNameBySillId[softwareId];
+                    const softwareName = softwareNameBySoftwareId[softwareId];
 
                     if (softwareName === undefined) {
                         routes.page404().replace();

@@ -22,7 +22,7 @@ export const thunks = {
                   }
         ) =>
         async (...args) => {
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             const state = getState();
             const { currentUser } = state.userAuthentication;
@@ -42,22 +42,22 @@ export const thunks = {
 
             dispatch(actions.initializationStarted());
 
-            const softwares = await sillApi.getSoftwareList();
+            const softwares = await catalogiApi.getSoftwareList();
 
             const { resolveLocalizedString } = createResolveLocalizedString({
                 currentLanguage: "fr",
                 fallbackLanguage: "en"
             });
 
-            const allSillSoftwares = softwares.map(({ name, id, description }) => ({
+            const allSoftwares = softwares.map(({ name, id, description }) => ({
                 description: resolveLocalizedString(description),
-                softwareSillId: id,
+                softwareId: id,
                 name: resolveLocalizedString(name)
             }));
 
             switch (params.type) {
                 case "update":
-                    const instance = (await sillApi.getInstances()).find(
+                    const instance = (await catalogiApi.getInstances()).find(
                         instance => instance.id === params.instanceId
                     );
 
@@ -65,11 +65,11 @@ export const thunks = {
 
                     dispatch(
                         actions.initializationCompleted({
-                            allSillSoftwares,
+                            allSoftwares,
                             preFillData: {
                                 type: "update",
                                 instanceId: instance.id,
-                                mainSoftwareSillId: instance.mainSoftwareSillId,
+                                mainSoftwareId: instance.mainSoftwareId,
                                 organization: instance.organization,
                                 instanceUrl: instance.instanceUrl,
                                 isPublic: instance.isPublic,
@@ -89,17 +89,17 @@ export const thunks = {
 
                     assert(currentUser);
 
-                    const { user } = await sillApi.getUser({ email: currentUser.email });
+                    const { user } = await catalogiApi.getUser({ email: currentUser.email });
 
                     dispatch(
                         actions.initializationCompleted({
-                            allSillSoftwares,
+                            allSoftwares,
                             preFillData:
                                 software === undefined
                                     ? undefined
                                     : {
                                           type: "navigated from software form",
-                                          justRegisteredSoftwareSillId: software.id,
+                                          justRegisteredSoftwareId: software.id,
                                           userOrganization: user.organization
                                       }
                         })
@@ -124,15 +124,15 @@ export const thunks = {
             dispatch(actions.cleared());
         },
     completeStep1:
-        (props: { mainSoftwareSillId: number }) =>
+        (props: { mainSoftwareId: number }) =>
         (...args) => {
-            const { mainSoftwareSillId } = props;
+            const { mainSoftwareId } = props;
 
             const [dispatch] = args;
 
             dispatch(
                 actions.step1Completed({
-                    step1Data: { mainSoftwareSillId }
+                    step1Data: { mainSoftwareId }
                 })
             );
         },
@@ -146,7 +146,7 @@ export const thunks = {
         async (...args) => {
             const { targetAudience, instanceUrl, organization, isPublic } = props;
 
-            const [dispatch, getState, { sillApi }] = args;
+            const [dispatch, getState, { catalogiApi }] = args;
 
             const state = getState()[name];
 
@@ -157,7 +157,7 @@ export const thunks = {
             assert(step1Data !== undefined);
 
             const formData: ApiTypes.InstanceFormData = {
-                mainSoftwareSillId: step1Data.mainSoftwareSillId,
+                mainSoftwareId: step1Data.mainSoftwareId,
                 organization,
                 instanceUrl,
                 targetAudience,
@@ -172,20 +172,20 @@ export const thunks = {
             dispatch(actions.submissionStarted());
 
             if (instanceId !== undefined) {
-                await sillApi.updateInstance({
+                await catalogiApi.updateInstance({
                     formData,
                     instanceId
                 });
             } else {
                 instanceId = (
-                    await sillApi.createInstance({
+                    await catalogiApi.createInstance({
                         formData
                     })
                 ).instanceId;
             }
 
-            const software = (await sillApi.getSoftwareList()).find(
-                software => software.id === formData.mainSoftwareSillId
+            const software = (await catalogiApi.getSoftwareList()).find(
+                software => software.id === formData.mainSoftwareId
             );
 
             assert(software !== undefined);

@@ -5,7 +5,7 @@
 import { describe, expect, it, beforeAll } from "vitest";
 
 import { getGitHubSoftwareExternalData } from "./getExternalData";
-import { Source } from "../../usecases/readWriteSillData";
+import { Source } from "../../usecases/readWriteCatalogiData";
 import { stubGitHubApi } from "../../../tools/test.helpers";
 import catalogiGitHubResponses from "./fixtures/codegouvfr-catalogi.json";
 
