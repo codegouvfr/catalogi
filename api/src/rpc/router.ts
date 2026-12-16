@@ -26,7 +26,7 @@ import {
     UserWithId
 } from "../core/usecases/readWriteSillData";
 import type { Os, RuntimePlatform } from "../core/types";
-import type { SourceCategory } from "../core/adapters/dbApi/kysely/kysely.database";
+import { softwareCatalogueStatusNames, type SourceCategory } from "../core/adapters/dbApi/kysely/kysely.database";
 import { projectVersion } from "../tools/projectVersion";
 import type { OptionalIfCanBeUndefined } from "../tools/OptionalIfCanBeUndefined";
 import type { Context } from "./context";
@@ -184,9 +184,14 @@ export function createRouter(params: {
             const { configuration: _configuration, ...lookupSource } = await dbApi.source.getLookupSource();
             return lookupSource;
         }),
-        "getSoftwareList": loggedProcedure.query(async () => {
+        "getSoftwareList": loggedProcedure.query(async ({ ctx: { currentUser } }) => {
             const { catalog } = await dbApi.uiConfig.get();
-            return dbApi.software.getFullList({ status: catalog.shownStatuses });
+            // Admins get the full list (all statuses) so the status filter can be
+            // applied client-side on the review views; other users only see shownStatuses.
+            const isAdmin = currentUser?.role === "admin";
+            return dbApi.software.getFullList({
+                status: isAdmin ? [...softwareCatalogueStatusNames] : catalog.shownStatuses
+            });
         }),
         "getSoftwareDetails": loggedProcedure
             .input(z.object({ softwareId: z.number() }))
