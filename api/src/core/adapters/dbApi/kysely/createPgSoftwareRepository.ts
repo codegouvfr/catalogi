@@ -3,11 +3,16 @@
 // SPDX-License-Identifier: MIT
 
 import { Kysely, sql } from "kysely";
-import { DatabaseDataType, PopulatedExternalData, SoftwareRepository } from "../../../ports/DbApiV2";
+import {
+    DatabaseDataType,
+    PopulatedExternalData,
+    SoftwareRepository,
+    UiConfigRepository
+} from "../../../ports/DbApiV2";
 import type { LocalizedString } from "../../../ports/GetSoftwareExternalData";
 import { SoftwareInList, Software, SoftwareDetail, SoftwareSourceData } from "../../../usecases/readWriteSillData";
 import type { Os, RuntimePlatform, SimilarSoftware, SoftwareProtectionsData } from "../../../types";
-import { Database, DEFAULT_APP_STATUS, SHOWN_STATUS, Status, USER_INPUT_SOURCE_SLUG } from "./kysely.database";
+import { Database, DEFAULT_APP_STATUS, Status, USER_INPUT_SOURCE_SLUG } from "./kysely.database";
 import type { SoftwareCatalogueStatusNames } from "./kysely.database";
 import { stripNullOrUndefinedValues, transformNullToUndefined } from "./kysely.utils";
 import { mergeExternalData } from "./mergeExternalData";
@@ -75,7 +80,10 @@ type EnrichedSimilarRow = {
     isLibreSoftware: boolean | null;
 };
 
-const aggregateEnrichedSimilars = (rows: EnrichedSimilarRow[]): Record<number, SimilarSoftware[]> =>
+const aggregateEnrichedSimilars = (
+    rows: EnrichedSimilarRow[],
+    shownStatuses: SoftwareCatalogueStatusNames[]
+): Record<number, SimilarSoftware[]> =>
     rows.reduce(
         (acc, row) => ({
             ...acc,
@@ -90,7 +98,7 @@ const aggregateEnrichedSimilars = (rows: EnrichedSimilarRow[]): Record<number, S
                     isInCatalogi:
                         row.linkedSoftwareId !== null &&
                         !!row.linkedSoftwareStatus &&
-                        SHOWN_STATUS.includes(row.linkedSoftwareStatus.name),
+                        shownStatuses.includes(row.linkedSoftwareStatus.name),
                     softwareId: row.linkedSoftwareId ?? undefined
                 }
             ]
@@ -189,7 +197,11 @@ const buildUserInputWriteValues = (
     };
 };
 
-export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareRepository => {
+export const createPgSoftwareRepository = (
+    db: Kysely<Database>,
+    uiConfigRepository: UiConfigRepository
+): SoftwareRepository => {
+    const getShownStatuses = async () => (await uiConfigRepository.get()).catalog.shownStatuses;
     return {
         getFullList: async (params?: { status?: SoftwareCatalogueStatusNames[] }): Promise<SoftwareInList[]> => {
             // No status filter means every status (used for admin review views);
@@ -290,7 +302,10 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
             ];
             const countsMap = aggregateCounts(allCountRows);
 
-            const similarMap = aggregateEnrichedSimilars(enrichedSimilarRows as EnrichedSimilarRow[]);
+            const similarMap = aggregateEnrichedSimilars(
+                enrichedSimilarRows as EnrichedSimilarRow[],
+                await getShownStatuses()
+            );
 
             return softwareRows.map(software => {
                 const extData = externalDataRecord[software.id];
@@ -414,7 +429,10 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                 ...referentCountRows.map(r => ({ ...r, countType: "referentCount" }))
             ];
             const countsMap = aggregateCounts(allCountRows);
-            const similarMap = aggregateEnrichedSimilars(enrichedSimilarRows as EnrichedSimilarRow[]);
+            const similarMap = aggregateEnrichedSimilars(
+                enrichedSimilarRows as EnrichedSimilarRow[],
+                await getShownStatuses()
+            );
 
             const identitySourceBySoftwareId: Record<number, PopulatedExternalData | undefined> = {};
             for (const [softwareId, rows] of Object.entries(externalBySoftwareId)) {
@@ -471,6 +489,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
             });
         },
         getDetails: async (softwareId: number): Promise<SoftwareDetail | undefined> => {
+            const shownStatuses = await getShownStatuses();
             const [softwareRow, externalDataRows, userCounts, referentCounts, similarSoftwareRows] = await Promise.all([
                 db.selectFrom("softwares").selectAll().where("id", "=", softwareId).executeTakeFirst(),
 
@@ -553,7 +572,7 @@ export const createPgSoftwareRepository = (db: Kysely<Database>): SoftwareReposi
                 isInCatalogi:
                     row.linkedSoftwareId !== null &&
                     !!row.linkedSoftwareStatus &&
-                    SHOWN_STATUS.includes(row.linkedSoftwareStatus.name),
+                    shownStatuses.includes(row.linkedSoftwareStatus.name),
                 softwareId: row.linkedSoftwareId ?? undefined
             }));
 
