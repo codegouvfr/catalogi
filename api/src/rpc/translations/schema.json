@@ -1922,7 +1922,10 @@
                         "columnSoftware": {
                             "type": "string"
                         },
-                        "columnUpdateTime": {
+                        "columnLastFetch": {
+                            "type": "string"
+                        },
+                        "neverFetched": {
                             "type": "string"
                         },
                         "selectAllOnPage": {
@@ -1943,7 +1946,7 @@
                         "resultsCount": {
                             "type": "string"
                         },
-                        "updateExternalData": {
+                        "refreshExternalData": {
                             "type": "string"
                         },
                         "refreshAccepted": {
@@ -1961,14 +1964,15 @@
                         "runButton_other",
                         "running",
                         "columnSoftware",
-                        "columnUpdateTime",
+                        "columnLastFetch",
+                        "neverFetched",
                         "selectAllOnPage",
                         "selectSoftware",
                         "pageOf",
                         "pageSizeLabel",
                         "runAccepted",
                         "resultsCount",
-                        "updateExternalData",
+                        "refreshExternalData",
                         "refreshAccepted"
                     ]
                 },

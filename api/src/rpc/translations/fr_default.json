@@ -484,14 +484,15 @@
             "runButton_other": "Lancer sur {{count}} logiciels sélectionnés",
             "running": "Exécution en cours…",
             "columnSoftware": "Logiciel",
-            "columnUpdateTime": "Dernière mise à jour",
+            "columnLastFetch": "Dernier fetch",
+            "neverFetched": "Jamais fetché",
             "selectAllOnPage": "Tout sélectionner sur cette page",
             "selectSoftware": "Sélectionner {{name}}",
             "pageOf": "Page {{page}} sur {{total}}",
             "pageSizeLabel": "Lignes par page",
             "runAccepted": "Le batch a bien été lancé.",
             "resultsCount": "{{count}} logiciels libres correspondent aux critères",
-            "updateExternalData": "Rafraîchir les données externes de {{name}}",
+            "refreshExternalData": "Rafraîchir",
             "refreshAccepted": "La mise à jour des données externes a bien été lancée."
         },
         "sources": {

@@ -273,6 +273,7 @@ const { filterBySearchMemoized } = (() => {
                     customAttributes,
                     similarSoftwares,
                     authors,
+                    lastFetch,
                     ...software
                 }) => index.add(software)
             );

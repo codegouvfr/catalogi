@@ -477,14 +477,15 @@
             "runButton_other": "Run on {{count}} selected software",
             "running": "Running…",
             "columnSoftware": "Software",
-            "columnUpdateTime": "Last updated",
+            "columnLastFetch": "Last fetch",
+            "neverFetched": "Never fetched",
             "selectAllOnPage": "Select all on this page",
             "selectSoftware": "Select {{name}}",
             "pageOf": "Page {{page}} of {{total}}",
             "pageSizeLabel": "Rows per page",
             "runAccepted": "The batch was launched successfully.",
             "resultsCount": "{{count}} free software matched your criteria",
-            "updateExternalData": "Refresh external data of {{name}}",
+            "refreshExternalData": "Refresh",
             "refreshAccepted": "The external data refresh was launched successfully."
         },
         "sources": {

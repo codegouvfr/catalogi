@@ -130,7 +130,7 @@ export function WorkflowSoftwareTable(props: Props) {
                                             {t("softwareCatalogSearch.statusLabel")}
                                         </th>
                                         <th scope="col">
-                                            {t("admin.workflow.columnUpdateTime")}
+                                            {t("admin.workflow.columnLastFetch")}
                                         </th>
                                         <th scope="col" className={classes.cellCentered}>
                                             {t("admin.customAttributes.columnActions")}
@@ -193,27 +193,29 @@ export function WorkflowSoftwareTable(props: Props) {
                                                 </Badge>
                                             </td>
                                             <td>
-                                                {getFormattedDate({
-                                                    time: new Date(
-                                                        software.updateTime
-                                                    ).getTime(),
-                                                    lang
-                                                })}
+                                                {software.lastFetch !== undefined
+                                                    ? getFormattedDate({
+                                                          time: new Date(
+                                                              software.lastFetch
+                                                          ).getTime(),
+                                                          lang
+                                                      })
+                                                    : t("admin.workflow.neverFetched")}
                                             </td>
                                             <td className={classes.cellCentered}>
                                                 <Button
                                                     priority="tertiary no outline"
                                                     size="small"
                                                     iconId="fr-icon-refresh-line"
-                                                    title={t(
-                                                        "admin.workflow.updateExternalData",
-                                                        { name: software.name }
-                                                    )}
                                                     disabled={isRefreshingExternalData}
                                                     onClick={() =>
                                                         onUpdateExternalData(software.id)
                                                     }
-                                                />
+                                                >
+                                                    {t(
+                                                        "admin.workflow.refreshExternalData"
+                                                    )}
+                                                </Button>
                                             </td>
                                         </tr>
                                     ))}
