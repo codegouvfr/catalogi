@@ -165,6 +165,9 @@ export type SillApi = {
     runStatusWorkflowScript: (
         params: TrpcRouterInput["runStatusWorkflowScript"]
     ) => Promise<TrpcRouterOutput["runStatusWorkflowScript"]>;
+    refreshExternalDataForSoftwarePackages: (
+        params: TrpcRouterInput["refreshExternalDataForSoftwarePackages"]
+    ) => Promise<TrpcRouterOutput["refreshExternalDataForSoftwarePackages"]>;
 };
 
 //NOTE: We make sure we don't forget queries

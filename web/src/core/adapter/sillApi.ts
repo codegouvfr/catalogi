@@ -281,6 +281,16 @@ export function createSillApi(params: { url: string }): SillApi {
             sillApi.getSoftwareList.clear();
 
             return out;
+        },
+        refreshExternalDataForSoftwarePackages: async params => {
+            const out = await trpcClient.refreshExternalDataForSoftwarePackages
+                .mutate(params)
+                .catch(errorHandler);
+
+            // External data may have changed: the software data is stale.
+            sillApi.getSoftwareList.clear();
+
+            return out;
         }
     };
 

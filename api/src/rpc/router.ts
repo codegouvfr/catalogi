@@ -693,6 +693,35 @@ export function createRouter(params: {
                     throw error;
                 }
             }),
+        "refreshExternalDataForSoftwarePackages": adminProcedure
+            .input(
+                z.object({
+                    "softwareIds": z
+                        .array(z.number().int().positive())
+                        .min(1)
+                        .refine(ids => new Set(ids).size === ids.length, "softwareIds must be unique")
+                })
+            )
+            .mutation(async ({ input }) => {
+                const { softwareIds } = input;
+                const failedSoftwareIds: number[] = [];
+                for (const softwareId of softwareIds) {
+                    try {
+                        const succeeded = await useCases.fetchAndSaveExternalDataForOneSoftwarePackage({
+                            softwareId
+                        });
+                        if (!succeeded) {
+                            failedSoftwareIds.push(softwareId);
+                        }
+                    } catch {
+                        failedSoftwareIds.push(softwareId);
+                    }
+                }
+                return {
+                    "message": `External data refreshed for ${softwareIds.length - failedSoftwareIds.length}/${softwareIds.length} software packages.`,
+                    failedSoftwareIds
+                };
+            }),
         "updateSource": adminProcedure
             .input(zUpdateSource)
             .mutation(({ input }) => withSourceErrors(() => useCases.adminSources.update(input))),
