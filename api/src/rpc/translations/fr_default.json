@@ -199,7 +199,8 @@
         "isFromFrenchPublicService": "Ce logiciel est originaire du service public français",
         "isPresentInSupportMarket": "Ce logiciel est présent dans le marché de support",
         "youAreUser": "Vous l'utilisez",
-        "youAreReferent": "Vous êtes référent"
+        "youAreReferent": "Vous êtes référent",
+        "outOfCatalog": "Hors catalogue"
     },
     "softwareCatalogControlled": {
         "searchResults": "{{count}} $t(common.free software, {\"count\" : {{count}}})",
