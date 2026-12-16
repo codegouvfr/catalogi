@@ -243,27 +243,28 @@ export function SoftwareCatalogSearch(props: Props) {
                     />
                 )}
 
-                {uiConfig?.catalog.userStatusFilter.enabled && (
-                    <SelectNext
-                        className={classes.filterSelectGroup}
-                        label={t("softwareCatalogSearch.statusLabel")}
-                        nativeSelectProps={{
-                            onChange: event =>
-                                onStatusChange(event.target.value || undefined),
-                            value: status ?? ""
-                        }}
-                        options={[
-                            {
-                                label: t("app.allMasculine"),
-                                value: ""
-                            },
-                            ...uiConfig.catalog.shownStatuses.map(statusName => ({
-                                value: statusName,
-                                label: t(`softwareStatusNames.${statusName}`)
-                            }))
-                        ]}
-                    />
-                )}
+                {uiConfig?.catalog.userStatusFilter.enabled &&
+                    uiConfig.catalog.shownStatuses.length > 1 && (
+                        <SelectNext
+                            className={classes.filterSelectGroup}
+                            label={t("softwareCatalogSearch.statusLabel")}
+                            nativeSelectProps={{
+                                onChange: event =>
+                                    onStatusChange(event.target.value || undefined),
+                                value: status ?? ""
+                            }}
+                            options={[
+                                {
+                                    label: t("app.allMasculine"),
+                                    value: ""
+                                },
+                                ...uiConfig.catalog.shownStatuses.map(statusName => ({
+                                    value: statusName,
+                                    label: t(`softwareStatusNames.${statusName}`)
+                                }))
+                            ]}
+                        />
+                    )}
 
                 {uiConfig?.catalog.search.options.applicationCategories && (
                     <SelectNext
