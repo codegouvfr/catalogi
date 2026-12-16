@@ -490,7 +490,9 @@
             "pageOf": "Page {{page}} sur {{total}}",
             "pageSizeLabel": "Lignes par page",
             "runAccepted": "Le batch a bien été lancé.",
-            "resultsCount": "{{count}} logiciels libres correspondent aux critères"
+            "resultsCount": "{{count}} logiciels libres correspondent aux critères",
+            "updateExternalData": "Rafraîchir les données externes de {{name}}",
+            "refreshAccepted": "La mise à jour des données externes a bien été lancée."
         },
         "sources": {
             "intro": "Systèmes externes dont Catalogi récupère les données des logiciels.",

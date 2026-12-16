@@ -33,6 +33,8 @@ type Props = {
     onPageSizeChange: (pageSize: number) => void;
     page: number;
     onPageChange: (page: number) => void;
+    isRefreshingExternalData: boolean;
+    onUpdateExternalData: (softwareId: number) => void;
 };
 
 export function WorkflowSoftwareTable(props: Props) {
@@ -43,7 +45,9 @@ export function WorkflowSoftwareTable(props: Props) {
         pageSize,
         onPageSizeChange,
         page,
-        onPageChange
+        onPageChange,
+        isRefreshingExternalData,
+        onUpdateExternalData
     } = props;
 
     const { t } = useTranslation();
@@ -128,6 +132,9 @@ export function WorkflowSoftwareTable(props: Props) {
                                         <th scope="col">
                                             {t("admin.workflow.columnUpdateTime")}
                                         </th>
+                                        <th scope="col" className={classes.cellCentered}>
+                                            {t("admin.customAttributes.columnActions")}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -193,11 +200,26 @@ export function WorkflowSoftwareTable(props: Props) {
                                                     lang
                                                 })}
                                             </td>
+                                            <td className={classes.cellCentered}>
+                                                <Button
+                                                    priority="tertiary no outline"
+                                                    size="small"
+                                                    iconId="fr-icon-refresh-line"
+                                                    title={t(
+                                                        "admin.workflow.updateExternalData",
+                                                        { name: software.name }
+                                                    )}
+                                                    disabled={isRefreshingExternalData}
+                                                    onClick={() =>
+                                                        onUpdateExternalData(software.id)
+                                                    }
+                                                />
+                                            </td>
                                         </tr>
                                     ))}
                                     {pageSoftwares.length === 0 && (
                                         <tr>
-                                            <td colSpan={4}>
+                                            <td colSpan={5}>
                                                 {t(
                                                     "softwareCatalogControlled.noSoftwareFound"
                                                 )}

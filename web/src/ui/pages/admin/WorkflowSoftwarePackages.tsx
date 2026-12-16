@@ -28,7 +28,9 @@ export function WorkflowSoftwarePackages() {
         lastRunMessage,
         selectedScriptName,
         pageSize,
-        page
+        page,
+        isRefreshingExternalData,
+        lastRefreshMessage
     } = useCoreState("adminWorkflow", "main");
     const { softwares } = useCoreState("softwareCatalog", "main");
 
@@ -173,6 +175,16 @@ export function WorkflowSoftwarePackages() {
                 </p>
             </div>
 
+            {lastRefreshMessage !== undefined && (
+                <Alert
+                    className={fr.cx("fr-mt-2v")}
+                    small
+                    severity="info"
+                    title={t("admin.workflow.refreshAccepted")}
+                    description={lastRefreshMessage}
+                />
+            )}
+
             <hr className={classes.separator} />
 
             <WorkflowSoftwareTable
@@ -183,6 +195,10 @@ export function WorkflowSoftwarePackages() {
                 onPageSizeChange={size => adminWorkflow.setPageSize(size)}
                 page={page}
                 onPageChange={p => adminWorkflow.setPage(p)}
+                isRefreshingExternalData={isRefreshingExternalData}
+                onUpdateExternalData={softwareId =>
+                    adminWorkflow.refreshExternalData([softwareId])
+                }
             />
         </section>
     );

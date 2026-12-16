@@ -1942,6 +1942,12 @@
                         },
                         "resultsCount": {
                             "type": "string"
+                        },
+                        "updateExternalData": {
+                            "type": "string"
+                        },
+                        "refreshAccepted": {
+                            "type": "string"
                         }
                     },
                     "additionalProperties": false,
@@ -1961,7 +1967,9 @@
                         "pageOf",
                         "pageSizeLabel",
                         "runAccepted",
-                        "resultsCount"
+                        "resultsCount",
+                        "updateExternalData",
+                        "refreshAccepted"
                     ]
                 },
                 "sources": {

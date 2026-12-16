@@ -483,7 +483,9 @@
             "pageOf": "Page {{page}} of {{total}}",
             "pageSizeLabel": "Rows per page",
             "runAccepted": "The batch was launched successfully.",
-            "resultsCount": "{{count}} free software matched your criteria"
+            "resultsCount": "{{count}} free software matched your criteria",
+            "updateExternalData": "Refresh external data of {{name}}",
+            "refreshAccepted": "The external data refresh was launched successfully."
         },
         "sources": {
             "intro": "External systems Catalogi fetches software data from.",

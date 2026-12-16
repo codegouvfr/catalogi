@@ -18,6 +18,8 @@ export type State = {
     selectedScriptName: string | undefined;
     pageSize: number;
     page: number;
+    isRefreshingExternalData: boolean;
+    lastRefreshMessage: string | undefined;
 };
 
 export const pageSizeOptions = [10, 20, 50, 100] as const;
@@ -34,7 +36,9 @@ export const { reducer, actions } = createUsecaseActions({
         lastRunMessage: undefined,
         selectedScriptName: undefined,
         pageSize: defaultPageSize,
-        page: defaultPage
+        page: defaultPage,
+        isRefreshingExternalData: false,
+        lastRefreshMessage: undefined
     }),
     reducers: {
         fetchScriptsStarted: state => {
@@ -76,8 +80,24 @@ export const { reducer, actions } = createUsecaseActions({
         runFailed: state => {
             state.isRunning = false;
         },
+        refreshExternalDataStarted: state => {
+            state.isRefreshingExternalData = true;
+            state.lastRefreshMessage = undefined;
+        },
+        refreshExternalDataSucceeded: (
+            state,
+            action: { payload: { message: string } }
+        ) => {
+            state.isRefreshingExternalData = false;
+            state.lastRefreshMessage = action.payload.message;
+        },
+        refreshExternalDataFailed: state => {
+            state.isRefreshingExternalData = false;
+        },
         // The software catalog reloads on it: statuses may have changed.
-        workflowRunCompleted: () => {}
+        workflowRunCompleted: () => {},
+        // The software catalog reloads on it: external data may have changed.
+        externalDataRefreshed: () => {}
     }
 });
 
@@ -101,6 +121,21 @@ export const thunks = {
     setPage: (page: number) => async dispatch => {
         dispatch(actions.pageChanged({ page }));
     },
+    refreshExternalData:
+        (softwareIds: number[]) =>
+        async (dispatch, _, { sillApi }) => {
+            dispatch(actions.refreshExternalDataStarted());
+            try {
+                const { message } = await sillApi.refreshExternalDataForSoftwarePackages({
+                    softwareIds
+                });
+                dispatch(actions.refreshExternalDataSucceeded({ message }));
+            } catch {
+                dispatch(actions.refreshExternalDataFailed());
+            } finally {
+                dispatch(actions.externalDataRefreshed());
+            }
+        },
     fetchScripts:
         () =>
         async (dispatch, _, { sillApi }) => {
