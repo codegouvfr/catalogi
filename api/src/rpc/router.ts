@@ -184,8 +184,9 @@ export function createRouter(params: {
             const { configuration: _configuration, ...lookupSource } = await dbApi.source.getLookupSource();
             return lookupSource;
         }),
-        "getSoftwareList": loggedProcedure.query(() => {
-            return dbApi.software.getFullList();
+        "getSoftwareList": loggedProcedure.query(async () => {
+            const { catalog } = await dbApi.uiConfig.get();
+            return dbApi.software.getFullList({ status: catalog.shownStatuses });
         }),
         "getSoftwareDetails": loggedProcedure
             .input(z.object({ softwareId: z.number() }))

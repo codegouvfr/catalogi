@@ -48,10 +48,16 @@ const makeGetCatalogiJson = (redirectUrl: string | undefined, dbApi: DbApiV2): H
 };
 
 const makeGetCatalogiCodeMetaJson = (redirectUrl: string | undefined, dbApi: DbApiV2): Handler => {
-    const getMemoizedFullListData = memoize(() => dbApi.software.getFullList(), {
-        promise: true,
-        maxAge: 2 * 60 * 60 * 1000 // 2 hours
-    });
+    const getMemoizedFullListData = memoize(
+        async () => {
+            const { catalog } = await dbApi.uiConfig.get();
+            return dbApi.software.getFullList({ status: catalog.shownStatuses });
+        },
+        {
+            promise: true,
+            maxAge: 2 * 60 * 60 * 1000 // 2 hours
+        }
+    );
 
     return async (req, res) => {
         if (redirectUrl !== undefined) {
