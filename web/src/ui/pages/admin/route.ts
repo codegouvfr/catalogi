@@ -6,7 +6,13 @@ import { createGroup, defineRoute, createRouter, type Route } from "type-route";
 import { appPath } from "urls";
 
 export const routeDefs = {
-    admin: defineRoute(appPath + "/admin")
+    admin: defineRoute(appPath + "/admin"),
+    adminCatalog: defineRoute(appPath + "/admin/catalog"),
+    adminSources: defineRoute(appPath + "/admin/sources"),
+    adminUiConfig: defineRoute(appPath + "/admin/uiConfig"),
+    adminWorkflowSoftwarePackages: defineRoute(
+        appPath + "/admin/workflowSoftwarePackages"
+    )
 };
 
 export const routeGroup = createGroup(Object.values(createRouter(routeDefs).routes));

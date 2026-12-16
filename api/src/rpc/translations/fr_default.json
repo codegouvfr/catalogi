@@ -473,6 +473,11 @@
         "title": "Administration",
         "catalogTab": "Gestion du catalogue",
         "sourcesTab": "Sources",
+        "workflowTab": "Workflow",
+        "workflow": {
+            "title": "Workflow des logiciels",
+            "subtitle": "Revue des logiciels par statut et exécution de scripts de workflow en lot."
+        },
         "sources": {
             "intro": "Systèmes externes dont Catalogi récupère les données des logiciels.",
             "loadFailed": "Impossible de charger les sources.",

@@ -1888,6 +1888,23 @@
                 "sourcesTab": {
                     "type": "string"
                 },
+                "workflowTab": {
+                    "type": "string"
+                },
+                "workflow": {
+                    "type": "object",
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "Title text"
+                        },
+                        "subtitle": {
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "required": ["title", "subtitle"]
+                },
                 "sources": {
                     "type": "object",
                     "properties": {
@@ -2671,6 +2688,8 @@
                 "title",
                 "catalogTab",
                 "sourcesTab",
+                "workflowTab",
+                "workflow",
                 "sources",
                 "sourceForm",
                 "uiConfig",

@@ -270,7 +270,10 @@ export function createSillApi(params: { url: string }): SillApi {
             trpcClient.checkSourceConnection.mutate(params).catch(error => {
                 captureError(error);
                 throw error;
-            })
+            }),
+        getStatusWorkflowScripts: () => trpcClient.getStatusWorkflowScripts.query(),
+        runStatusWorkflowScript: params =>
+            trpcClient.runStatusWorkflowScript.mutate(params).catch(errorHandler)
     };
 
     return sillApi;

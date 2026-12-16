@@ -466,6 +466,11 @@
         "title": "Administration",
         "catalogTab": "Catalog management",
         "sourcesTab": "Sources",
+        "workflowTab": "Workflow",
+        "workflow": {
+            "title": "Software workflow",
+            "subtitle": "Review software by status and run workflow scripts in batch."
+        },
         "sources": {
             "intro": "External systems Catalogi fetches software data from.",
             "loadFailed": "Could not load the sources.",

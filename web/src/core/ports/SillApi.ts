@@ -159,6 +159,12 @@ export type SillApi = {
     checkSourceConnection: (
         params: TrpcRouterInput["checkSourceConnection"]
     ) => Promise<TrpcRouterOutput["checkSourceConnection"]>;
+    getStatusWorkflowScripts: (
+        params: TrpcRouterInput["getStatusWorkflowScripts"]
+    ) => Promise<TrpcRouterOutput["getStatusWorkflowScripts"]>;
+    runStatusWorkflowScript: (
+        params: TrpcRouterInput["runStatusWorkflowScript"]
+    ) => Promise<TrpcRouterOutput["runStatusWorkflowScript"]>;
 };
 
 //NOTE: We make sure we don't forget queries

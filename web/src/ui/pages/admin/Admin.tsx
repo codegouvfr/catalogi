@@ -25,6 +25,7 @@ import {
 import { UiConfigEditor } from "./UiConfigEditor";
 import { SourcesTab } from "./SourcesTab";
 import { SourceFormModal } from "./SourceFormModal";
+import { WorkflowSoftwarePackages } from "./WorkflowSoftwarePackages";
 
 type Props = {
     className?: string;
@@ -58,6 +59,32 @@ export default function Admin(props: Props) {
         [definitions]
     );
 
+    // Each tab has its own URL: the selected tab is derived from the route.
+    const tabIdByRouteName: Record<PageRoute["name"], string> = {
+        admin: "catalog",
+        adminCatalog: "catalog",
+        adminSources: "sources",
+        adminUiConfig: "uiConfig",
+        adminWorkflowSoftwarePackages: "workflow"
+    };
+    const selectedTabId = tabIdByRouteName[route.name];
+    const onTabChange = (tabId: string) => {
+        switch (tabId) {
+            case "catalog":
+                routes.adminCatalog().push();
+                break;
+            case "sources":
+                routes.adminSources().push();
+                break;
+            case "uiConfig":
+                routes.adminUiConfig().push();
+                break;
+            case "workflow":
+                routes.adminWorkflowSoftwarePackages().push();
+                break;
+        }
+    };
+
     if (currentUser?.role !== "admin") {
         return <LoadingFallback />;
     }
@@ -71,93 +98,82 @@ export default function Admin(props: Props) {
             <Tabs
                 label={t("admin.title")}
                 tabs={[
-                    {
-                        label: t("admin.catalogTab"),
-                        content: (
-                            <>
-                                <section className={classes.section}>
-                                    <div className={classes.sectionHeader}>
-                                        <div>
-                                            <h2 className={fr.cx("fr-h4")}>
-                                                {t("admin.softwareEntries.title")}
-                                            </h2>
-                                            <p
-                                                className={fr.cx(
-                                                    "fr-text--sm",
-                                                    "fr-mb-0"
-                                                )}
-                                            >
-                                                {t(
-                                                    uiConfig?.home.usecases
-                                                        .addSoftwareOrService.enabled
-                                                        ? "admin.softwareEntries.publicAdditionEnabledDescription"
-                                                        : "admin.softwareEntries.publicAdditionDisabledDescription"
-                                                )}
-                                            </p>
-                                        </div>
-                                        <Button
-                                            priority="primary"
-                                            iconId="fr-icon-add-line"
-                                            linkProps={routes.softwareCreationForm().link}
-                                        >
-                                            {t("admin.softwareEntries.addSoftware")}
-                                        </Button>
-                                    </div>
-                                </section>
-
-                                <section className={classes.section}>
-                                    <div className={classes.sectionHeader}>
-                                        <div>
-                                            <h2 className={fr.cx("fr-h4")}>
-                                                {t("admin.customAttributes.title")}
-                                            </h2>
-                                            <p
-                                                className={fr.cx(
-                                                    "fr-text--sm",
-                                                    "fr-mb-0"
-                                                )}
-                                            >
-                                                {t("admin.customAttributes.subtitle")}
-                                            </p>
-                                        </div>
-                                        <Button
-                                            priority="primary"
-                                            iconId="fr-icon-add-line"
-                                            onClick={() =>
-                                                openAttributeDefinitionFormModal({
-                                                    mode: "create"
-                                                })
-                                            }
-                                        >
-                                            {t("admin.customAttributes.addAttribute")}
-                                        </Button>
-                                    </div>
-
-                                    {isLoading ? (
-                                        <LoadingFallback />
-                                    ) : sortedDefinitions.length === 0 ? (
-                                        <p className={fr.cx("fr-text--sm")}>
-                                            {t("admin.customAttributes.empty")}
-                                        </p>
-                                    ) : (
-                                        <AttributeDefinitionsTable
-                                            definitions={sortedDefinitions}
-                                        />
-                                    )}
-                                </section>
-                            </>
-                        )
-                    },
-                    {
-                        label: t("admin.sourcesTab"),
-                        content: <SourcesTab />
-                    },
-                    {
-                        label: t("admin.uiConfig.tab"),
-                        content: <UiConfigEditor />
-                    }
+                    { tabId: "catalog", label: t("admin.catalogTab") },
+                    { tabId: "sources", label: t("admin.sourcesTab") },
+                    { tabId: "uiConfig", label: t("admin.uiConfig.tab") },
+                    { tabId: "workflow", label: t("admin.workflowTab") }
                 ]}
-            />
+                selectedTabId={selectedTabId}
+                onTabChange={onTabChange}
+            >
+                {selectedTabId === "catalog" && (
+                    <>
+                        <section className={classes.section}>
+                            <div className={classes.sectionHeader}>
+                                <div>
+                                    <h2 className={fr.cx("fr-h4")}>
+                                        {t("admin.softwareEntries.title")}
+                                    </h2>
+                                    <p className={fr.cx("fr-text--sm", "fr-mb-0")}>
+                                        {t(
+                                            uiConfig?.home.usecases.addSoftwareOrService
+                                                .enabled
+                                                ? "admin.softwareEntries.publicAdditionEnabledDescription"
+                                                : "admin.softwareEntries.publicAdditionDisabledDescription"
+                                        )}
+                                    </p>
+                                </div>
+                                <Button
+                                    priority="primary"
+                                    iconId="fr-icon-add-line"
+                                    linkProps={routes.softwareCreationForm().link}
+                                >
+                                    {t("admin.softwareEntries.addSoftware")}
+                                </Button>
+                            </div>
+                        </section>
+
+                        <section className={classes.section}>
+                            <div className={classes.sectionHeader}>
+                                <div>
+                                    <h2 className={fr.cx("fr-h4")}>
+                                        {t("admin.customAttributes.title")}
+                                    </h2>
+                                    <p className={fr.cx("fr-text--sm", "fr-mb-0")}>
+                                        {t("admin.customAttributes.subtitle")}
+                                    </p>
+                                </div>
+                                <Button
+                                    priority="primary"
+                                    iconId="fr-icon-add-line"
+                                    onClick={() =>
+                                        openAttributeDefinitionFormModal({
+                                            mode: "create"
+                                        })
+                                    }
+                                >
+                                    {t("admin.customAttributes.addAttribute")}
+                                </Button>
+                            </div>
+
+                            {isLoading ? (
+                                <LoadingFallback />
+                            ) : sortedDefinitions.length === 0 ? (
+                                <p className={fr.cx("fr-text--sm")}>
+                                    {t("admin.customAttributes.empty")}
+                                </p>
+                            ) : (
+                                <AttributeDefinitionsTable
+                                    definitions={sortedDefinitions}
+                                />
+                            )}
+                        </section>
+                    </>
+                )}
+                {selectedTabId === "sources" && <SourcesTab />}
+                {selectedTabId === "uiConfig" && <UiConfigEditor />}
+                {selectedTabId === "workflow" && <WorkflowSoftwarePackages />}
+            </Tabs>
 
             <AttributeDefinitionFormModal />
             <SourceFormModal />
