@@ -345,7 +345,9 @@
         "sourceLabel_CNLL": "CNLL",
         "sourceLabel_Zenodo": "Zenodo",
         "sourceLabel_GitLab": "GitLab",
-        "sourceLabel_GitHub": "GitHub"
+        "sourceLabel_GitHub": "GitHub",
+        "identifierFallbackLabel": "Identifiant",
+        "rawJson": "Voir le JSON brut"
     },
     "previewTab": {
         "about": "À propos",
