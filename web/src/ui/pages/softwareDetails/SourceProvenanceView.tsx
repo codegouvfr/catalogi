@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
-import { memo, useMemo } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 import { fr } from "@codegouvfr/react-dsfr";
 import { Badge } from "@codegouvfr/react-dsfr/Badge";
 import { tss } from "tss-react";
@@ -86,6 +86,62 @@ const FIELD_KEYS = [
     "runtimePlatforms",
     "isLibreSoftware"
 ] as const satisfies readonly SourceFieldKey[];
+
+export const IdentifiersValue = (props: { identifiers: ApiTypes.Identifier[] }) => {
+    const { identifiers } = props;
+    const { t } = useTranslation();
+    const { classes } = useStyles();
+
+    return (
+        <div>
+            <ul className={classes.identifierList}>
+                {identifiers.map((identifier, index) => {
+                    const label =
+                        identifier.subjectOf?.additionalType ??
+                        identifier.subjectOf?.name ??
+                        identifier.additionalType ??
+                        t("sourceProvenance.identifierFallbackLabel");
+                    const url =
+                        identifier.url === undefined ? undefined : String(identifier.url);
+                    return (
+                        <li key={index} className={classes.identifierItem}>
+                            <strong>{label}</strong>
+                            {" · "}
+                            <code>{identifier.value}</code>
+                            {url !== undefined && (
+                                <>
+                                    {" · "}
+                                    <a href={url} target="_blank" rel="noreferrer">
+                                        {url}
+                                    </a>
+                                </>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+            <details>
+                <summary className={fr.cx("fr-text--sm")}>
+                    {t("sourceProvenance.rawJson")}
+                </summary>
+                <pre className={classes.rawJsonPre}>
+                    {JSON.stringify(identifiers, null, 2)}
+                </pre>
+            </details>
+        </div>
+    );
+};
+
+const renderFieldValue = (
+    key: SourceFieldKey,
+    source: ApiTypes.SoftwareSourceData,
+    renderValue: (value: unknown) => string
+): ReactNode => {
+    if (key === "identifiers") {
+        return <IdentifiersValue identifiers={source.identifiers ?? []} />;
+    }
+    return renderValue(source[key]);
+};
 
 /** True when `value` is a meaningful contribution (non-empty string/array/object). */
 export const hasMeaningfulValue = (value: unknown): boolean => {
@@ -180,7 +236,7 @@ export const SourceProvenanceView = memo((props: Props) => {
                                 <strong>{getSourceLabel(source)}</strong>
                             </div>
                             <div className={classes.popoverValue}>
-                                {renderValue(source[field])}
+                                {renderFieldValue(field, source, renderValue)}
                             </div>
                         </li>
                     ))}
@@ -248,7 +304,7 @@ export const SourceProvenanceView = memo((props: Props) => {
                                         className={classes.bodyCell}
                                     >
                                         {isFieldPopulated(source, key) ? (
-                                            renderValue(source[key])
+                                            renderFieldValue(key, source, renderValue)
                                         ) : (
                                             <span className={classes.empty}>—</span>
                                         )}
@@ -374,5 +430,24 @@ const useStyles = tss.withName({ SourceProvenanceView }).create({
         padding: `${fr.spacing("1v")} 0`,
         fontSize: "0.9rem",
         wordBreak: "break-word"
+    },
+    identifierList: {
+        listStyle: "none",
+        margin: 0,
+        padding: 0
+    },
+    identifierItem: {
+        padding: `${fr.spacing("1v")} 0`,
+        wordBreak: "break-word",
+        overflowWrap: "anywhere"
+    },
+    rawJsonPre: {
+        marginTop: fr.spacing("1v"),
+        padding: fr.spacing("2v"),
+        maxHeight: 240,
+        overflow: "auto",
+        fontSize: "0.75rem",
+        background: fr.colors.decisions.background.alt.grey.default,
+        borderRadius: 4
     }
 });

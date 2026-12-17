@@ -1446,6 +1446,12 @@
                 },
                 "inactiveSource": {
                     "type": "string"
+                },
+                "identifierFallbackLabel": {
+                    "type": "string"
+                },
+                "rawJson": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
