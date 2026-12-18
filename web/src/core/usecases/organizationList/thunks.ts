@@ -12,7 +12,10 @@ export const thunks = {
         async (...args): Promise<void> => {
             const [dispatch, getState, { sillApi, evtAction }] = args;
 
-            const orgs = await sillApi.getSoftwareIdsByOrganisation();
+            const { uiConfig } = await sillApi.getUiConfig();
+            const orgs = uiConfig.header.menu.devOrganizations.enabled
+                ? await sillApi.getSoftwareIdsByOrganisation()
+                : [];
 
             dispatch(
                 actions.initialized({
