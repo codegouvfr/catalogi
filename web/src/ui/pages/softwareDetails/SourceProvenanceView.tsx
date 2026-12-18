@@ -132,6 +132,56 @@ export const IdentifiersValue = (props: { identifiers: ApiTypes.Identifier[] }) 
     );
 };
 
+export const PublicationsValue = (props: {
+    publications: ApiTypes.ScholarlyArticle[];
+}) => {
+    const { publications } = props;
+    const { t } = useTranslation();
+    const { classes } = useStyles();
+
+    return (
+        <div>
+            <ul className={classes.identifierList}>
+                {publications.map((publication, index) => {
+                    const articleId = publication.identifiers[0];
+                    const url =
+                        articleId?.url === undefined ? undefined : String(articleId.url);
+                    return (
+                        <li key={index} className={classes.identifierItem}>
+                            {publication.headline !== undefined &&
+                                publication.headline !== "" && (
+                                    <em>{publication.headline}</em>
+                                )}
+                            {articleId !== undefined && (
+                                <>
+                                    {publication.headline ? " · " : ""}
+                                    <code>{articleId.value}</code>
+                                </>
+                            )}
+                            {url !== undefined && (
+                                <>
+                                    {" · "}
+                                    <a href={url} target="_blank" rel="noreferrer">
+                                        {url}
+                                    </a>
+                                </>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+            <details>
+                <summary className={fr.cx("fr-text--sm")}>
+                    {t("sourceProvenance.rawJson")}
+                </summary>
+                <pre className={classes.rawJsonPre}>
+                    {JSON.stringify(publications, null, 2)}
+                </pre>
+            </details>
+        </div>
+    );
+};
+
 const renderFieldValue = (
     key: SourceFieldKey,
     source: ApiTypes.SoftwareSourceData,
@@ -139,6 +189,9 @@ const renderFieldValue = (
 ): ReactNode => {
     if (key === "identifiers") {
         return <IdentifiersValue identifiers={source.identifiers ?? []} />;
+    }
+    if (key === "referencePublications") {
+        return <PublicationsValue publications={source.referencePublications ?? []} />;
     }
     return renderValue(source[key]);
 };
