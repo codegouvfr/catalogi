@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { Kysely } from "kysely";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database, SourceCategory } from "../core/adapters/dbApi/kysely/kysely.database";
 import { createPgDialect } from "../core/adapters/dbApi/kysely/kysely.dialect";
 import type { DbApiV2 } from "../core/ports/DbApiV2";
@@ -50,6 +50,7 @@ describe("Admin sources RPC", () => {
     });
 
     afterEach(async () => {
+        vi.restoreAllMocks();
         await dbApi.source.reorderCategories({ categories: initialCategoryOrder });
     });
 
@@ -71,6 +72,10 @@ describe("Admin sources RPC", () => {
     });
 
     it("counts the catalog softwares of a source, not the similar softwares it only describes", async () => {
+        // The RPC refreshes the synthetic HAL records after saving the software.
+        vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+            Response.json({ response: { numFound: 0, docs: [] } })
+        );
         await apiCaller.createSoftware({
             formData: createSoftwareFormData({
                 sourceSlug: "hal",
