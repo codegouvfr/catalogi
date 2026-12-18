@@ -18,7 +18,10 @@ import {
     LocalizedString
 } from "ui/i18n";
 import { useTranslation } from "react-i18next";
-import { State as SoftwareCatalogState } from "core/usecases/softwareCatalog";
+import {
+    currentCatalogStatusFilterValue,
+    State as SoftwareCatalogState
+} from "core/usecases/softwareCatalog";
 import MenuItem from "@mui/material/MenuItem";
 import SelectMui from "@mui/material/Select";
 import { InputBase } from "@mui/material";
@@ -78,6 +81,9 @@ export type Props = {
     onAttributeNamesChange: (
         attributeNames: SoftwareCatalogState.AttributeName[]
     ) => void;
+
+    status: string | undefined;
+    onStatusChange: (status: string | undefined) => void;
 };
 
 export function SoftwareCatalogSearch(props: Props) {
@@ -107,9 +113,14 @@ export function SoftwareCatalogSearch(props: Props) {
         attributeNames,
         onAttributeNamesChange,
 
+        status,
+        onStatusChange,
+
         ...rest
     } = props;
     const { uiConfig, attributeDefinitions } = useCoreState("uiConfig", "main")!;
+    const { currentUser } = useCoreState("userAuthentication", "currentUser");
+    const isAdmin = currentUser?.role === "admin";
 
     /** Assert to make sure all props are deconstructed */
     assert<Equals<typeof rest, {}>>();
@@ -236,6 +247,39 @@ export function SoftwareCatalogSearch(props: Props) {
                         ]}
                     />
                 )}
+
+                {uiConfig?.catalog.userStatusFilter.enabled &&
+                    (uiConfig.catalog.shownStatuses.length > 1 || isAdmin) && (
+                        <SelectNext
+                            className={classes.filterSelectGroup}
+                            label={t("softwareCatalogSearch.statusLabel")}
+                            nativeSelectProps={{
+                                onChange: event =>
+                                    onStatusChange(event.target.value || undefined),
+                                value: status ?? ""
+                            }}
+                            options={[
+                                {
+                                    label: t("app.allMasculine"),
+                                    value: ""
+                                },
+                                ...(isAdmin
+                                    ? [
+                                          {
+                                              label: t(
+                                                  "softwareCatalogSearch.currentCatalog"
+                                              ),
+                                              value: currentCatalogStatusFilterValue
+                                          }
+                                      ]
+                                    : []),
+                                ...uiConfig.catalog.shownStatuses.map(statusName => ({
+                                    value: statusName,
+                                    label: t(`softwareStatusNames.${statusName}`)
+                                }))
+                            ]}
+                        />
+                    )}
 
                 {uiConfig?.catalog.search.options.applicationCategories && (
                     <SelectNext

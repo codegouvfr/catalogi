@@ -13,7 +13,12 @@ import { assert } from "tsafe/assert";
 import type { Equals } from "tsafe";
 import { getDetailsSubsectionKey, type ApiTypes } from "api";
 import { LocalizedString } from "../../../ui/i18n";
-import { name, type State, type Software } from "./state";
+import {
+    currentCatalogStatusFilterValue,
+    name,
+    type State,
+    type Software
+} from "./state";
 import { selectors as uiConfigSelectors } from "../uiConfig.slice";
 
 const internalSoftwares = (rootState: RootState) => {
@@ -28,6 +33,7 @@ const environment = (rootState: RootState) => rootState[name].environment;
 const filteredAttributeNames = (rootState: RootState) =>
     rootState[name].filteredAttributeNames;
 const userEmail = (rootState: RootState) => rootState[name].userEmail;
+const status = (rootState: RootState) => rootState[name].status;
 
 const sortOptions = createSelector(
     searchResults,
@@ -92,6 +98,8 @@ const softwares = createSelector(
     programmingLanguage,
     environment,
     filteredAttributeNames,
+    status,
+    uiConfigSelectors.main,
     (
         internalSoftwares,
         searchResults,
@@ -100,7 +108,9 @@ const softwares = createSelector(
         category,
         programmingLanguage,
         environment,
-        filteredAttributeNames
+        filteredAttributeNames,
+        status,
+        ui
     ) => {
         let tmpSoftwares = internalSoftwares;
 
@@ -150,6 +160,15 @@ const softwares = createSelector(
             softwares: tmpSoftwares,
             attributeNames: filteredAttributeNames
         });
+
+        if (status !== undefined) {
+            const shownStatuses = ui?.uiConfig.catalog.shownStatuses;
+            tmpSoftwares = tmpSoftwares.filter(software =>
+                status === currentCatalogStatusFilterValue
+                    ? (shownStatuses?.includes(software.status.name) ?? true)
+                    : software.status.name === status
+            );
+        }
 
         if (sort !== "best_match") {
             tmpSoftwares = [...tmpSoftwares].sort(
@@ -790,6 +809,7 @@ const main = createSelector(
     environmentOptions,
     programmingLanguageOptions,
     attributeNameFilterOptions,
+    status,
     (
         softwares,
         allSoftwares,
@@ -798,7 +818,8 @@ const main = createSelector(
         categoryOptions,
         environmentOptions,
         programmingLanguageOptions,
-        attributeNameFilterOptions
+        attributeNameFilterOptions,
+        status
     ) => ({
         softwares,
         allSoftwares,
@@ -807,7 +828,8 @@ const main = createSelector(
         categoryOptions,
         environmentOptions,
         programmingLanguageOptions,
-        attributeNameFilterOptions
+        attributeNameFilterOptions,
+        status
     })
 );
 

@@ -184,8 +184,12 @@ export function createRouter(params: {
             const { configuration: _configuration, ...lookupSource } = await dbApi.source.getLookupSource();
             return lookupSource;
         }),
-        "getSoftwareList": loggedProcedure.query(() => {
-            return dbApi.software.getFullList();
+        "getSoftwareList": loggedProcedure.query(async ({ ctx: { currentUser } }) => {
+            const { catalog } = await dbApi.uiConfig.get();
+            // Admins get the full list (no status filter) so the status filter can be
+            // applied client-side on the review views; other users only see shownStatuses.
+            const isAdmin = currentUser?.role === "admin";
+            return dbApi.software.getFullList(isAdmin ? undefined : { status: catalog.shownStatuses });
         }),
         "getSoftwareDetails": loggedProcedure
             .input(z.object({ softwareId: z.number() }))

@@ -5,6 +5,7 @@
 import { Kysely } from "kysely";
 import { describe, it, beforeEach, expect } from "vitest";
 import { resetDB, testPgUrl } from "../../../../tools/test.helpers";
+import { createPgUiConfigRepository } from "./createPgUiConfigRepository";
 import type { SoftwareExtrinsicRow } from "../../../ports/DbApiV2";
 import { Database, USER_INPUT_SOURCE_SLUG } from "./kysely.database";
 import { createPgDialect } from "./kysely.dialect";
@@ -180,7 +181,7 @@ describe("createPgSoftwareRepository", () => {
     beforeEach(async () => {
         db = new Kysely<Database>({ dialect: createPgDialect(testPgUrl) });
         await resetDB(db);
-        repository = createPgSoftwareRepository(db);
+        repository = createPgSoftwareRepository(db, createPgUiConfigRepository(db));
         // Seed sources for priority testing: priority comes from the source category
         // (repository ranks before HAL).
         await db

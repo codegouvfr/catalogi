@@ -32,7 +32,8 @@ export default function SoftwareCatalog(props: Props) {
         programmingLanguageOptions,
         softwares,
         allSoftwares,
-        sortOptions
+        sortOptions,
+        status
     } = useCoreState("softwareCatalog", "main");
 
     const { softwareCatalog } = useCore().functions;
@@ -187,6 +188,8 @@ export default function SoftwareCatalog(props: Props) {
             attributeOptions={attributeNameFilterOptions}
             attributeNames={route.params.attributeNames}
             onAttributeNameChange={attributeNames => startTransition(() => updateRouteParams({ attributeNames }).replace())}
+            status={status}
+            onStatusChange={status => softwareCatalog.updateFilter({ key: "status", value: status })}
         />
     );
 }

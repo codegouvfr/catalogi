@@ -73,6 +73,8 @@ export const testUiConfig = uiConfigSchema.parse({
     },
     catalog: {
         defaultLogo: true,
+        shownStatuses: ["published"],
+        userStatusFilter: { enabled: false },
         search: {
             options: {
                 organisation: true,

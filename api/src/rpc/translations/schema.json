@@ -108,6 +108,9 @@
                 "allFeminine": {
                     "type": "string"
                 },
+                "allMasculine": {
+                    "type": "string"
+                },
                 "loading": {
                     "type": "string"
                 },
@@ -145,6 +148,7 @@
                 "invalid version",
                 "all",
                 "allFeminine",
+                "allMasculine",
                 "loading",
                 "no result",
                 "search",
@@ -825,6 +829,9 @@
                 },
                 "youAreReferent": {
                     "type": "string"
+                },
+                "outOfCatalog": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
@@ -835,7 +842,8 @@
                 "isFromFrenchPublicService",
                 "isPresentInSupportMarket",
                 "youAreUser",
-                "youAreReferent"
+                "youAreReferent",
+                "outOfCatalog"
             ]
         },
         "softwareCatalogControlled": {
@@ -894,6 +902,31 @@
                 "mySoftware"
             ]
         },
+        "softwareStatusNames": {
+            "type": "object",
+            "properties": {
+                "draft": {
+                    "type": "string"
+                },
+                "submitted": {
+                    "type": "string"
+                },
+                "waiting for change": {
+                    "type": "string"
+                },
+                "published": {
+                    "type": "string"
+                },
+                "rejected": {
+                    "type": "string"
+                },
+                "archived": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "required": ["draft", "submitted", "waiting for change", "published", "rejected", "archived"]
+        },
         "softwareCatalogSearch": {
             "type": "object",
             "properties": {
@@ -901,6 +934,12 @@
                     "type": "string"
                 },
                 "filtersButton": {
+                    "type": "string"
+                },
+                "statusLabel": {
+                    "type": "string"
+                },
+                "currentCatalog": {
                     "type": "string"
                 },
                 "organizationLabel": {
@@ -965,6 +1004,8 @@
             "required": [
                 "placeholder",
                 "filtersButton",
+                "statusLabel",
+                "currentCatalog",
                 "organizationLabel",
                 "categoriesLabel",
                 "environnement label",
@@ -2780,6 +2821,7 @@
         "instanceFormStep2",
         "softwareCatalogCard",
         "softwareCatalogControlled",
+        "softwareStatusNames",
         "softwareCatalogSearch",
         "softwareDetails",
         "headerDetailCard",

@@ -27,6 +27,7 @@
         "invalid version": "The value must be numeric (e.g., 2.0.1)",
         "all": "All",
         "allFeminine": "All",
+        "allMasculine": "All",
         "loading": "Loading...",
         "no result": "No results",
         "search": "Search",
@@ -196,7 +197,8 @@
         "isFromFrenchPublicService": "This software is from the French public service",
         "isPresentInSupportMarket": "This software is present in the support market",
         "youAreUser": "You're using it",
-        "youAreReferent": "You are referent"
+        "youAreReferent": "You are referent",
+        "outOfCatalog": "Out of catalog"
     },
     "softwareCatalogControlled": {
         "searchResults": "{{count}} free software packages",
@@ -212,9 +214,19 @@
         "bestMatch": "Best match",
         "mySoftware": "My software"
     },
+    "softwareStatusNames": {
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "waiting for change": "Waiting for change",
+        "published": "Published",
+        "rejected": "Rejected",
+        "archived": "Archived"
+    },
     "softwareCatalogSearch": {
         "placeholder": "Search for software (by name, description, authors or keywords)",
         "filtersButton": "Filters",
+        "statusLabel": "Status",
+        "currentCatalog": "Current catalog",
         "organizationLabel": "Organization",
         "categoriesLabel": "Categories",
         "environnement label": "Usage environment",

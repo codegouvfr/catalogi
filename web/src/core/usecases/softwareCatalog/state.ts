@@ -49,7 +49,12 @@ export type State = {
     sortBackup: State.Sort;
     /** Undefined if user isn't logged in */
     userEmail: string | undefined;
+    /** Software catalogue status filter (only used when catalog.userStatusFilter is enabled) */
+    status: string | undefined;
 };
+
+/** Status filter value meaning "only statuses shown in the catalog" (catalog.shownStatuses), for admins */
+export const currentCatalogStatusFilterValue = "__current_catalog__";
 
 export namespace State {
     export type Sort =
@@ -116,7 +121,8 @@ export const { reducer, actions } = createUsecaseActions({
                 programmingLanguage: undefined,
                 environment: undefined,
                 filteredAttributeNames: [],
-                userEmail
+                userEmail,
+                status: undefined
             };
         },
         filterUpdated: (state, { payload }: { payload: UpdateFilterParams }) => {
@@ -161,6 +167,7 @@ export const { reducer, actions } = createUsecaseActions({
             state.programmingLanguage = undefined;
             state.environment = undefined;
             state.filteredAttributeNames = [];
+            state.status = undefined;
         }
     }
 });

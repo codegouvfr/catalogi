@@ -20,9 +20,10 @@ import {
 import { Database } from "./kysely.database";
 
 export const createKyselyPgDbApi = (db: Kysely<Database>): DbApiV2 => {
+    const uiConfig = createPgUiConfigRepository(db);
     return {
         source: createPgSourceRepository(db),
-        software: createPgSoftwareRepository(db),
+        software: createPgSoftwareRepository(db, uiConfig),
         softwareExternalData: createPgSoftwareExternalDataRepository(db),
         instance: createPgInstanceRepository(db),
         user: createPgUserRepository(db),
@@ -30,7 +31,7 @@ export const createKyselyPgDbApi = (db: Kysely<Database>): DbApiV2 => {
         softwareUser: createPgSoftwareUserRepository(db),
         session: createPgSessionRepository(db),
         attributeDefinition: createPgAttributeDefinitionRepository(db),
-        uiConfig: createPgUiConfigRepository(db),
+        uiConfig,
         getCompiledDataPrivate: createGetCompiledData(db)
     };
 };

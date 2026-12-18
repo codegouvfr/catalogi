@@ -29,6 +29,7 @@
         "invalid version": "La valeur doit être numérique (Exemple : 2.0.1)",
         "all": "Tous",
         "allFeminine": "Toutes",
+        "allMasculine": "Tous",
         "loading": "Chargement...",
         "no result": "Aucun Résultat",
         "search": "Rechercher",
@@ -198,7 +199,8 @@
         "isFromFrenchPublicService": "Ce logiciel est originaire du service public français",
         "isPresentInSupportMarket": "Ce logiciel est présent dans le marché de support",
         "youAreUser": "Vous l'utilisez",
-        "youAreReferent": "Vous êtes référent"
+        "youAreReferent": "Vous êtes référent",
+        "outOfCatalog": "Hors catalogue"
     },
     "softwareCatalogControlled": {
         "searchResults": "{{count}} $t(common.free software, {\"count\" : {{count}}})",
@@ -214,9 +216,19 @@
         "bestMatch": "Résultats les plus pertinents",
         "mySoftware": "Mes logiciels"
     },
+    "softwareStatusNames": {
+        "draft": "Brouillon",
+        "submitted": "Soumis",
+        "waiting for change": "En attente de modification",
+        "published": "Publié",
+        "rejected": "Rejeté",
+        "archived": "Archivé"
+    },
     "softwareCatalogSearch": {
         "placeholder": "Rechercher un logiciel (par nom, description, auteurs ou mots clés)",
         "filtersButton": "Filtres",
+        "statusLabel": "Statut",
+        "currentCatalog": "Catalogue actuel",
         "organizationLabel": "Organisation",
         "categoriesLabel": "Catégories",
         "environnement label": "Environnement d'utilisation",

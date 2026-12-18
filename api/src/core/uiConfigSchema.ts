@@ -1,9 +1,10 @@
-// SPDX-FileCopyrightText: 2021-2025 DINUM <floss@numerique.gouv.fr>
-// SPDX-FileCopyrightText: 2024-2025 Université Grenoble Alpes
+// SPDX-FileCopyrightText: 2021-2026 DINUM <floss@numerique.gouv.fr>
+// SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
 import { z } from "zod";
 import { languages } from "./ports/GetSoftwareExternalData";
+import { softwareCatalogueStatusNames } from "./adapters/dbApi/kysely/kysely.database";
 
 const strictObject = <Shape extends z.ZodRawShape>(shape: Shape) => z.object(shape).strict();
 
@@ -134,6 +135,10 @@ const softwareDetailsSchema = strictObject({
 
 const catalogSchema = strictObject({
     defaultLogo: z.boolean(),
+    shownStatuses: z.array(z.enum(softwareCatalogueStatusNames)).min(1),
+    userStatusFilter: strictObject({
+        enabled: z.boolean()
+    }),
     search: strictObject({
         options: strictObject({
             organisation: z.boolean(),
