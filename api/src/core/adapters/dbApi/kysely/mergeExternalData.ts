@@ -6,6 +6,17 @@ import { DatabaseDataType, PopulatedExternalData } from "../../../ports/DbApiV2"
 import type { SchemaOrganization, SchemaPerson, SchemaIdentifier, ScholarlyArticle } from "./kysely.database";
 import { USER_INPUT_SOURCE_SLUG } from "./kysely.database";
 import type { Os } from "../../../types";
+import {
+    isSameAuthor,
+    isSamePublication,
+    isSameOrganization,
+    mergeArrayItems,
+    mergeAuthor,
+    mergeIdentifiers,
+    mergeOrganizations,
+    mergePublications
+} from "../../../../tools/mergeAndCompare";
+import { isSameIdentifier } from "../../../../tools/identifiersTools";
 
 type Merged = DatabaseDataType.SoftwareExternalDataRow;
 
@@ -82,6 +93,16 @@ export const mergeExternalData = (rows: PopulatedExternalData[]): Merged | undef
         return Array.from(seen.values());
     };
 
+    const collectArray = <T>(key: keyof Merged): T[] =>
+        rows.flatMap(row => ((row as unknown as Record<string, unknown>)[key as string] ?? []) as T[]);
+
+    // Object arrays are deduplicated by isSame* and merged (highest-precedence row first).
+    const mergeArrays = <T>(
+        key: keyof Merged,
+        isSame: (a: T, b: T) => boolean,
+        merge: (lower: T, higher: T) => T
+    ): T[] => mergeArrayItems(collectArray<T>(key), isSame, merge);
+
     // Union of boolean maps: true if ANY source says true.
     const unionOperatingSystems = (): Partial<Record<Os, boolean>> | null => {
         const merged: Partial<Record<Os, boolean>> = {};
@@ -116,10 +137,7 @@ export const mergeExternalData = (rows: PopulatedExternalData[]): Merged | undef
         lastDataFetchAt: pickScalar("lastDataFetchAt"),
         repoMetadata: pickScalar("repoMetadata"),
 
-        authors: unionArrays<SchemaPerson | SchemaOrganization>(
-            "authors",
-            a => (a as { "@id"?: string })["@id"] ?? a.name?.toLowerCase() ?? ""
-        ),
+        authors: mergeArrays<SchemaPerson | SchemaOrganization>("authors", isSameAuthor, mergeAuthor),
         // Real-world keyword/language/category arrays sometimes contain
         // objects (e.g. wikidata localized labels) instead of bare strings,
         // so coerce defensively before lowercasing.
@@ -127,9 +145,14 @@ export const mergeExternalData = (rows: PopulatedExternalData[]): Merged | undef
         programmingLanguages: unionArrays<string>("programmingLanguages", stringKey),
         applicationCategories: unionArrays<string>("applicationCategories", stringKey),
         runtimePlatforms: unionArrays<string>("runtimePlatforms", stringKey) as Merged["runtimePlatforms"],
-        identifiers: unionArrays<SchemaIdentifier>("identifiers", i => `${i.name ?? ""}:${i.value}`),
-        referencePublications: unionArrays<ScholarlyArticle>("referencePublications", p => p["@id"] ?? ""),
-        providers: unionArrays<SchemaOrganization>("providers", p => p.url ?? p.name?.toLowerCase() ?? ""),
+        identifiers: mergeArrays<SchemaIdentifier>("identifiers", isSameIdentifier, mergeIdentifiers),
+        // Publications are matched by any shared identifier (DOI, HAL, arxiv…), not by @id.
+        referencePublications: mergeArrays<ScholarlyArticle>(
+            "referencePublications",
+            isSamePublication,
+            mergePublications
+        ),
+        providers: mergeArrays<SchemaOrganization>("providers", isSameOrganization, mergeOrganizations),
         operatingSystems: unionOperatingSystems() as Merged["operatingSystems"]
     };
 };

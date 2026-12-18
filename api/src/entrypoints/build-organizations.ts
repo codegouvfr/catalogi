@@ -3,22 +3,80 @@
 // SPDX-License-Identifier: MIT
 
 import { Kysely } from "kysely";
+import commandLineArgs from "command-line-args";
+import commandLineUsage from "command-line-usage";
 import { env } from "../env";
 import { Database } from "../core/adapters/dbApi/kysely/kysely.database";
 import { createPgDialect } from "../core/adapters/dbApi/kysely/kysely.dialect";
 import { createKyselyPgDbApi } from "../core/adapters/dbApi/kysely/createPgDbApi";
-import { updateSoftwareIdsByOrganisation } from "../core/usecases/getAuthorOrganization";
+import {
+    pruneAuthorOrganization,
+    saveAndgetSoftwareIdsByOrganisation,
+    rebuildSoftwareIdsByOrganisation
+} from "../core/usecases/getAuthorOrganization";
+
+const mainDefinitions = [{ name: "command", defaultOption: true }];
+const mainCommand = commandLineArgs(mainDefinitions, { stopAtFirstUnknown: true });
+
+const usage = commandLineUsage([
+    {
+        header: "build-organizations",
+        content:
+            "CLI tool to manage the automatic build of the software-per-organization index (prune, build, rebuild)."
+    },
+    {
+        header: "Synopsis",
+        content: "$ build-organizations <command>"
+    },
+    {
+        header: "Command List",
+        content: [
+            {
+                name: "build",
+                summary: "Build the index of organizations with developed software, skipping existing ones"
+            },
+            { name: "prune", summary: "Prune the index of organizations with developed software" },
+            { name: "rebuild", summary: "Prune and build the index of organizations with developed software" }
+        ]
+    },
+    {
+        header: "Options",
+        optionList: [
+            {
+                name: "help",
+                description: "Print this help."
+            }
+        ]
+    }
+]);
 
 async function main() {
+    const command = mainCommand?.command;
+    console.log(`[BuildOrganizations] Starting command "${command ?? "help"}"`);
+
     const db = new Kysely<Database>({ dialect: createPgDialect(env.databaseUrl) });
     const dbApi = createKyselyPgDbApi(db);
 
-    console.log("[BuildOrganizations] Flushing and rebuilding author_organizations table");
-    console.time("[BuildOrganizations] Done");
-    await updateSoftwareIdsByOrganisation({ dbApi });
-    console.timeEnd("[BuildOrganizations] Done");
-
-    await db.destroy();
+    try {
+        console.time("[BuildOrganizations] Done");
+        switch (command) {
+            case "prune":
+                await pruneAuthorOrganization({ dbApi });
+                break;
+            case "build":
+                await saveAndgetSoftwareIdsByOrganisation({ dbApi });
+                break;
+            case "rebuild":
+                await rebuildSoftwareIdsByOrganisation({ dbApi });
+                break;
+            default:
+                console.log(usage);
+                return;
+        }
+        console.timeEnd("[BuildOrganizations] Done");
+    } finally {
+        await db.destroy();
+    }
 }
 
 main()

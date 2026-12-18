@@ -25,6 +25,7 @@ export const sourceConfigurationFieldsByKind: Record<ExternalDataOriginKind, Sou
     ComptoirDuLibre: { credential: undefined, settings: [] },
     CNLL: { credential: undefined, settings: [] },
     RNSR: { credential: undefined, settings: [] },
+    ScanR: { credential: undefined, settings: ["rateLimitRetryDuration"] },
     UserInput: { credential: undefined, settings: [] }
 };
 

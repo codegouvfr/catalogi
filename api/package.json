@@ -48,6 +48,7 @@
     "devDependencies": {
         "@octokit/types": "^16.0.0",
         "@types/command-line-args": "^5.2.3",
+        "@types/command-line-usage": "^5.0.4",
         "@types/compression": "^1.7.2",
         "@types/cookie-parser": "^1.4.9",
         "@types/cors": "^2.8.12",
@@ -85,6 +86,7 @@
         "@trpc/server": "^10.18.0",
         "@types/pg": "^8.23.1",
         "command-line-args": "^6.0.2",
+        "command-line-usage": "^7.0.4",
         "cookie-parser": "^1.4.7",
         "deepmerge": "^4.3.1",
         "generate-schema": "^2.6.0",

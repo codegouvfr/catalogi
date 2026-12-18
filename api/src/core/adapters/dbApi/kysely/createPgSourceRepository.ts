@@ -88,7 +88,8 @@ export const createPgSourceRepository = (db: Kysely<Database>): SourceRepository
         await db
             .insertInto("sources")
             .values({ slug, kind, category: categoryByKind[kind], url, description: null, isActive })
-            .onConflict(oc => oc.column("slug").doNothing())
+            // No arbiter: covers both the slug primary key and the (slug, category) unique constraint.
+            .onConflict(oc => oc.doNothing())
             .execute();
 
         return db

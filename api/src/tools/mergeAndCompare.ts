@@ -2,53 +2,119 @@
 // SPDX-FileCopyrightText: 2024-2026 Université Grenoble Alpes
 // SPDX-License-Identifier: MIT
 
+import {
+    ScholarlyArticle,
+    SchemaIdentifier,
+    SchemaOrganization,
+    SchemaPerson
+} from "../core/adapters/dbApi/kysely/kysely.database";
+import { isIdentifierInArray, isSameIdentifier, mergeDepuplicateIdentifierArray } from "./identifiersTools";
+
+// ============================================
+// Generic helpers
+// ============================================
+// higher's defined fields fill the gaps of lower (lower keeps its values otherwise)
+export const fillMissingFields = <T extends object>(lower: T, higher: T): T => {
+    const out: Record<string, unknown> = { ...(lower as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(higher)) {
+        if (out[k] === undefined || out[k] === null) out[k] = v;
+    }
+    return out as T;
+};
+
+// Fields of `higher` that carry a value (defined and, for arrays, non-empty)
+const definedFields = <T extends object>(higher: T): Partial<T> =>
+    Object.fromEntries(
+        Object.entries(higher).filter(([, v]) => v !== undefined && v !== null && !(Array.isArray(v) && v.length === 0))
+    ) as Partial<T>;
+
+// higher's defined value wins, otherwise lower's (replaces ad-hoc mergeString/selectStringArrays)
+const pickDefined = <T>(lower: T | undefined, higher: T | undefined): T | undefined => {
+    if (higher === undefined || higher === null) return lower;
+    if (Array.isArray(higher) && higher.length === 0) return lower;
+    return higher;
+};
+
+/**
+ * Deduplicate a list by `isSame`, merging duplicates together instead of keeping only the
+ * first occurrence. Items are given highest-precedence first, so `merge(lower, higher)` must
+ * let the higher-precedence entry win on conflicting fields.
+ */
+export const mergeArrayItems = <T>(
+    items: T[],
+    isSame: (a: T, b: T) => boolean,
+    merge: (lower: T, higher: T) => T
+): T[] => {
+    const entries: T[] = [];
+    for (const item of items) {
+        const index = entries.findIndex(e => isSame(e, item));
+        if (index === -1) {
+            entries.push(item);
+        } else {
+            entries[index] = merge(item, entries[index]);
+        }
+    }
+    return entries;
+};
+
 // ============================================
 // Person Functions
 // ============================================
-
-import { SchemaOrganization, SchemaPerson } from "../core/adapters/dbApi/kysely/kysely.database";
-import { isIdentifierInArray, mergeDepuplicateIdentifierArray } from "./identifiersTools";
-
 export const isSamePerson = (personA: SchemaPerson, personB: SchemaPerson): boolean => {
     if (personA.name.toLowerCase() === personB.name.toLowerCase()) return true;
-
-    // Is email an id?
-    if (!personA.identifiers || !personB.identifiers) {
-        return false;
-    }
-
-    // Check if at least one identifier of personA is present in personB's identifiers
+    if (!personA.identifiers || !personB.identifiers) return false;
     return personA.identifiers.some(identifierA => isIdentifierInArray(identifierA, personB.identifiers!));
 };
 
-// Function to merge two Person objects
-export const mergePersons = (personA: SchemaPerson, personB: SchemaPerson): SchemaPerson => {
+// higher wins on conflicting fields; fields only present on lower are kept (spread)
+export const mergePersons = (lower: SchemaPerson, higher: SchemaPerson): SchemaPerson => {
     return {
-        ...personA,
-        ...personB,
-        identifiers: mergeDepuplicateIdentifierArray(personA.identifiers, personB.identifiers),
-        affiliations: mergeOrganizationArrays(personA.affiliations, personB.affiliations)
+        ...lower,
+        ...definedFields(higher),
+        "@type": "Person",
+        identifiers: mergeDepuplicateIdentifierArray(lower.identifiers, higher.identifiers),
+        affiliations: mergeOrganizationArrays(lower.affiliations, higher.affiliations),
+        producer: [...new Set([...(lower.producer ?? []), ...(higher.producer ?? [])])]
     };
 };
 
-export const mergePersonArrays = (
-    personListA: SchemaPerson[] | undefined,
-    personListB: SchemaPerson[] | undefined
-): SchemaPerson[] => {
-    if (!personListA?.length && !personListB?.length) return [];
-    if (!personListA?.length) return personListB ? [...personListB] : [];
-    if (!personListB?.length) return [...personListA];
+// ============================================
+// Publication Functions
+// ============================================
+// Two publications are the same if they share the same @id or any identifier (DOI, HAL, arxiv…).
+export const isSamePublication = (pubA: ScholarlyArticle, pubB: ScholarlyArticle): boolean => {
+    if (pubA["@id"] && pubA["@id"] === pubB["@id"]) return true;
+    return pubA.identifiers.some(idA => pubB.identifiers.some(idB => isSameIdentifier(idA, idB)));
+};
 
-    const merged = [...personListA];
-    for (const personB of personListB) {
-        const index = merged.findIndex(personA => isSamePerson(personA, personB));
-        if (index !== -1) {
-            merged[index] = mergePersons(merged[index], personB);
-        } else {
-            merged.push(personB);
-        }
+export const mergePublications = (lower: ScholarlyArticle, higher: ScholarlyArticle): ScholarlyArticle =>
+    fillMissingFields(lower, higher);
+
+// ============================================
+// Identifier Functions
+// ============================================
+export const mergeIdentifiers = (lower: SchemaIdentifier, higher: SchemaIdentifier): SchemaIdentifier =>
+    fillMissingFields(lower, higher);
+
+// ============================================
+// Author Functions (Person or Organization)
+// ============================================
+export const isSameAuthor = (a: SchemaPerson | SchemaOrganization, b: SchemaPerson | SchemaOrganization): boolean => {
+    if (a["@type"] !== b["@type"]) return false;
+    return a["@type"] === "Organization"
+        ? isSameOrganization(a as SchemaOrganization, b as SchemaOrganization)
+        : isSamePerson(a as SchemaPerson, b as SchemaPerson);
+};
+
+// mergeOrganizations/mergePersons give precedence to their second argument
+export const mergeAuthor = (
+    lower: SchemaPerson | SchemaOrganization,
+    higher: SchemaPerson | SchemaOrganization
+): SchemaPerson | SchemaOrganization => {
+    if (lower["@type"] === "Organization" && higher["@type"] === "Organization") {
+        return mergeOrganizations(lower, higher);
     }
-    return merged;
+    return mergePersons(lower as SchemaPerson, higher as SchemaPerson);
 };
 
 // ============================================
@@ -64,17 +130,22 @@ export const isSameOrganization = (orgA: SchemaOrganization, orgB: SchemaOrganiz
     return orgA.identifiers.some(identifierA => isIdentifierInArray(identifierA, orgB.identifiers!));
 };
 
-export const mergeOrganizations = (orgA: SchemaOrganization, orgB: SchemaOrganization): SchemaOrganization => {
+// higher wins on conflicting fields; fields only present on lower are kept (spread),
+// so new SchemaOrganization fields are merged automatically
+export const mergeOrganizations = (lower: SchemaOrganization, higher: SchemaOrganization): SchemaOrganization => {
     return {
-        ...orgA,
-        ...orgB,
-        producer: [...(orgA.producer ?? []), ...(orgB.producer ?? [])],
-        identifiers: mergeDepuplicateIdentifierArray(orgA.identifiers, orgB.identifiers),
-        parentOrganizations: mergeOrganizationArrays(orgA.parentOrganizations, orgB.parentOrganizations)
+        ...lower,
+        ...definedFields(higher),
+        "@type": "Organization",
+        image: pickDefined(lower.image?.toString(), higher.image?.toString()),
+        identifiers: mergeDepuplicateIdentifierArray(lower.identifiers, higher.identifiers),
+        parentOrganizations: mergeOrganizationArrays(lower.parentOrganizations, higher.parentOrganizations),
+        memberOf: mergeOrganizationArrays(lower.memberOf, higher.memberOf),
+        producer: [...new Set([...(lower.producer ?? []), ...(higher.producer ?? [])])]
     };
 };
 
-export const mergeOrganizationArrays = (
+const mergeOrganizationArrays = (
     array1: SchemaOrganization[] | undefined,
     array2: SchemaOrganization[] | undefined
 ): SchemaOrganization[] => {
@@ -83,12 +154,12 @@ export const mergeOrganizationArrays = (
     if (!array2?.length) return [...array1];
 
     const merged = [...array1];
-    for (const orgB of array2) {
-        const index = merged.findIndex(orgA => isSameOrganization(orgA, orgB));
+    for (const higher of array2) {
+        const index = merged.findIndex(lower => isSameOrganization(lower, higher));
         if (index !== -1) {
-            merged[index] = mergeOrganizations(merged[index], orgB);
+            merged[index] = mergeOrganizations(merged[index], higher);
         } else {
-            merged.push(orgB);
+            merged.push(higher);
         }
     }
     return merged;
