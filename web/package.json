@@ -29,6 +29,7 @@
         "@types/react-form": "^4.0.2",
         "@uiw/react-md-editor": "^3.23.5",
         "api": "workspace:*",
+        "dompurify": "^3.2.4",
         "evt": "^2.5.7",
         "flexsearch": "^0.8.212",
         "i18next": "^23.6.0",
@@ -54,6 +55,7 @@
         "zod": "^3.21.4"
     },
     "devDependencies": {
+        "@types/dompurify": "^3.2.0",
         "@types/flexsearch": "^0.7.3",
         "@types/memoizee": "^0.4.4",
         "@types/node": "^22.20.7",

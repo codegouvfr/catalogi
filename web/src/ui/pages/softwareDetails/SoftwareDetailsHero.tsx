@@ -17,6 +17,7 @@ import { useLang } from "ui/i18n";
 import { getFormattedDate } from "ui/datetimeUtils";
 import { routes, getPreviousRouteName, session } from "ui/routes";
 import { AuthorCard } from "ui/shared/AuthorCard";
+import { RichDescription } from "ui/shared/RichDescription";
 import type { State as SoftwareDetailsState } from "core/usecases/softwareDetails";
 
 type Props = {
@@ -156,9 +157,10 @@ export const SoftwareDetailsHero = (props: Props) => {
                                 {t("headerDetailCard.you are user")}
                             </Badge>
                         ) : null}
-                        <p className={fr.cx("fr-text--lead", "fr-mb-8v")}>
-                            {description}
-                        </p>
+                        <RichDescription
+                            className={fr.cx("fr-text--lead", "fr-mb-8v")}
+                            text={description}
+                        />
                         {authors.length > 0 && <Authors authors={authors} />}
                         {status.name === "archived" && (
                             <Alert
