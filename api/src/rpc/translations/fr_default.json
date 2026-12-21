@@ -58,6 +58,8 @@
         "registeredUserCount": "utilisateurs inscrits",
         "agentReferentCount": "référents logiciels",
         "organizationCount": "organismes présents",
+        "activeSourceCount": "sources de données actives",
+        "authorOrganizationCount": "organisations auteures",
         "programmerCount": "english",
         "institutionCount": "english",
         "helpUs": "Vous êtes agent public ? Aidez-nous à enrichir le catalogue !",

@@ -219,6 +219,12 @@
                 "organizationCount": {
                     "type": "string"
                 },
+                "activeSourceCount": {
+                    "type": "string"
+                },
+                "authorOrganizationCount": {
+                    "type": "string"
+                },
                 "programmerCount": {
                     "type": "string"
                 },
@@ -291,6 +297,8 @@
                 "registeredUserCount",
                 "agentReferentCount",
                 "organizationCount",
+                "activeSourceCount",
+                "authorOrganizationCount",
                 "programmerCount",
                 "institutionCount",
                 "helpUs",
@@ -486,10 +494,12 @@
                     "type": "string"
                 },
                 "cardsSubtitle": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Title text"
                 },
                 "cardsSubtitleHint": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Title text"
                 },
                 "cardsContent": {
                     "type": "string"
@@ -683,7 +693,8 @@
                     "type": "string"
                 },
                 "repository url hint": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Helper text explaining the field"
                 },
                 "repository url required": {
                     "type": "string"
@@ -967,51 +978,6 @@
                 "youAreReferent"
             ]
         },
-        "organizationCard": {
-            "type": "object",
-            "properties": {
-                "seeSoftwareDetails": {
-                    "type": "string"
-                },
-                "organizationType": {
-                    "type": "string"
-                },
-                "organizationDescription": {
-                    "type": "string"
-                },
-                "city": {
-                    "type": "string"
-                },
-                "parentOrganizations": {
-                    "type": "string"
-                }
-            },
-            "additionalProperties": false,
-            "required": ["organizationType", "organizationDescription", "city", "parentOrganizations"]
-        },
-        "organizationList": {
-            "type": "object",
-            "properties": {
-                "searchResults": {
-                    "type": "string"
-                },
-                "softwareList": {
-                    "type": "string"
-                }
-            },
-            "additionalProperties": false,
-            "required": ["searchResults", "softwareList"]
-        },
-        "organizationSearch": {
-            "type": "object",
-            "properties": {
-                "placeholder": {
-                    "type": "string"
-                }
-            },
-            "additionalProperties": false,
-            "required": ["placeholder"]
-        },
         "softwareCatalogControlled": {
             "type": "object",
             "properties": {
@@ -1268,8 +1234,7 @@
                     "type": "string"
                 },
                 "section summary description": {
-                    "type": "string",
-                    "description": "Tagline displayed under the summary section title"
+                    "type": "string"
                 },
                 "section usages": {
                     "type": "string"
@@ -1417,6 +1382,9 @@
                 "neverFetched": {
                     "type": "string"
                 },
+                "inactiveSource": {
+                    "type": "string"
+                },
                 "useThisValue": {
                     "type": "string"
                 },
@@ -1444,9 +1412,6 @@
                 "sourceLabel_GitHub": {
                     "type": "string"
                 },
-                "inactiveSource": {
-                    "type": "string"
-                },
                 "identifierFallbackLabel": {
                     "type": "string"
                 },
@@ -1464,6 +1429,7 @@
                 "lastFetchedAt",
                 "lastEditedAt",
                 "neverFetched",
+                "inactiveSource",
                 "useThisValue",
                 "sourceLabel_UserInput",
                 "sourceLabel_wikidata",
@@ -1473,7 +1439,8 @@
                 "sourceLabel_Zenodo",
                 "sourceLabel_GitLab",
                 "sourceLabel_GitHub",
-                "inactiveSource"
+                "identifierFallbackLabel",
+                "rawJson"
             ]
         },
         "previewTab": {
@@ -1552,8 +1519,7 @@
                     "type": "string"
                 },
                 "presentation": {
-                    "type": "string",
-                    "description": "Title of the software details overview, a label/value list"
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
@@ -1990,6 +1956,7 @@
                 "siteTitle",
                 "home title",
                 "title",
+                "devOrganizations",
                 "documentation ref",
                 "navigation welcome",
                 "navigation catalog",
@@ -2079,6 +2046,9 @@
                         "orderAppliesImmediately": {
                             "type": "string"
                         },
+                        "inactiveDescription": {
+                            "type": "string"
+                        },
                         "saveOrder": {
                             "type": "string"
                         },
@@ -2095,6 +2065,15 @@
                             "type": "string"
                         },
                         "lookupBadge": {
+                            "type": "string"
+                        },
+                        "columnActive": {
+                            "type": "string"
+                        },
+                        "activeLabel": {
+                            "type": "string"
+                        },
+                        "alwaysActive": {
                             "type": "string"
                         },
                         "columnSlug": {
@@ -2144,18 +2123,6 @@
                         },
                         "edit": {
                             "type": "string"
-                        },
-                        "inactiveDescription": {
-                            "type": "string"
-                        },
-                        "columnActive": {
-                            "type": "string"
-                        },
-                        "activeLabel": {
-                            "type": "string"
-                        },
-                        "alwaysActive": {
-                            "type": "string"
                         }
                     },
                     "additionalProperties": false,
@@ -2174,12 +2141,16 @@
                         "orderTitle",
                         "orderDescription",
                         "orderAppliesImmediately",
+                        "inactiveDescription",
                         "saveOrder",
                         "cancelOrder",
                         "moveUp",
                         "moveDown",
                         "locked",
                         "lookupBadge",
+                        "columnActive",
+                        "activeLabel",
+                        "alwaysActive",
                         "columnSlug",
                         "columnKind",
                         "columnUrl",
@@ -2195,18 +2166,15 @@
                         "showLess",
                         "noMatch",
                         "columnActions",
-                        "edit",
-                        "inactiveDescription",
-                        "columnActive",
-                        "activeLabel",
-                        "alwaysActive"
+                        "edit"
                     ]
                 },
                 "sourceForm": {
                     "type": "object",
                     "properties": {
                         "title": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Title text"
                         },
                         "sectionIdentity": {
                             "type": "string"
@@ -2742,8 +2710,7 @@
                                     "description": "Label for a form field or button"
                                 },
                                 "subsectionRequired": {
-                                    "type": "string",
-                                    "description": "Label for a form field or button"
+                                    "type": "string"
                                 },
                                 "kindRequired": {
                                     "type": "string"
@@ -2838,6 +2805,44 @@
             },
             "additionalProperties": false,
             "required": ["affiliatedStructure"]
+        },
+        "organizationCard": {
+            "type": "object",
+            "properties": {
+                "seeSoftwareDetails": {
+                    "type": "string"
+                },
+                "organizationType": {
+                    "type": "string"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "organizationDescription": {
+                    "type": "string"
+                },
+                "parentOrganizations": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "required": [
+                "seeSoftwareDetails",
+                "organizationType",
+                "city",
+                "organizationDescription",
+                "parentOrganizations"
+            ]
+        },
+        "organizationSearch": {
+            "type": "object",
+            "properties": {
+                "placeholder": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "required": ["placeholder"]
         },
         "footer": {
             "type": "object",
@@ -2936,6 +2941,19 @@
             },
             "additionalProperties": false,
             "required": ["title", "organization is required", "update", "organization"]
+        },
+        "organizationList": {
+            "type": "object",
+            "properties": {
+                "searchResults": {
+                    "type": "string"
+                },
+                "softwareList": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "required": ["searchResults", "softwareList"]
         }
     },
     "description": "Schema for translation files with support for pluralization and validation",
@@ -2991,10 +3009,13 @@
         "authButtons",
         "admin",
         "authorCard",
+        "organizationCard",
+        "organizationSearch",
         "footer",
         "declarationRemovalModal",
         "overrideWarningModal",
         "smartLogo",
-        "promptForOrganization"
+        "promptForOrganization",
+        "organizationList"
     ]
 }

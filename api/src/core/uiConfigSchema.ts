@@ -64,7 +64,14 @@ const usecases = strictObject({
 
 export type ConfigurableUseCaseName = keyof z.infer<typeof usecases>;
 
-const statsSchema = z.enum(["softwareCount", "registeredUserCount", "agentReferentCount", "organizationCount"]);
+const statsSchema = z.enum([
+    "softwareCount",
+    "registeredUserCount",
+    "agentReferentCount",
+    "organizationCount",
+    "activeSourceCount",
+    "authorOrganizationCount"
+]);
 
 const softwareSelectionCardSchema = strictObject({
     title: localizedStringSchema,

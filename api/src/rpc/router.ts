@@ -213,6 +213,7 @@ export function createRouter(params: {
             }),
         "getAllOrganizations": loggedProcedure.query(() => dbApi.user.getAllOrganizations()),
         "getRegisteredUserCount": loggedProcedure.query(async () => dbApi.user.countAll()),
+        "getActiveSourceCount": loggedProcedure.query(async () => dbApi.source.countActive()),
         "getTotalReferentCount": loggedProcedure.query(async () => {
             const referentCount = await dbApi.softwareReferent.getTotalCount();
             return { referentCount };

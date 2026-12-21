@@ -76,6 +76,14 @@ export const createPgSourceRepository = (db: Kysely<Database>): SourceRepository
             .groupBy("sourceSlug")
             .execute()
             .then(rows => Object.fromEntries(rows.map(({ sourceSlug, count }) => [sourceSlug, Number(count)]))),
+    countActive: async () =>
+        db
+            .selectFrom("sources")
+            .where("isActive", "=", true)
+            .where("slug", "!=", USER_INPUT_SOURCE_SLUG)
+            .select(({ fn }) => fn.countAll<string>().as("count"))
+            .executeTakeFirstOrThrow()
+            .then(row => Number(row.count)),
     getWikidataSource: async () =>
         db
             .selectFrom("sources")

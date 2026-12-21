@@ -234,6 +234,7 @@ export interface SourceRepository {
     // `categories` must be a permutation of all the categories, the first one getting priority 0.
     reorderCategories: (params: { categories: DatabaseDataType.SourceRow["category"][] }) => Promise<void>;
     countSoftwaresBySlug: () => Promise<Partial<Record<string, number>>>;
+    countActive: () => Promise<number>;
     update: (params: { slug: string; url?: string; configuration?: SourceConfig; isActive?: boolean }) => Promise<void>;
     // Returns the existing source when the slug is already taken, whatever its kind or url.
     createIfMissing: (

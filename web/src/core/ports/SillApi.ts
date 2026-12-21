@@ -113,6 +113,12 @@ export type SillApi = {
         ): Promise<TrpcRouterOutput["getRegisteredUserCount"]>;
         clear: () => void;
     };
+    getActiveSourceCount: {
+        (
+            params: TrpcRouterInput["getActiveSourceCount"]
+        ): Promise<TrpcRouterOutput["getActiveSourceCount"]>;
+        clear: () => void;
+    };
     getIsUserProfilePublic: (
         params: TrpcRouterInput["getIsUserProfilePublic"]
     ) => Promise<TrpcRouterOutput["getIsUserProfilePublic"]>;

@@ -12,6 +12,8 @@ export type State = {
     registeredUserCount: number;
     agentReferentCount: number;
     organizationCount: number;
+    activeSourceCount: number;
+    authorOrganizationCount: number;
 };
 
 export const name = "generalStats";
