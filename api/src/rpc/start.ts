@@ -26,6 +26,7 @@ import { createAuthRoutes } from "./authRoutes";
 import { env } from "../env";
 import { createPublicApiRouter } from "./publicApi/routes";
 import { createOpenApiDocument } from "./publicApi/openapi";
+import { httpMetricsMiddleware, metricsHandler } from "./metrics";
 import type { OidcParams } from "../core/usecases/auth/oidcClient";
 import { softwareDetailsToCodeMeta } from "../tools/codemeta";
 
@@ -135,7 +136,9 @@ export async function startRpcService(params: {
         .use(compression() as any)
         .use(cookieParser())
         .use((req, _res, next) => (console.log("⬅", req.method, req.path), next()))
+        .use(httpMetricsMiddleware)
         .use("/public/healthcheck", (...[, res]) => res.sendStatus(200))
+        .get("/metrics", metricsHandler)
         .use(createAuthRoutes({ ...useCases.auth, appUrl, isDevEnvironnement }))
         .get("/auth/logout", async (req, res) => {
             try {
