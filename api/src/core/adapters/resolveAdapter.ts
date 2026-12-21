@@ -15,6 +15,7 @@ import { gitLabSourceGateway } from "./GitLab";
 import { ExternalDataOriginKind } from "./dbApi/kysely/kysely.database";
 import { rorSourceGateway } from "./ror.org";
 import { rnsrSourceGateway } from "./RNSR";
+import { softwareHeritageSourceGateway } from "./softwareHeritage";
 
 const userInputNoGateway = {
     "sourceType": USER_INPUT_SOURCE_SLUG
@@ -69,6 +70,10 @@ export const resolveAdapterFromSourceType = (sourceType: ExternalDataOriginKind,
             if (feature && !Object.hasOwn(rnsrSourceGateway, feature))
                 throw new Error(`rnsrSourceGateway doesn't implemend ${feature}`);
             return rnsrSourceGateway;
+        case "softwareheritage":
+            if (feature && !Object.hasOwn(softwareHeritageSourceGateway, feature))
+                throw new Error(`softwareHeritageSourceGateway doesn't implemend ${feature}`);
+            return softwareHeritageSourceGateway;
         case USER_INPUT_SOURCE_SLUG:
             if (feature && !Object.hasOwn(userInputNoGateway, feature))
                 throw new Error(
