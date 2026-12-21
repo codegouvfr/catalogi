@@ -85,6 +85,7 @@ const resolveAllIdsAccordingToSource = async (source: Source): Promise<string[]>
         case "CNLL":
         case "RNSR":
         case "ROR":
+        case "softwareheritage":
             throw new Error("[UC:Import] Import if not possible from a secondary or non software source");
         case USER_INPUT_SOURCE_SLUG:
             throw new Error("[UC:Import] UserInput is not importable: it has no gateway");
@@ -183,6 +184,7 @@ const directImportFromSource = async (params: {
         case "CNLL":
         case "RNSR":
         case "ROR":
+        case "softwareheritage":
             throw new Error("[UC:Import] Import if not possible from a secondary or non software source");
         case USER_INPUT_SOURCE_SLUG:
             throw new Error("[UC:Import] UserInput is not importable: it has no gateway");

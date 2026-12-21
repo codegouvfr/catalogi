@@ -25,6 +25,7 @@ export const sourceConfigurationFieldsByKind: Record<ExternalDataOriginKind, Sou
     ComptoirDuLibre: { credential: undefined, settings: [] },
     CNLL: { credential: undefined, settings: [] },
     RNSR: { credential: undefined, settings: [] },
+    softwareheritage: { credential: undefined, settings: ["queryTimeout"] },
     UserInput: { credential: undefined, settings: [] }
 };
 

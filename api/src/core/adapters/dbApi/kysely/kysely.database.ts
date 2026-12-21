@@ -189,7 +189,17 @@ type InstancesTable = {
 
 type ExternalId = string;
 export type ExternalDataOriginKind =
-    "wikidata" | "HAL" | "ComptoirDuLibre" | "CNLL" | "Zenodo" | "GitHub" | "GitLab" | "RNSR" | "ROR" | "UserInput";
+    | "wikidata"
+    | "HAL"
+    | "ComptoirDuLibre"
+    | "CNLL"
+    | "Zenodo"
+    | "GitHub"
+    | "GitLab"
+    | "RNSR"
+    | "ROR"
+    | "softwareheritage"
+    | "UserInput";
 
 /**
  * Slug AND kind of the pseudo-source that tracks form-entered content. Used as both
@@ -199,7 +209,16 @@ export type ExternalDataOriginKind =
 export const USER_INPUT_SOURCE_SLUG = "UserInput" as const;
 
 export type SourceCategory =
-    "UserInput" | "repository" | "wikidata" | "HAL" | "Zenodo" | "ComptoirDuLibre" | "CNLL" | "ROR" | "RNSR";
+    | "UserInput"
+    | "repository"
+    | "wikidata"
+    | "HAL"
+    | "Zenodo"
+    | "ComptoirDuLibre"
+    | "CNLL"
+    | "ROR"
+    | "RNSR"
+    | "SoftwareHeritage";
 
 /**
  * Priority is carried by source categories, not by sources: several sources (e.g. one per
@@ -217,7 +236,8 @@ export const categoryByKind = {
     ComptoirDuLibre: "ComptoirDuLibre",
     CNLL: "CNLL",
     ROR: "ROR",
-    RNSR: "RNSR"
+    RNSR: "RNSR",
+    softwareheritage: "SoftwareHeritage"
 } as const satisfies Record<ExternalDataOriginKind, SourceCategory>;
 
 // Kinds whose adapter can search softwares by name: the only candidates for the lookup source
