@@ -12,7 +12,7 @@ import { tss } from "tss-react";
 import { useFromNow } from "ui/datetimeUtils";
 import { DetailUsersAndReferents } from "ui/shared/DetailUsersAndReferents";
 import softwareLogoPlaceholder from "ui/assets/software_logo_placeholder.png";
-import Markdown from "react-markdown";
+import { RichDescription } from "ui/shared/RichDescription";
 import { useCoreState } from "../../../core";
 import { CustomAttributesInCard } from "./CustomAttributeInCard";
 
@@ -210,7 +210,7 @@ export const SoftwareCatalogCard = memo(({ className, software }: Props) => {
                         </p>
                     )}
 
-                    <Markdown>{resolveLocalizedString(description)}</Markdown>
+                    <RichDescription text={resolveLocalizedString(description)} />
                 </div>
 
                 {ui?.uiConfig.catalog.cardOptions.referentCount && (
