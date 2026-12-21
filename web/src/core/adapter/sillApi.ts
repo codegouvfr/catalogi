@@ -186,6 +186,9 @@ export function createSillApi(params: { url: string }): SillApi {
         getRegisteredUserCount: memoize(() => trpcClient.getRegisteredUserCount.query(), {
             promise: true
         }),
+        getActiveSourceCount: memoize(() => trpcClient.getActiveSourceCount.query(), {
+            promise: true
+        }),
         getUser: params => trpcClient.getUser.query(params),
         getIsUserProfilePublic: params => trpcClient.getIsUserProfilePublic.query(params),
         updateUserProfile: async params => {

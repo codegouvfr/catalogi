@@ -56,6 +56,8 @@
         "registeredUserCount": "registered users",
         "agentReferentCount": "software referents",
         "organizationCount": "organizations",
+        "activeSourceCount": "active data sources",
+        "authorOrganizationCount": "author organizations",
         "programmerCount": "",
         "institutionCount": "",
         "helpUs": "You are a public servant? Help us enrich the catalog",

@@ -15,12 +15,19 @@ export const protectedThunks = {
             const [dispatch, , { sillApi, evtAction }] = args;
 
             const init = async () => {
-                const [{ referentCount }, softwares, registeredUserCount] =
-                    await Promise.all([
-                        sillApi.getTotalReferentCount(),
-                        sillApi.getSoftwareList(),
-                        sillApi.getRegisteredUserCount()
-                    ]);
+                const [
+                    { referentCount },
+                    softwares,
+                    registeredUserCount,
+                    activeSourceCount,
+                    authorOrganizations
+                ] = await Promise.all([
+                    sillApi.getTotalReferentCount(),
+                    sillApi.getSoftwareList(),
+                    sillApi.getRegisteredUserCount(),
+                    sillApi.getActiveSourceCount(),
+                    sillApi.getSoftwareIdsByOrganisation()
+                ]);
 
                 dispatch(
                     actions.update({
@@ -35,7 +42,9 @@ export const protectedThunks = {
                                 .flat()
                                 .reduce(...removeDuplicates()).length,
                             registeredUserCount,
-                            softwareCount: softwares.length
+                            softwareCount: softwares.length,
+                            activeSourceCount,
+                            authorOrganizationCount: authorOrganizations.length
                         }
                     })
                 );
